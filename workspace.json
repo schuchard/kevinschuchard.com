@@ -1,0 +1,7 @@
+{
+  "version": 2,
+  "projects": {
+    "kevinschuchard": "apps/kevinschuchard",
+    "kevinschuchard-e2e": "apps/kevinschuchard-e2e"
+  }
+}
