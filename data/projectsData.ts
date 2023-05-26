@@ -1,19 +1,39 @@
 const projectsData = [
   {
-    title: 'A Search Engine',
-    description: `What if you could look up any information in the world? Webpages, images, videos
-    and more. Google has many features to help you find exactly what you're looking
-    for.`,
-    imgSrc: '/static/images/google.png',
-    href: 'https://www.google.com',
+    title: 'PacePro',
+    description: ' A pace calculator for running and cycling. Built with Vue and Nuxt.',
+    imgSrc: '',
+    href: 'https://www.pacepro.app',
   },
   {
-    title: 'The Time Machine',
-    description: `Imagine being able to travel back in time or to the future. Simple turn the knob
-    to the desired date and press "Go". No more worrying about lost keys or
-    forgotten headphones with this simple yet affordable solution.`,
-    imgSrc: '/static/images/time-machine.jpg',
-    href: '/blog/the-time-machine',
+    title: 'RxJs Viz',
+    description: 'An RxJs Visualizer for tracing emissions over time. Built with Angular',
+    imgSrc: '',
+    href: 'https://rxjs-viz.vercel.app/',
+  },
+  {
+    title: 'Angular Jest Schematic',
+    description: `A schematic that configures Angular to execute unit tests with Jest for single projects or workspaces.`,
+    imgSrc: '',
+    href: 'https://github.com/briebug/jest-schematic',
+  },
+  {
+    title: 'Angular Prettier Schematic',
+    description: `An Angular schematic that adds prettier and a pre-commit hook for formatting staged files.`,
+    imgSrc: '',
+    href: 'https://github.com/schuchard/prettier-schematic',
+  },
+  {
+    title: 'TAAP',
+    description: `Type Assertion and Predicate - A 375B zero dependency Typescript type checking library that coerces unknown value types. More concise and accurate than typeof checks or similar type checking methods.`,
+    imgSrc: '',
+    href: 'https://github.com/schuchard/taap',
+  },
+  {
+    title: 'Angular Feature Toggles',
+    description: `Keep features on the main branch. No long running out of sync feature branches. Decouple features from deployment. Control who see's what and when and restrictions via url, API, local config.`,
+    imgSrc: '',
+    href: 'https://github.com/schuchard/ng-feature-toggles',
   },
 ]
 
