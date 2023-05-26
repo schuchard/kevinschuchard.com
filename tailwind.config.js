@@ -3,6 +3,24 @@
 
 const defaultTheme = require('tailwindcss/defaultTheme')
 const colors = require('tailwindcss/colors')
+const colorsNord = {
+  50: '#2E3440',
+  100: '#3B4252',
+  200: '#434C5E',
+  300: '#4C566A',
+  400: '#D8DEE9',
+  500: '#E5E9F0',
+  600: '#ECEFF4',
+  700: '#8FBCBB',
+  800: '#88C0D0',
+  900: '#81A1C1',
+  1000: '#5E81AC',
+  1100: '#BF616A',
+  1200: '#D08770',
+  1300: '#EBCB8B',
+  1400: '#A3BE8C',
+  1500: '#B48EAD',
+}
 
 /** @type {import("tailwindcss/tailwind-config").TailwindConfig } */
 module.exports = {
@@ -33,8 +51,11 @@ module.exports = {
         sans: ['InterVariable', ...defaultTheme.fontFamily.sans],
       },
       colors: {
-        primary: colors.teal,
+        primary: colors.slate,
         gray: colors.neutral,
+        nord: {
+          ...colorsNord,
+        },
       },
       typography: (theme) => ({
         DEFAULT: {
