@@ -6,7 +6,7 @@ const siteMetadata = {
   language: 'en-us',
   theme: 'system', // system, dark or light
   siteUrl: 'https://kevinschuchard.com',
-  siteRepo: 'https://github.com/schuchard',
+  siteRepo: 'https://github.com/schuchard/kevinschuchard.com',
   siteLogo: '/static/images/logo.png',
   image: '/static/images/avatar.png',
   socialBanner: '/static/images/twitter-card.png',
