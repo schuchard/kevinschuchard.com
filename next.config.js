@@ -8,11 +8,11 @@ const withBundleAnalyzer = require('@next/bundle-analyzer')({
 const ContentSecurityPolicy = `
   default-src 'self';
   script-src 'self' 'unsafe-eval' 'unsafe-inline' giscus.app ;
-  script-src 'self' 'unsafe-eval' 'unsafe-inline' *.googletagmanager.com *.google-analytics.com' ;
+  script-src 'self' 'unsafe-eval' 'unsafe-inline' https://*.googletagmanager.com *.google-analytics.com' ;
   style-src 'self' 'unsafe-inline';
-  img-src * blob: data:;
+  img-src * blob: data: https://*.google-analytics.com https://*.googletagmanager.com;
   media-src 'none';
-  connect-src *;
+  connect-src * https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com;
   font-src 'self';
   frame-src giscus.app
 `
