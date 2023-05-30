@@ -11,8 +11,11 @@ import Head from 'next/head'
 import siteMetadata from '@/data/siteMetadata'
 import Analytics from '@/components/analytics'
 import LayoutWrapper from '@/components/LayoutWrapper'
+import { useUnregisterServiceWorker } from '@/lib/service-worker'
 
 export default function App({ Component, pageProps }: AppProps) {
+  useUnregisterServiceWorker()
+
   return (
     <ThemeProvider attribute="class" defaultTheme={siteMetadata.theme}>
       <Head>
