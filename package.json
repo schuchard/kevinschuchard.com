@@ -6,7 +6,7 @@
     "start": "next dev",
     "dev": "next dev",
     "build": "next build",
-    "postbuild": "npm run sitemap && npm run rss",
+    "postbuild": "next-sitemap && npm run rss",
     "sitemap": "cross-env NODE_OPTIONS='--experimental-json-modules' node ./scripts/generate-sitemap.mjs",
     "rss": "cross-env NODE_OPTIONS='--experimental-json-modules' node ./scripts/generate-rss.mjs",
     "serve": "next start",
@@ -67,6 +67,7 @@
     "husky": "^6.0.0",
     "inquirer": "^8.1.1",
     "lint-staged": "^11.0.0",
+    "next-sitemap": "^4.1.3",
     "prettier": "^2.5.1",
     "prettier-plugin-tailwindcss": "^0.1.4",
     "typescript": "^4.6.1-rc"
