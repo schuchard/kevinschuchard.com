@@ -1,9 +1,0 @@
-# *
-User-agent: *
-Allow: /
-
-# Host
-Host: https://www.kevinschuchard.com
-
-# Sitemaps
-Sitemap: https://www.kevinschuchard.com/sitemap.xml
