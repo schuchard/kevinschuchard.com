@@ -23,13 +23,27 @@ export default function Home({ posts }: InferGetStaticPropsType<typeof getStatic
     <>
       <PageSEO title={siteMetadata.title} description={siteMetadata.description} />
       <div className="divide-y divide-gray-200 dark:divide-gray-700">
-        <div className="space-y-2 pt-6 pb-8 md:space-y-5">
-          <h1 className="text-3xl font-extrabold leading-9 tracking-tight text-gray-900 dark:text-gray-100 sm:text-4xl sm:leading-10 md:text-6xl md:leading-14">
-            Latest
-          </h1>
-          <p className="text-lg leading-7 text-gray-500 dark:text-gray-400">
-            {siteMetadata.description}
-          </p>
+        <div className="flex-col md:flex-row flex space-y-2 pt-6 pb-8 flex justify-between">
+          <div>
+            <h1 className="text-3xl font-extrabold leading-9 tracking-tight text-gray-900 dark:text-gray-100 sm:text-4xl sm:leading-10 md:text-6xl md:leading-14">
+              Latest
+            </h1>
+            <p className="text-lg leading-7 text-gray-500 dark:text-gray-400">
+              {siteMetadata.description}
+            </p>
+          </div>
+          <div className="flex flex-col justify-center">
+            <h2 className="tracking-tight text-center text-lg leading-7 text-gray-500 dark:text-gray-400">
+              I've got a plan to keep us connected
+            </h2>
+            <iframe
+              src="https://embeds.beehiiv.com/6206fa8c-f9ea-411d-9d08-70203214905c?slim=true"
+              data-test-id="beehiiv-embed"
+              title="beehiiv-embed"
+              height="52"
+              // style="margin: 0; border-radius: 0px !important; background-color: transparent;"
+            ></iframe>
+          </div>
         </div>
         <ul className="divide-y divide-gray-200 dark:divide-gray-700">
           {!posts.length && 'No posts found.'}
