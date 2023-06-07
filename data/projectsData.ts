@@ -1,7 +1,14 @@
 const projectsData = [
   {
+    title: 'Web Wallpapers',
+    description: 'A collection of mobile wallpapers',
+    imgSrc:
+      'https://raw.githubusercontent.com/schuchard/wallpapers/7bc57a7d8b4db215d503e5cdf7c8682e43b79200/mobile-web-framework/All%20Mobile.png?raw=true',
+    href: 'https://github.com/schuchard/wallpapers',
+  },
+  {
     title: 'PacePro',
-    description: ' A pace calculator for running and cycling. Built with Vue and Nuxt.',
+    description: 'A pace calculator for running and cycling. Built with Vue and Nuxt.',
     imgSrc: '',
     href: 'https://www.pacepro.app',
   },

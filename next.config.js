@@ -9,7 +9,7 @@ const ContentSecurityPolicy = `
   default-src 'self';
   script-src 'self' 'unsafe-eval' 'unsafe-inline' giscus.app https://*.googletagmanager.com https://*.google-analytics.com;
   style-src 'self' 'unsafe-inline';
-  img-src * blob: data:;
+  img-src * blob: data: https://raw.githubusercontent.com;
   media-src 'none';
   connect-src *;
   font-src 'self';
@@ -89,6 +89,9 @@ module.exports = withContentlayer(
       }
 
       return config
+    },
+    images: {
+      domains: ['raw.githubusercontent.com'],
     },
   })
 )
