@@ -3,7 +3,7 @@ const projectsData = [
     title: 'SVG My Route',
     description: 'Download an SVG from a Garmin FIT file route. Built with Angular, Leaflet, and Tailwind.',
     imgSrc: '',
-    href: 'https://svg-my-route.vercel.app/',
+    href: 'https://art-my-run.pages.dev/',
   },
   {
     title: 'Web Wallpapers',
