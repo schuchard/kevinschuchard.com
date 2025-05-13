@@ -8,7 +8,7 @@ const siteMetadata = {
   siteUrl: 'https://www.kevinschuchard.com',
   siteRepo: 'https://github.com/schuchard/kevinschuchard.com',
   siteLogo: '/static/images/logo.png',
-  image: '/static/images/avatar.png',
+  image: '/static/images/avatar.jpeg',
   socialBanner: '/static/images/twitter-card.png',
   email: 'schuchard.kevin@gmail.com',
   github: 'https://github.com/schuchard',
