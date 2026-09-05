@@ -1,0 +1,64 @@
+import type { ReactNode } from 'react'
+import { HeadContent, Outlet, Scripts, createRootRoute } from '@tanstack/react-router'
+import { Header } from '@/components/Header'
+import { Footer } from '@/components/Footer'
+import { site } from '@content/site'
+import appCss from '@/styles/app.css?url'
+
+const THEME_INIT = `(function(){try{var s=localStorage.getItem('theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;var r=document.documentElement;r.classList.toggle('dark',d);r.style.colorScheme=d?'dark':'light'}catch(e){}})();`
+
+export const Route = createRootRoute({
+  head: () => ({
+    meta: [
+      { charSet: 'utf-8' },
+      { name: 'viewport', content: 'width=device-width, initial-scale=1' },
+      { title: site.title },
+      { name: 'description', content: site.description },
+    ],
+    links: [
+      { rel: 'stylesheet', href: appCss },
+      { rel: 'icon', href: '/static/favicons/favicon.ico', sizes: 'any' },
+      {
+        rel: 'icon',
+        type: 'image/png',
+        sizes: '32x32',
+        href: '/static/favicons/favicon-32x32.png',
+      },
+      { rel: 'apple-touch-icon', sizes: '180x180', href: '/static/favicons/apple-touch-icon.png' },
+      { rel: 'manifest', href: '/static/favicons/site.webmanifest' },
+      {
+        rel: 'alternate',
+        type: 'application/rss+xml',
+        title: `${site.name} RSS`,
+        href: '/rss.xml',
+      },
+    ],
+  }),
+  shellComponent: RootDocument,
+  component: RootLayout,
+})
+
+function RootLayout() {
+  return (
+    <>
+      <Header />
+      <Outlet />
+      <Footer />
+    </>
+  )
+}
+
+function RootDocument({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
+        <HeadContent />
+      </head>
+      <body className="flex min-h-screen flex-col font-sans">
+        <div className="flex-1">{children}</div>
+        <Scripts />
+      </body>
+    </html>
+  )
+}
