@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router'
 
 export function NotFound() {
   return (
-    <main className="container-prose py-24 text-center">
+    <main id="main" className="container-prose py-24 text-center">
       <p className="text-fg-muted text-sm font-medium tracking-widest uppercase">404</p>
       <h1 className="mt-3 text-4xl font-bold tracking-tight">Nothing here</h1>
       <p className="text-fg-muted mt-4">That page does not exist or has moved.</p>

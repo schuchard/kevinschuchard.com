@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { HeadContent, Outlet, Scripts, createRootRoute } from '@tanstack/react-router'
 import { Header } from '@/components/Header'
 import { Footer } from '@/components/Footer'
+import { Analytics } from '@/components/Analytics'
 import { site } from '@content/site'
 import appCss from '@/styles/app.css?url'
 
@@ -54,8 +55,15 @@ function RootDocument({ children }: { children: ReactNode }) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
         <HeadContent />
+        <Analytics />
       </head>
       <body className="flex min-h-screen flex-col font-sans">
+        <a
+          href="#main"
+          className="sr-only rounded-md bg-accent px-3 py-2 text-white focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:ring-accent"
+        >
+          Skip to content
+        </a>
         <div className="flex-1">{children}</div>
         <Scripts />
       </body>

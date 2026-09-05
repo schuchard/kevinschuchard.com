@@ -5,6 +5,7 @@ import { mdxComponents } from '@/components/mdx'
 import { TagPill } from '@/components/TagPill'
 import { Toc } from '@/components/Toc'
 import { Newsletter } from '@/components/Newsletter'
+import { Comments } from '@/components/Comments'
 import { formatDate } from '@/lib/date'
 import { seo } from '@/lib/seo'
 import { site } from '@content/site'
@@ -36,7 +37,7 @@ function PostPage() {
   const editUrl = `${site.repo}/blob/main/content/blog/${post.slug}.mdx`
 
   return (
-    <main className="container-wide py-8">
+    <main id="main" className="container-wide py-8">
       <article>
         <header className="mb-10 max-w-3xl">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-fg-muted">
@@ -118,6 +119,7 @@ function PostPage() {
           <div className="mt-12">
             <Newsletter />
           </div>
+          <Comments />
         </footer>
       </article>
     </main>

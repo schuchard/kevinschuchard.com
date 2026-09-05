@@ -13,7 +13,7 @@ export const Route = createFileRoute('/tags/')({
 function TagsIndex() {
   const tags = Route.useLoaderData()
   return (
-    <main className="container-wide py-8">
+    <main id="main" className="container-wide py-8">
       <PageHeader title="Tags" lede="Every topic on the blog, most written about first." />
       <div className="flex flex-wrap gap-2">
         {tags.map((t) => (

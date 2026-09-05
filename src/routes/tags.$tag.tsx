@@ -21,7 +21,7 @@ export const Route = createFileRoute('/tags/$tag')({
 function TagPage() {
   const { tag, posts } = Route.useLoaderData()
   return (
-    <main className="container-wide py-8">
+    <main id="main" className="container-wide py-8">
       <PageHeader
         title={tag}
         lede={
