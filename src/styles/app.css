@@ -67,3 +67,98 @@
 @utility container-wide {
   @apply mx-auto w-full max-w-5xl px-5 sm:px-6;
 }
+
+/* ---------- Prose (typography plugin wired to theme tokens) ---------- */
+.prose {
+  --tw-prose-body: var(--fg);
+  --tw-prose-headings: var(--fg);
+  --tw-prose-lead: var(--fg-muted);
+  --tw-prose-links: var(--accent);
+  --tw-prose-bold: var(--fg);
+  --tw-prose-counters: var(--fg-muted);
+  --tw-prose-bullets: var(--border);
+  --tw-prose-hr: var(--border);
+  --tw-prose-quotes: var(--fg);
+  --tw-prose-quote-borders: var(--accent);
+  --tw-prose-captions: var(--fg-muted);
+  --tw-prose-code: var(--fg);
+  --tw-prose-pre-code: var(--fg);
+  --tw-prose-pre-bg: var(--bg-subtle);
+  --tw-prose-th-borders: var(--border);
+  --tw-prose-td-borders: var(--border);
+  @apply text-[1.0625rem] leading-relaxed;
+}
+.prose a {
+  @apply font-medium underline decoration-accent/40 underline-offset-3 transition-colors hover:decoration-accent;
+}
+.prose :where(h2, h3, h4) a.heading-link {
+  @apply text-inherit no-underline;
+}
+.prose :where(h2, h3, h4) a.heading-link:hover::after {
+  content: ' #';
+  @apply font-normal text-accent;
+}
+.prose :where(h2) {
+  @apply mt-12 scroll-mt-24 text-2xl tracking-tight;
+}
+.prose :where(h3) {
+  @apply mt-8 scroll-mt-24 text-xl tracking-tight;
+}
+.prose :where(:not(pre) > code) {
+  @apply rounded-md border border-border bg-bg-subtle px-1.5 py-0.5 text-[0.875em] font-normal;
+}
+.prose :where(code)::before,
+.prose :where(code)::after {
+  content: none;
+}
+.prose img {
+  @apply rounded-lg border border-border;
+}
+.prose blockquote {
+  @apply not-italic;
+}
+.prose blockquote p:first-of-type::before,
+.prose blockquote p:last-of-type::after {
+  content: none;
+}
+
+/* ---------- Code blocks (rehype-pretty-code + shiki dual theme) ---------- */
+.prose pre {
+  @apply my-0 overflow-x-auto rounded-lg border border-border bg-bg-subtle py-4 text-sm leading-relaxed;
+}
+.prose figure[data-rehype-pretty-code-figure] {
+  @apply my-6;
+}
+.prose figure[data-rehype-pretty-code-figure] figcaption[data-rehype-pretty-code-title] {
+  @apply mt-0 mb-0 rounded-t-lg border border-b-0 border-border bg-bg-subtle px-4 py-2 font-mono text-xs text-fg-muted;
+}
+.prose
+  figure[data-rehype-pretty-code-figure]
+  figcaption[data-rehype-pretty-code-title]
+  + div
+  > pre {
+  @apply rounded-t-none;
+}
+.prose pre code {
+  @apply grid bg-transparent p-0 text-inherit;
+  counter-reset: line;
+}
+.prose pre [data-line] {
+  @apply border-l-2 border-transparent px-4;
+}
+.prose pre [data-highlighted-line] {
+  @apply border-accent;
+  background: var(--accent-soft);
+}
+.prose pre [data-highlighted-chars] {
+  @apply rounded px-0.5;
+  background: var(--accent-soft);
+}
+code[data-theme*=' '],
+code[data-theme*=' '] span {
+  color: var(--shiki-light);
+}
+.dark code[data-theme*=' '],
+.dark code[data-theme*=' '] span {
+  color: var(--shiki-dark);
+}
