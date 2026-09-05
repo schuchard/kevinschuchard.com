@@ -1,11 +1,14 @@
-import { createFileRoute, Link, notFound } from '@tanstack/react-router'
+import { createFileRoute, Link, notFound, redirect } from '@tanstack/react-router'
 import { listPostsByTag } from '@/server/posts'
 import { PageHeader } from '@/components/PageHeader'
 import { PostList } from '@/components/PostList'
 import { seo } from '@/lib/seo'
+import { tagAliases } from '@/lib/tags'
 
 export const Route = createFileRoute('/tags/$tag')({
   loader: async ({ params }) => {
+    const alias = tagAliases[params.tag]
+    if (alias) throw redirect({ to: '/tags/$tag', params: { tag: alias }, statusCode: 301 })
     const result = await listPostsByTag({ data: params.tag })
     if (!result) throw notFound()
     return result

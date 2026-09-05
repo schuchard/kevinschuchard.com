@@ -4,12 +4,12 @@ export function Newsletter() {
   return (
     <section
       aria-labelledby="newsletter-heading"
-      className="bg-bg-subtle border-border rounded-xl border p-6"
+      className="rounded-xl border border-border bg-bg-subtle p-6"
     >
       <h2 id="newsletter-heading" className="text-lg font-semibold tracking-tight">
         Get new posts by email
       </h2>
-      <p className="text-fg-muted mt-1 text-sm">
+      <p className="mt-1 text-sm text-fg-muted">
         Occasional notes on web engineering and leading teams. No spam, unsubscribe any time.
       </p>
       <iframe

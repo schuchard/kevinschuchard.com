@@ -1,9 +1,10 @@
+import { Link } from '@tanstack/react-router'
 import { site } from '@content/site'
 
 export function Footer() {
   return (
-    <footer className="container-wide border-border mt-24 border-t py-10">
-      <div className="text-fg-muted flex flex-col items-start justify-between gap-4 text-sm sm:flex-row sm:items-center">
+    <footer className="container-wide mt-24 border-t border-border py-10">
+      <div className="flex flex-col items-start justify-between gap-4 text-sm text-fg-muted sm:flex-row sm:items-center">
         <p>
           © {new Date().getFullYear()} {site.name}
         </p>
@@ -27,6 +28,11 @@ export function Footer() {
             <a href={`mailto:${site.author.email}`} className="hover:text-fg">
               Email
             </a>
+          </li>
+          <li>
+            <Link to="/notes" className="hover:text-fg">
+              Notes
+            </Link>
           </li>
           <li>
             <a href="/rss.xml" className="hover:text-fg">

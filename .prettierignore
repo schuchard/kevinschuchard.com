@@ -1,18 +1,11 @@
 .output
 .nitro
+.vercel
 .content-collections
 node_modules
 pnpm-lock.yaml
 src/routeTree.gen.ts
-# Legacy Next.js app, removed at cutover
-pages
-components
-layouts
-lib
-data
-css
-scripts/*.js
-scripts/*.mjs
 public
 # Posts are authored content; do not reformat code samples
 content/blog/**
+content/notes/**

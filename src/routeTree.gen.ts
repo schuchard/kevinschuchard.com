@@ -12,12 +12,15 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as EventsRouteImport } from './routes/events'
+import { Route as FeedDotxmlRouteImport } from './routes/feed[.]xml'
 import { Route as ProjectsRouteImport } from './routes/projects'
 import { Route as RssDotxmlRouteImport } from './routes/rss[.]xml'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SpeakingRouteImport } from './routes/speaking'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
+import { Route as NotesIndexRouteImport } from './routes/notes.index'
+import { Route as NotesSlugRouteImport } from './routes/notes.$slug'
 import { Route as TagsIndexRouteImport } from './routes/tags.index'
 import { Route as TagsTagRouteImport } from './routes/tags.$tag'
 import { Route as BlogPagePageRouteImport } from './routes/blog_.page.$page'
@@ -35,6 +38,11 @@ const AboutRoute = AboutRouteImport.update({
 const EventsRoute = EventsRouteImport.update({
   id: '/events',
   path: '/events',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FeedDotxmlRoute = FeedDotxmlRouteImport.update({
+  id: '/feed.xml',
+  path: '/feed.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProjectsRoute = ProjectsRouteImport.update({
@@ -67,6 +75,16 @@ const BlogSlugRoute = BlogSlugRouteImport.update({
   path: '/blog/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const NotesIndexRoute = NotesIndexRouteImport.update({
+  id: '/notes/',
+  path: '/notes/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NotesSlugRoute = NotesSlugRouteImport.update({
+  id: '/notes/$slug',
+  path: '/notes/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TagsIndexRoute = TagsIndexRouteImport.update({
   id: '/tags/',
   path: '/tags/',
@@ -87,13 +105,16 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/events': typeof EventsRoute
+  '/feed.xml': typeof FeedDotxmlRoute
   '/projects': typeof ProjectsRoute
   '/rss.xml': typeof RssDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/speaking': typeof SpeakingRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/notes/$slug': typeof NotesSlugRoute
   '/tags/$tag': typeof TagsTagRoute
   '/blog/': typeof BlogIndexRoute
+  '/notes/': typeof NotesIndexRoute
   '/tags/': typeof TagsIndexRoute
   '/blog/page/$page': typeof BlogPagePageRoute
 }
@@ -101,13 +122,16 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/events': typeof EventsRoute
+  '/feed.xml': typeof FeedDotxmlRoute
   '/projects': typeof ProjectsRoute
   '/rss.xml': typeof RssDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/speaking': typeof SpeakingRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/notes/$slug': typeof NotesSlugRoute
   '/tags/$tag': typeof TagsTagRoute
   '/blog': typeof BlogIndexRoute
+  '/notes': typeof NotesIndexRoute
   '/tags': typeof TagsIndexRoute
   '/blog/page/$page': typeof BlogPagePageRoute
 }
@@ -116,13 +140,16 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/events': typeof EventsRoute
+  '/feed.xml': typeof FeedDotxmlRoute
   '/projects': typeof ProjectsRoute
   '/rss.xml': typeof RssDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/speaking': typeof SpeakingRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/notes/$slug': typeof NotesSlugRoute
   '/tags/$tag': typeof TagsTagRoute
   '/blog/': typeof BlogIndexRoute
+  '/notes/': typeof NotesIndexRoute
   '/tags/': typeof TagsIndexRoute
   '/blog_/page/$page': typeof BlogPagePageRoute
 }
@@ -132,13 +159,16 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/events'
+    | '/feed.xml'
     | '/projects'
     | '/rss.xml'
     | '/sitemap.xml'
     | '/speaking'
     | '/blog/$slug'
+    | '/notes/$slug'
     | '/tags/$tag'
     | '/blog/'
+    | '/notes/'
     | '/tags/'
     | '/blog/page/$page'
   fileRoutesByTo: FileRoutesByTo
@@ -146,13 +176,16 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/events'
+    | '/feed.xml'
     | '/projects'
     | '/rss.xml'
     | '/sitemap.xml'
     | '/speaking'
     | '/blog/$slug'
+    | '/notes/$slug'
     | '/tags/$tag'
     | '/blog'
+    | '/notes'
     | '/tags'
     | '/blog/page/$page'
   id:
@@ -160,13 +193,16 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/events'
+    | '/feed.xml'
     | '/projects'
     | '/rss.xml'
     | '/sitemap.xml'
     | '/speaking'
     | '/blog/$slug'
+    | '/notes/$slug'
     | '/tags/$tag'
     | '/blog/'
+    | '/notes/'
     | '/tags/'
     | '/blog_/page/$page'
   fileRoutesById: FileRoutesById
@@ -175,13 +211,16 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
   EventsRoute: typeof EventsRoute
+  FeedDotxmlRoute: typeof FeedDotxmlRoute
   ProjectsRoute: typeof ProjectsRoute
   RssDotxmlRoute: typeof RssDotxmlRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SpeakingRoute: typeof SpeakingRoute
   BlogSlugRoute: typeof BlogSlugRoute
+  NotesSlugRoute: typeof NotesSlugRoute
   TagsTagRoute: typeof TagsTagRoute
   BlogIndexRoute: typeof BlogIndexRoute
+  NotesIndexRoute: typeof NotesIndexRoute
   TagsIndexRoute: typeof TagsIndexRoute
   BlogPagePageRoute: typeof BlogPagePageRoute
 }
@@ -207,6 +246,13 @@ declare module '@tanstack/react-router' {
       path: '/events'
       fullPath: '/events'
       preLoaderRoute: typeof EventsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/feed.xml': {
+      id: '/feed.xml'
+      path: '/feed.xml'
+      fullPath: '/feed.xml'
+      preLoaderRoute: typeof FeedDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/projects': {
@@ -251,6 +297,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/notes/': {
+      id: '/notes/'
+      path: '/notes'
+      fullPath: '/notes/'
+      preLoaderRoute: typeof NotesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/notes/$slug': {
+      id: '/notes/$slug'
+      path: '/notes/$slug'
+      fullPath: '/notes/$slug'
+      preLoaderRoute: typeof NotesSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/tags/': {
       id: '/tags/'
       path: '/tags'
@@ -279,13 +339,16 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
   EventsRoute: EventsRoute,
+  FeedDotxmlRoute: FeedDotxmlRoute,
   ProjectsRoute: ProjectsRoute,
   RssDotxmlRoute: RssDotxmlRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   SpeakingRoute: SpeakingRoute,
   BlogSlugRoute: BlogSlugRoute,
+  NotesSlugRoute: NotesSlugRoute,
   TagsTagRoute: TagsTagRoute,
   BlogIndexRoute: BlogIndexRoute,
+  NotesIndexRoute: NotesIndexRoute,
   TagsIndexRoute: TagsIndexRoute,
   BlogPagePageRoute: BlogPagePageRoute,
 }

@@ -5,7 +5,7 @@ import { TagPill } from './TagPill'
 
 export function PostList({ posts, showTags = true }: { posts: PostSummary[]; showTags?: boolean }) {
   return (
-    <ul className="divide-border divide-y">
+    <ul className="divide-y divide-border">
       {posts.map((post) => (
         <li key={post.slug} className="py-7">
           <PostRow post={post} showTags={showTags} />
@@ -18,7 +18,7 @@ export function PostList({ posts, showTags = true }: { posts: PostSummary[]; sho
 export function PostRow({ post, showTags = true }: { post: PostSummary; showTags?: boolean }) {
   return (
     <article className="grid gap-2 sm:grid-cols-[9rem_1fr] sm:gap-6">
-      <div className="text-fg-muted text-sm tabular-nums">
+      <div className="text-sm text-fg-muted tabular-nums">
         <time dateTime={post.date}>{formatDate(post.date, { month: 'short' })}</time>
       </div>
       <div className="space-y-2">
@@ -26,14 +26,14 @@ export function PostRow({ post, showTags = true }: { post: PostSummary; showTags
           <Link
             to="/blog/$slug"
             params={{ slug: post.slug }}
-            className="text-fg hover:text-accent transition-colors"
+            className="text-fg transition-colors hover:text-accent"
           >
             {post.title}
           </Link>
         </h3>
-        <p className="text-fg-muted leading-relaxed">{post.summary}</p>
+        <p className="leading-relaxed text-fg-muted">{post.summary}</p>
         <div className="flex flex-wrap items-center gap-2 pt-1">
-          <span className="text-fg-muted text-xs">{post.readingTime}</span>
+          <span className="text-xs text-fg-muted">{post.readingTime}</span>
           {showTags && post.tags.map((tag) => <TagPill key={tag} tag={tag} />)}
         </div>
       </div>
@@ -53,7 +53,7 @@ export function PostsByYear({ posts }: { posts: PostSummary[] }) {
         <section key={year} aria-labelledby={`year-${year}`}>
           <h2
             id={`year-${year}`}
-            className="text-fg-muted border-border border-b pb-2 text-sm font-semibold tracking-widest uppercase"
+            className="border-b border-border pb-2 text-sm font-semibold tracking-widest text-fg-muted uppercase"
           >
             {year}
           </h2>

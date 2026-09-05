@@ -1,9 +1,9 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { allPosts } from 'content-collections'
+import { allNotes, allPosts } from 'content-collections'
 import { site } from '@content/site'
 import { tagSlug } from '@/lib/tags'
 
-const staticPaths = ['/', '/blog', '/tags', '/projects', '/speaking', '/about']
+const staticPaths = ['/', '/blog', '/notes', '/tags', '/projects', '/speaking', '/about']
 
 export const Route = createFileRoute('/sitemap.xml')({
   server: {
@@ -19,6 +19,9 @@ export const Route = createFileRoute('/sitemap.xml')({
           ...staticPaths.map((path) => ({ loc: path, lastmod: latest })),
           ...posts.map((p) => ({ loc: `/blog/${p.slug}`, lastmod: p.updated ?? p.date })),
           ...tags.map((t) => ({ loc: `/tags/${t}` })),
+          ...allNotes
+            .filter((n) => !n.draft)
+            .map((n) => ({ loc: `/notes/${n.slug}`, lastmod: n.date })),
         ]
         const xml = `<?xml version="1.0" encoding="utf-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

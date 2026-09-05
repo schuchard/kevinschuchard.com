@@ -6,7 +6,7 @@ export function TagPill({ tag, count }: { tag: string; count?: number }) {
     <Link
       to="/tags/$tag"
       params={{ tag: tagSlug(tag) }}
-      className="bg-bg-subtle text-fg-muted hover:text-accent border-border inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors"
+      className="inline-flex items-center gap-1.5 rounded-full border border-border bg-bg-subtle px-2.5 py-0.5 text-xs font-medium text-fg-muted transition-colors hover:text-accent"
     >
       {tag}
       {count !== undefined && <span className="text-fg-muted/70 tabular-nums">{count}</span>}

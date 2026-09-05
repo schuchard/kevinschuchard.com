@@ -2,6 +2,8 @@
 
 Written 2026-09-05 against commit `9f947c9` (Update bio, 2025-05-12).
 
+**Status (2026-09-05):** Phases 0 through 4 are implemented on the `claude/repo-modernization-plan-005e46` branch. Remaining manual steps: set `VITE_GA_ID` (and optionally `VITE_GISCUS_*`) in Vercel, confirm the Vercel project picks up the `tanstack-start` framework preset from `vercel.json`, and review `content/speaking.ts` topics plus the draft note in `content/notes/`.
+
 ## 1. Where the repo is today
 
 The site is a lightly customized fork of `timlrx/tailwind-nextjs-starter-blog` v1.5.3 (2022). It builds and deploys on Vercel, but every layer is three to four major versions behind and the content layer is abandoned upstream.

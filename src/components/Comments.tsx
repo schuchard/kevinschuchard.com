@@ -41,7 +41,9 @@ export function Comments() {
     // keep giscus in sync with the theme toggle
     const observer = new MutationObserver(() => {
       const iframe = host.querySelector<HTMLIFrameElement>('iframe.giscus-frame')
-      const theme = document.documentElement.classList.contains('dark') ? 'transparent_dark' : 'light'
+      const theme = document.documentElement.classList.contains('dark')
+        ? 'transparent_dark'
+        : 'light'
       iframe?.contentWindow?.postMessage({ giscus: { setConfig: { theme } } }, 'https://giscus.app')
     })
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })

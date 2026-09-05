@@ -15,6 +15,12 @@ const isoDate = z
   .transform((v) => new Date(v).toISOString())
   .refine((v) => v !== 'Invalid Date', 'Invalid date')
 
+const prettyCodeOptions = {
+  theme: { light: 'github-light', dark: 'github-dark-dimmed' },
+  keepBackground: false,
+  defaultLang: 'plaintext',
+}
+
 const posts = defineCollection({
   name: 'posts',
   directory: 'content/blog',
@@ -36,14 +42,7 @@ const posts = defineCollection({
       rehypePlugins: [
         rehypeSlug,
         [rehypeAutolinkHeadings, { behavior: 'wrap', properties: { className: 'heading-link' } }],
-        [
-          rehypePrettyCode,
-          {
-            theme: { light: 'github-light', dark: 'github-dark-dimmed' },
-            keepBackground: false,
-            defaultLang: 'plaintext',
-          },
-        ],
+        [rehypePrettyCode, prettyCodeOptions],
       ],
     })
     // `2023-06-24-nx-migration.mdx` -> `2023-06-24-nx-migration`
@@ -68,6 +67,35 @@ const posts = defineCollection({
   },
 })
 
+const notes = defineCollection({
+  name: 'notes',
+  directory: 'content/notes',
+  include: '**/*.mdx',
+  schema: z.object({
+    title: z.string().min(1),
+    date: isoDate,
+    tags: z.array(z.string()).default([]),
+    draft: z.boolean().default(false),
+    content: z.string(),
+  }),
+  transform: async (doc, ctx) => {
+    const mdx = await compileMDX(ctx, doc, {
+      remarkPlugins: [remarkGfm, remarkNormalizeHeadings, remarkImageSize],
+      rehypePlugins: [rehypeSlug, [rehypePrettyCode, prettyCodeOptions]],
+    })
+    return {
+      _meta: doc._meta,
+      slug: doc._meta.path.replace(/\/index$/, ''),
+      title: doc.title,
+      date: doc.date,
+      tags: doc.tags,
+      draft: doc.draft,
+      mdx,
+      readingTime: readingTime(doc.content).text,
+    }
+  },
+})
+
 export default defineConfig({
-  content: [posts],
+  content: [posts, notes],
 })
