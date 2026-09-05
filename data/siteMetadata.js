@@ -2,7 +2,8 @@ const siteMetadata = {
   title: 'Kevin Schuchard',
   author: 'Kevin Schuchard',
   headerTitle: 'Kevin Schuchard',
-  description: 'Kevin Schuchard',
+  description:
+    'Writing on web engineering, team leadership, Angular, Nx, and TypeScript by Kevin Schuchard, Director of Engineering at Briebug.',
   language: 'en-us',
   theme: 'system', // system, dark or light
   siteUrl: 'https://www.kevinschuchard.com',
@@ -24,7 +25,7 @@ const siteMetadata = {
     plausibleDataDomain: '', // e.g. tailwind-nextjs-starter-blog.vercel.app
     simpleAnalytics: false, // true or false
     umamiWebsiteId: '', // e.g. 123e4567-e89b-12d3-a456-426614174000
-    googleAnalyticsId: '', // e.g. UA-000000-2 or G-XXXXXXX
+    googleAnalyticsId: process.env.NEXT_PUBLIC_GOOGLE_ANALYTICS_ID || '', // G-XXXXXXX, set in Vercel env
   },
   newsletter: {
     // supports mailchimp, buttondown, convertkit, klaviyo, revue

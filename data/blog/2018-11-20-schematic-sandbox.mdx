@@ -13,7 +13,7 @@ images: []
 authors: ['kevinschuchard']
 ---
 
-![run-schematic-diff](../../img/blog/2018-11-19-schematic-sandbox/run-schematic-diff.png)
+![run-schematic-diff](/static/images/blog/2018-11-20-schematic-sandbox/run-schematic-diff.png)
 
 # Testing Schematics
 
@@ -50,7 +50,7 @@ Placing the sandbox inside the schematic repository provides several benefits.
 - Everyone develops against the same target app, or apps if you configure more than one.
 - Once you execute the schematic, it’s trivial to see a diff of the changes to your sandbox app in your editor. This is the number one benefit and my initial goal when I started trying to solve this problem.
 
-![app-module-diff](../../img/blog/2018-11-19-schematic-sandbox/app-module-diff.png)
+![app-module-diff](/static/images/blog/2018-11-20-schematic-sandbox/app-module-diff.png)
 
 - With a short git command that I’ll introduce below, we can easily reset the state of the sandbox and re-run the schematic. This provides a short and fast feedback loop. Make a change, run the schematic, visually and/or programmatically assert, clean the sandbox, and repeat.
 - Since the sandbox is part of the repository, you can tie this into an automated release process where the schematic is tested against the sandbox, assertions are made, and the release is published.

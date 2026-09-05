@@ -1,7 +1,15 @@
 const projectsData = [
   {
+    title: 'LineupSmith',
+    description:
+      'Fair, league-legal youth-baseball fielding rotations with a rule-by-rule audit behind every plan. Built with React, TanStack Start, Cloudflare Workers, Supabase, and Stripe.',
+    imgSrc: '',
+    href: 'https://lineupsmith.com',
+  },
+  {
     title: 'SVG My Route',
-    description: 'Download an SVG from a Garmin FIT file route. Built with Angular, Leaflet, and Tailwind.',
+    description:
+      'Download an SVG from a Garmin FIT file route. Built with Angular, Leaflet, and Tailwind.',
     imgSrc: '',
     href: 'https://art-my-run.pages.dev/',
   },
