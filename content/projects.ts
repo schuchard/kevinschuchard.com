@@ -17,7 +17,7 @@ const unsorted: Project[] = [
       'Fair, league-legal youth-baseball fielding rotations with a rule-by-rule audit behind every plan. A live SaaS product with paying customers, built and run solo.',
     href: 'https://lineupsmith.com',
     tech: ['React 19', 'TanStack Start', 'Cloudflare Workers', 'Supabase', 'Stripe', 'PostHog'],
-    created: '2025-01', // repo is private; approximate
+    created: '2026-05', // first commit 2026-05-25 (private repo)
     featured: true,
   },
   {
