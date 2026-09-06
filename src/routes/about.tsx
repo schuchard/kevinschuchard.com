@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { site } from '@content/site'
 import { PageHeader } from '@/components/PageHeader'
+import { ExternalLink } from '@/components/ExternalLink'
 import { seo } from '@/lib/seo'
 
 export const Route = createFileRoute('/about')({
@@ -20,9 +21,9 @@ function About() {
       <div className="grid gap-12 lg:grid-cols-[1fr_14rem]">
         <div className="prose max-w-3xl">
           <p className="lead">
-            I&apos;m the Director of Engineering at <a href={site.author.companyUrl}>Briebug</a>, a
-            Denver-based software consultancy, where I lead the engineering team and keep my hands
-            in the code.
+            I&apos;m the Director of Engineering at{' '}
+            <ExternalLink href={site.author.companyUrl}>Briebug</ExternalLink>, a Denver-based
+            software consultancy, where I lead the engineering team and keep my hands in the code.
           </p>
           <p>
             Over the last decade I&apos;ve built for the web and led teams across consumer products,
@@ -31,7 +32,8 @@ function About() {
             person can keep going.
           </p>
           <p>
-            Outside of work I build <a href="https://lineupsmith.com">LineupSmith</a>, which gives
+            Outside of work I build{' '}
+            <ExternalLink href="https://lineupsmith.com">LineupSmith</ExternalLink>, which gives
             youth-baseball coaches fair, league-legal fielding rotations without the spreadsheet
             night. I&apos;ve spent more than twenty seasons coaching youth sports, so I know exactly
             how much of a coach&apos;s evening a lineup can eat, and giving that time back is the
@@ -58,19 +60,28 @@ function About() {
           />
           <ul className="text-sm">
             <li>
-              <a href={site.social.github} className="text-accent hover:text-accent-hover">
+              <ExternalLink
+                href={site.social.github}
+                className="text-accent hover:text-accent-hover"
+              >
                 GitHub
-              </a>
+              </ExternalLink>
             </li>
             <li className="mt-1">
-              <a href={site.social.linkedin} className="text-accent hover:text-accent-hover">
+              <ExternalLink
+                href={site.social.linkedin}
+                className="text-accent hover:text-accent-hover"
+              >
                 LinkedIn
-              </a>
+              </ExternalLink>
             </li>
             <li className="mt-1">
-              <a href={site.social.twitter} className="text-accent hover:text-accent-hover">
+              <ExternalLink
+                href={site.social.twitter}
+                className="text-accent hover:text-accent-hover"
+              >
                 Twitter
-              </a>
+              </ExternalLink>
             </li>
             <li className="mt-1">
               <a

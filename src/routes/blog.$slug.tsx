@@ -6,6 +6,7 @@ import { TagPill } from '@/components/TagPill'
 import { Toc } from '@/components/Toc'
 import { Newsletter } from '@/components/Newsletter'
 import { Comments } from '@/components/Comments'
+import { ExternalLink } from '@/components/ExternalLink'
 import { formatDate } from '@/lib/date'
 import { seo } from '@/lib/seo'
 import { site } from '@content/site'
@@ -77,16 +78,15 @@ function PostPage() {
 
         <footer className="mt-16 max-w-3xl border-t border-border pt-8">
           <div className="flex flex-wrap gap-x-4 gap-y-2 text-sm text-fg-muted">
-            <a href={editUrl} className="hover:text-fg">
+            <ExternalLink href={editUrl} className="hover:text-fg">
               Edit on GitHub
-            </a>
-            <a
+            </ExternalLink>
+            <ExternalLink
               href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(`${site.url}/blog/${post.slug}`)}&text=${encodeURIComponent(post.title)}&via=${site.social.twitterHandle.slice(1)}`}
               className="hover:text-fg"
-              rel="noopener noreferrer"
             >
               Share on Twitter
-            </a>
+            </ExternalLink>
           </div>
           <nav aria-label="Adjacent posts" className="mt-8 grid gap-4 sm:grid-cols-2">
             {older ? (

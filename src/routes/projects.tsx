@@ -10,34 +10,14 @@ export const Route = createFileRoute('/projects')({
 })
 
 function Projects() {
-  const current = projects.filter((p) => p.status !== 'archived')
-  const archived = projects.filter((p) => p.status === 'archived')
   return (
     <main id="main" className="container-wide py-8">
-      <PageHeader
-        title="Projects"
-        lede="Products I run, open source I maintain, and experiments I have moved on from."
-      />
+      <PageHeader title="Projects" lede="Products, open source, and experiments, newest first." />
       <div className="grid gap-4 sm:grid-cols-2">
-        {current.map((p) => (
+        {projects.map((p) => (
           <ProjectCard key={p.title} project={p} />
         ))}
       </div>
-      {archived.length > 0 && (
-        <section className="mt-16" aria-labelledby="archived">
-          <h2
-            id="archived"
-            className="mb-6 text-sm font-semibold tracking-widest text-fg-muted uppercase"
-          >
-            Archived
-          </h2>
-          <div className="grid gap-4 sm:grid-cols-2">
-            {archived.map((p) => (
-              <ProjectCard key={p.title} project={p} />
-            ))}
-          </div>
-        </section>
-      )}
     </main>
   )
 }

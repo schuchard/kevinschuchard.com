@@ -14,7 +14,11 @@ function A({ href = '', children, ...rest }: ComponentProps<'a'>) {
   }
   const external = /^https?:\/\//.test(href)
   return (
-    <a href={href} {...(external ? { rel: 'noopener noreferrer' } : {})} {...rest}>
+    <a
+      href={href}
+      {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+      {...rest}
+    >
       {children}
     </a>
   )

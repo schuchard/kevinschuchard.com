@@ -8,6 +8,7 @@ import { ProjectCard } from '@/components/ProjectCard'
 import { TalkItem } from '@/components/TalkItem'
 import { SectionHeading } from '@/components/SectionHeading'
 import { Newsletter } from '@/components/Newsletter'
+import { ExternalLink } from '@/components/ExternalLink'
 import { seo } from '@/lib/seo'
 
 const RECENT_POSTS = 5
@@ -37,14 +38,20 @@ function Home() {
             </h1>
             <p className="mt-5 text-lg leading-relaxed text-fg-muted">
               I lead engineering at{' '}
-              <a href={site.author.companyUrl} className="font-medium text-fg hover:text-accent">
+              <ExternalLink
+                href={site.author.companyUrl}
+                className="font-medium text-fg hover:text-accent"
+              >
                 Briebug
-              </a>{' '}
+              </ExternalLink>{' '}
               and keep my hands in the code. I write about web platforms, developer tooling, and
               leading teams, and I build{' '}
-              <a href="https://lineupsmith.com" className="font-medium text-fg hover:text-accent">
+              <ExternalLink
+                href="https://lineupsmith.com"
+                className="font-medium text-fg hover:text-accent"
+              >
                 LineupSmith
-              </a>{' '}
+              </ExternalLink>{' '}
               on the side.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
@@ -60,18 +67,18 @@ function Home() {
               >
                 About me
               </Link>
-              <a
+              <ExternalLink
                 href={site.social.github}
                 className="px-2 py-2 text-sm font-medium text-fg-muted hover:text-fg"
               >
                 GitHub
-              </a>
-              <a
+              </ExternalLink>
+              <ExternalLink
                 href={site.social.linkedin}
                 className="px-2 py-2 text-sm font-medium text-fg-muted hover:text-fg"
               >
                 LinkedIn
-              </a>
+              </ExternalLink>
             </div>
           </div>
           <img

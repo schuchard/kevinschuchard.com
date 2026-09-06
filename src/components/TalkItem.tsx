@@ -1,5 +1,6 @@
 import type { Talk, TalkLinkKind } from '@content/speaking'
 import { formatDate } from '@/lib/date'
+import { ExternalLink } from './ExternalLink'
 
 const kindLabel: Record<TalkLinkKind, string> = {
   slides: 'Slides',
@@ -28,16 +29,15 @@ export function TalkItem({ talk, compact = false }: { talk: Talk; compact?: bool
           <ul className="mt-2 flex flex-wrap gap-2">
             {talk.links.map((link) => (
               <li key={link.url}>
-                <a
+                <ExternalLink
                   href={link.url}
-                  rel="noopener noreferrer"
                   className="inline-flex items-center rounded-md border border-border px-2 py-0.5 text-xs font-medium text-fg-muted transition-colors hover:border-accent hover:text-accent"
                 >
                   {kindLabel[link.kind]}
                   {link.title !== kindLabel[link.kind] && link.kind === 'link'
                     ? `: ${link.title}`
                     : ''}
-                </a>
+                </ExternalLink>
               </li>
             ))}
           </ul>

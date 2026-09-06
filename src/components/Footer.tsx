@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { site } from '@content/site'
+import { ExternalLink } from './ExternalLink'
 
 export function Footer() {
   return (
@@ -10,19 +11,19 @@ export function Footer() {
         </p>
         <ul className="flex flex-wrap items-center gap-x-5 gap-y-2">
           <li>
-            <a href={site.social.github} className="hover:text-fg">
+            <ExternalLink href={site.social.github} className="hover:text-fg">
               GitHub
-            </a>
+            </ExternalLink>
           </li>
           <li>
-            <a href={site.social.linkedin} className="hover:text-fg">
+            <ExternalLink href={site.social.linkedin} className="hover:text-fg">
               LinkedIn
-            </a>
+            </ExternalLink>
           </li>
           <li>
-            <a href={site.social.twitter} className="hover:text-fg">
+            <ExternalLink href={site.social.twitter} className="hover:text-fg">
               Twitter
-            </a>
+            </ExternalLink>
           </li>
           <li>
             <a href={`mailto:${site.author.email}`} className="hover:text-fg">

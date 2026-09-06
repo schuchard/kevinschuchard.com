@@ -1,49 +1,81 @@
-export type ProjectStatus = 'active' | 'maintained' | 'archived'
-
 export type Project = {
   title: string
   description: string
   href: string
   repo?: string
   tech: string[]
-  status: ProjectStatus
+  /** YYYY-MM the repository was created; projects list newest first */
+  created: string
   /** Shown on the home page */
   featured?: boolean
 }
 
-export const projects: Project[] = [
+const unsorted: Project[] = [
   {
     title: 'LineupSmith',
     description:
       'Fair, league-legal youth-baseball fielding rotations with a rule-by-rule audit behind every plan. A live SaaS product with paying customers, built and run solo.',
     href: 'https://lineupsmith.com',
     tech: ['React 19', 'TanStack Start', 'Cloudflare Workers', 'Supabase', 'Stripe', 'PostHog'],
-    status: 'active',
+    created: '2025-01', // repo is private; approximate
     featured: true,
   },
   {
     title: 'SVG My Route',
     description: 'Turn a Garmin FIT file into a downloadable SVG of the route.',
-    href: 'https://art-my-run.pages.dev/',
+    href: 'https://svg-my-route.vercel.app/',
     tech: ['Angular', 'Leaflet', 'Tailwind'],
-    status: 'maintained',
+    created: '2024-04',
     featured: true,
+  },
+  {
+    title: 'Web Wallpapers',
+    description: 'A collection of mobile wallpapers for web frameworks.',
+    href: 'https://github.com/schuchard/wallpapers',
+    repo: 'https://github.com/schuchard/wallpapers',
+    tech: ['Design'],
+    created: '2023-06',
   },
   {
     title: 'PacePro',
     description: 'A pace calculator for running and cycling.',
     href: 'https://www.pacepro.app',
     tech: ['Vue', 'Nuxt'],
-    status: 'maintained',
+    created: '2022-07',
+  },
+  {
+    title: 'RxJs Viz',
+    description: 'An RxJS visualizer for tracing emissions over time.',
+    href: 'https://rxjs-viz.vercel.app/',
+    tech: ['Angular', 'RxJS'],
+    created: '2021-04',
+  },
+  {
+    title: 'TAAP',
+    description:
+      'Type Assertion and Predicate. A 375-byte, zero-dependency TypeScript type-checking library that coerces unknown values.',
+    href: 'https://github.com/schuchard/taap',
+    repo: 'https://github.com/schuchard/taap',
+    tech: ['TypeScript'],
+    created: '2020-07',
+  },
+  {
+    title: 'Angular Feature Toggles',
+    description:
+      'Keep features on the main branch and decouple them from deployment. Control who sees what via URL, API, or local config.',
+    href: 'https://github.com/schuchard/ng-feature-toggles',
+    repo: 'https://github.com/schuchard/ng-feature-toggles',
+    tech: ['Angular'],
+    created: '2019-10',
   },
   {
     title: 'Angular Jest Schematic',
     description:
-      'Configures Angular workspaces to run unit tests with Jest. Around 356k downloads a year and 300+ GitHub stars.',
+      'Configures Angular workspaces to run unit tests with Jest. Around 350k downloads a year and 300+ GitHub stars.',
     href: 'https://github.com/briebug/jest-schematic',
     repo: 'https://github.com/briebug/jest-schematic',
     tech: ['Angular', 'Schematics', 'Jest'],
-    status: 'maintained',
+    created: '2018-09',
     featured: true,
   },
   {
@@ -53,39 +85,8 @@ export const projects: Project[] = [
     href: 'https://github.com/schuchard/prettier-schematic',
     repo: 'https://github.com/schuchard/prettier-schematic',
     tech: ['Angular', 'Schematics', 'Prettier'],
-    status: 'maintained',
-  },
-  {
-    title: 'RxJs Viz',
-    description: 'An RxJS visualizer for tracing emissions over time.',
-    href: 'https://rxjs-viz.vercel.app/',
-    tech: ['Angular', 'RxJS'],
-    status: 'archived',
-  },
-  {
-    title: 'Web Wallpapers',
-    description: 'A collection of mobile wallpapers for web frameworks.',
-    href: 'https://github.com/schuchard/wallpapers',
-    repo: 'https://github.com/schuchard/wallpapers',
-    tech: ['Design'],
-    status: 'archived',
-  },
-  {
-    title: 'TAAP',
-    description:
-      'Type Assertion and Predicate. A 375-byte, zero-dependency TypeScript type-checking library that coerces unknown values.',
-    href: 'https://github.com/schuchard/taap',
-    repo: 'https://github.com/schuchard/taap',
-    tech: ['TypeScript'],
-    status: 'archived',
-  },
-  {
-    title: 'Angular Feature Toggles',
-    description:
-      'Keep features on the main branch and decouple them from deployment. Control who sees what via URL, API, or local config.',
-    href: 'https://github.com/schuchard/ng-feature-toggles',
-    repo: 'https://github.com/schuchard/ng-feature-toggles',
-    tech: ['Angular'],
-    status: 'archived',
+    created: '2018-06',
   },
 ]
+
+export const projects: Project[] = [...unsorted].sort((a, b) => b.created.localeCompare(a.created))
