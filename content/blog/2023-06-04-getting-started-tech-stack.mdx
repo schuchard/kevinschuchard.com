@@ -1,0 +1,87 @@
+---
+title: 'My 2023 side project tech picks'
+date: 2023-06-06T00:00:00.000Z
+summary: 'My preferred technologies for building web applications cover backend options such as Firebase and Supabase, frontend frameworks like React, Vue, and Angular, tools for requirements and designs, and analytics solutions such as Google Analytics, Fathom, and Umami.'
+tags:
+  - picks
+  - side project
+---
+
+If I was getting started building a web application, this is what I'd consider when pulling all the technologies together.
+
+# Backend
+
+- [Firebase](https://firebase.google.com/) - one of the more well-known and extensive platforms providing authentication, databases, storage, analytics, etc.
+- [Supabase](https://supabase.com/) - the open-source Firebase alternative. It lacks some of the capabilities but has one important difference. You get a fully managed [PostgreSQL](https://www.postgresql.org/) database! There are even some other hidden gems like auto-generated REST and GraphQL endpoints…
+
+If your ERD aligns with NoSQL and you don't mind the [GeoQuery Limitations](https://firebase.google.com/docs/firestore/solutions/geoqueries#limitations) or the lack of [native full-text search](https://firebase.google.com/docs/firestore/solutions/search), then Firebase provides a lot of capabilities and value. I've worked with a client whose Firebase bill has never exceeded $1.00!
+
+If any of those limitations concern you, I won't hesitate to look at Supabase for my next project.
+
+## Backend related
+
+- [Vercel](https://www.notion.so/How-to-configure-Google-domain-hosted-on-Vercel-ce275f622e9d4f008faca4cff4b5b5b8?pvs=21) - Would be my pick If I didn't have or want an all-in-one backend like Supabase or Firebase. They make it easy to host a static frontend and set up branch preview deployments.
+- [Neon Postgres database](https://neon.tech/) - a fully managed serverless Postgres instance. Its stand-out feature is [data branching](https://neon.tech/branching) which allows you to instantly branch your Postgres database to create branches for test environments and for every deployment in your CI/CD pipeline.
+- [Node](https://nodejs.org/en/about) and [NestJs](https://nestjs.com/) - I’d keep the backend language the same as the front end and look at Node for any server needs. Node is supported almost everywhere, and with the ability to run Node in Cloud Functions, there are many options if a traditional server doesn’t fit your needs.
+
+# Frontend
+
+React, Vue, Angular, etc. There are a lot of choices, unfortunately.
+
+- [Vue](https://vuejs.org/) does a great job balancing the differences between Angular and React.
+- [React](https://react.dev/) has the smallest framework surface area and is less opinionated.
+- [Angular](https://angular.io/) is more opinionated, which is great as long as you agree with those opinions.
+
+They're all good choices and capable. Pick the one you're most comfortable with, and don't look back.
+
+## Frontend Frameworks
+
+- [NextJs](https://nextjs.org/) (React) - Great choice for React applications to handle server-side render, static-site rendering, routing, etc. It also supports functionality on the backend for data fetching or serverless functions.
+- [Nuxt](https://nuxt.com/) (Vue) - Very similar to NextJs but for Vue.
+- Angular Material - Remember those opinions we discussed earlier? Their benefits are realized when it's time to decide how to “build” your app. Besides a component design library for which [Angular Materia](https://material.angular.io/components/categories)l exists, Angular has all the framework code to build your app.
+
+## Mobile
+
+- [Ionic](https://ionic.io/) - Capable and flexible for building mobile apps with web technologies. Works great with Angular, Vue, and React.
+- [ReactNative](https://reactnative.dev/) - Capable and great developer experience when using React. It also only supports React :)
+
+# Requirements and Designs
+
+This phase has the most ROI and is often the most neglected. Agile encourages the ability to pivot, which is my preferred way to build software. However, neither the designs nor the application's requirements should be “figured out” by a developer in an IDE. The less code you have to undo or redo, the better.
+
+- Requirements - I'd pick any tool you're comfortable with: [Jira](https://www.atlassian.com/software/jira), [Linear](https://linear.app/), [Asana](https://asana.com/), [Notion](https://www.notion.so/Notion-Projects-25a7e39db2e5487d91b14e0096732083?pvs=21), etc.
+- Designs - Same logic. Pick the tool that meets your design capabilities. You don't need pixel-perfect designs to build a great app. [Excalidraw](https://excalidraw.com/), [tldraw](https://www.tldraw.com/), or [Figma](https://www.figma.com/).
+
+That's it. Easy enough, right? Pick your tools and start building. Walt Disney said, "The best way to get started is to quit talking and begin doing." So I'll stop talking and let you begin.
+
+# Analytics
+
+- [Google Analytics](https://accounts.google.com/) - has a generous free tier and is fully featured for all your analytic needs. I would argue it’s often overkill, though.
+- [Fathom](https://usefathom.com/) - has positioned itself as a "Google Analytics alternative that doesn’t compromise visitor privacy for data.”
+- [Umami](https://umami.is/) - is similar to Fathom but has a free tier, is open-source, and allows you to self-host an analytics solution.
+
+I use Google Analytics on several projects but am interested in using Umami or Fathom on future projects.
+
+# My picks
+
+## The Enterprise Starter Pack
+
+- [Angular](https://angular.io/)
+- [Angular Materia](https://material.angular.io/components/categories)l
+- [Firebase](https://firebase.google.com/)
+- [Jira](https://www.atlassian.com/software/jira)
+- [Figma](https://www.figma.com/)
+- [Google Analytics](https://accounts.google.com/)
+
+## The Solo Starter Pack
+
+- [React](https://react.dev/)
+- [NextJs](https://nextjs.org/)
+- [Supabase](https://supabase.com/)
+- [Linear](https://linear.app/)
+- [Figma](https://www.figma.com/)
+- [Umami](https://umami.is/)
+
+Thanks for reading!
+
+Kevin

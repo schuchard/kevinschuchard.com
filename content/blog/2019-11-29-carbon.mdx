@@ -1,0 +1,42 @@
+---
+title: Carbon Screenshots CLI
+date: 2019-11-29T00:00:00.000Z
+summary: Repeatable, easy, and versioned configuration for code screenshots with the Carbon Now CLI.
+tags:
+  - web
+  - cli
+---
+
+## Carbon
+
+[Carbon](https://carbon.now.sh/?bg=rgba(187%2C187%2C187%2C0)&t=material&wt=none&l=auto&ds=true&dsyoff=10px&dsblur=13px&wc=false&wa=true&pv=32px&ph=56px&ln=false&fl=1&fm=Fira%20Code&fs=14px&lh=133%25&si=false&es=2x&wm=false) is a tool for generating screenshots of code. It allows for quite a bit of customization and sharing that customization is achieved by exporting your config settings. Once you have that config file you can use it with the [Carbon Now CLI](https://github.com/mixn/carbon-now-cli) to easily create code screenshots that consistently follow your configuration.
+
+## Download settings
+
+Once you've finished customizing your settings in the browser, click the gear wheel > Misc > Export config and save the file.
+
+## Store your settings
+
+When you use the Carbon Now CLI for the first time it will create a file at `~/carbon-now.json`. If that file doesn't exist you can safely create it now. In that JSON file add a key, calling it whatever you like. You'll later use this name in the CLI command. As the value for that key, enter the settings you previously downloaded. You can have multiple config settings and call them individually.
+
+Here's an [example config](https://gist.github.com/schuchard/b90243191e4f17c6ec4b2d9cc2965d30) that I use.
+
+## Use the CLI with your preset
+
+[Documentation](https://github.com/mixn/carbon-now-cli#using-a-saved-preset). After you've installed the package:
+
+```bash
+npm i -g carbon-now-cli
+```
+
+You can run a command like the following:
+
+```bash
+# carbon-now [path to file] -p [preset name] -l [path to save images]
+
+carbon-now dashboard/dashboard.component.html -p material -l ~/Desktop/images
+```
+
+## Why
+
+The [web](https://carbon.now.sh/?bg=rgba(187%2C187%2C187%2C0)&t=material&wt=none&l=auto&ds=true&dsyoff=10px&dsblur=13px&wc=false&wa=true&pv=32px&ph=56px&ln=false&fl=1&fm=Fira%20Code&fs=14px&lh=133%25&si=false&es=2x&wm=false) interface works great, there are plugins for editors like [VSCode](https://marketplace.visualstudio.com/items?itemName=ericadamski.carbon-now-sh), an `npx` [command](https://github.com/mixn/carbon-now-cli#npx), and an [interactive](https://github.com/mixn/carbon-now-cli#fully-customized) mode in the CLI. However, I like being able to consistently and easily use the same settings anytime I need to generate an image. This way also makes it easy to save and [version control](https://gist.github.com/schuchard/b90243191e4f17c6ec4b2d9cc2965d30) multiple settings and share these settings with the community or other team members if we're trying to be consistent on a project or article.
