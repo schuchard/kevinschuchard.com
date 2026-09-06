@@ -40,7 +40,7 @@ function Home() {
               <a href={site.author.companyUrl} className="font-medium text-fg hover:text-accent">
                 Briebug
               </a>{' '}
-              and still ship production code. I write about web platforms, developer tooling, and
+              and keep my hands in the code. I write about web platforms, developer tooling, and
               leading teams, and I build{' '}
               <a href="https://lineupsmith.com" className="font-medium text-fg hover:text-accent">
                 LineupSmith

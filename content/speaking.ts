@@ -25,8 +25,9 @@ export const speakingTopics = [
   'Scaling engineering organizations without losing the quality bar',
   'AI-assisted development standards for teams',
   'Nx monorepos: distributed task execution, conformance rules, and ownership models',
-  'Angular schematics and developer tooling',
-  'Observability that catches silent production defects',
+  'Developer tooling: schematics, generators, codemods, and CLIs that make the right thing the easy thing',
+  'Player-coach leadership: staying hands-on as an engineering director',
+  'Consolidating legacy apps into one monorepo without pausing delivery',
 ]
 
 export const talks: Talk[] = [

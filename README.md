@@ -31,7 +31,7 @@ Code fences support Shiki meta: `{1,3-5}` highlights lines, `title="file.ts"` ad
 ## Layout
 
 ```
-content/          posts, notes, and typed data (site, projects, speaking, work)
+content/          posts, notes, and typed data (site, projects, speaking)
 src/routes/       file-based routes, including rss.xml and sitemap.xml
 src/server/       server functions that query the content collections
 src/components/   UI, plus MDX component overrides in components/mdx

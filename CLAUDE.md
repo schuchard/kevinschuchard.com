@@ -10,7 +10,7 @@ Personal blog and site. TanStack Start (React 19, Vite 8, file-based routes) wit
 
 ## Where things live
 
-- Content: `content/blog/*.mdx`, `content/notes/*.mdx`, typed data in `content/{site,projects,speaking,work}.ts`.
+- Content: `content/blog/*.mdx`, `content/notes/*.mdx`, typed data in `content/{site,projects,speaking}.ts`.
 - Schema and MDX pipeline: `content-collections.ts` (Zod schema, remark/rehype plugins, Shiki themes).
 - Routes: `src/routes/`. `rss[.]xml.ts` and `sitemap[.]xml.ts` are server routes that are prerendered.
 - Content queries go through server functions in `src/server/` so the content JSON never ships to the client. Do not import `content-collections` in a component or route module body; only inside server functions or server routes.

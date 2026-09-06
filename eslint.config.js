@@ -10,6 +10,7 @@ export default tseslint.config(
     ignores: [
       '.output/**',
       '.nitro/**',
+      '.vercel/**',
       '.content-collections/**',
       'node_modules/**',
       'src/routeTree.gen.ts',

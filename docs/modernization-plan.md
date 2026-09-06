@@ -2,7 +2,7 @@
 
 Written 2026-09-05 against commit `9f947c9` (Update bio, 2025-05-12).
 
-**Status (2026-09-05):** Phases 0 through 4 are implemented on the `claude/repo-modernization-plan-005e46` branch. Remaining manual steps: set `VITE_GA_ID` (and optionally `VITE_GISCUS_*`) in Vercel, confirm the Vercel project picks up the `tanstack-start` framework preset from `vercel.json`, and review `content/speaking.ts` topics plus the draft note in `content/notes/`.
+**Status (2026-09-05):** Phases 0 through 4 are implemented on the `claude/repo-modernization-plan-005e46` branch. Remaining manual steps: set `VITE_GA_ID` (and optionally `VITE_GISCUS_*`) in Vercel, confirm the Vercel project picks up the `tanstack-start` framework preset from `vercel.json`, and review the draft note in `content/notes/`.
 
 ## 1. Where the repo is today
 
@@ -84,7 +84,6 @@ content/
       run-schematic-diff.png
   projects.ts                   # typed data, status: active | archived
   speaking.ts                   # typed data, links by kind
-  work.ts                       # career timeline for /about
   site.ts                       # name, tagline, socials, urls
 src/
   routes/
@@ -122,7 +121,7 @@ Keep the quiet, editorial feel. Change what makes it look like every other templ
 - **Blog index.** Drop client-side search and pagination (16 posts do not need either). Single list grouped by year with tag filter pills. Tag pages stay for existing URLs.
 - **Projects.** Cards with tech tags and an active/archived badge. Add LineupSmith at the top with a real screenshot. Store screenshots in the repo instead of hot-linking raw.githubusercontent.com.
 - **Speaking** (renamed from Events, with a redirect). Timeline grouped by year, each entry showing every link as a chip by kind (slides, video, repo, podcast). Add a short "Available to speak on" list drawn from the resume topics.
-- **About.** Rewrite using the resume as source material: current role and scope, Briebug client timeline (MapQuest, FedEx, Maxar, SiriusXM), open source with download and star counts, LineupSmith, and the swim/bike/run line. No resume page or PDF on the site.
+- **About.** Short personal bio: role, what drives the work, LineupSmith and youth-sports coaching, open source, speaking, writing, endurance sports. No resume experience, resume page, or PDF on the site; that lives on LinkedIn.
 - **Footer.** Remove empty Facebook and YouTube icons. Add RSS.
 - **Dark mode** via CSS variables on `data-theme`, no flash, system default.
 
@@ -176,7 +175,7 @@ Skip `pnpm import` here. The lockfile is discarded in Phase 1 anyway.
 1. Content Collections with the Zod schema; computed `slug`, `readingTime`, `toc`.
 2. MDX with `remark-gfm`, `rehype-slug`, `rehype-autolink-headings`, `rehype-pretty-code` (Shiki, `github-light` / `github-dark` or Nord).
 3. Move `data/blog/*.mdx` to `content/blog/`. Slugs stay `YYYY-MM-DD-name` so URLs do not change. Move the two image posts into folders with their recovered images.
-4. Port `projectsData.ts`, `eventsData.ts` to typed `content/*.ts`. Add `content/work.ts` from the resume.
+4. Port `projectsData.ts`, `eventsData.ts` to typed `content/*.ts`.
 5. `/rss.xml` and `/sitemap.xml` server routes, both prerendered. Vitest covers feed output.
 6. Prerender configuration: crawl from `/`, plus every post, tag, and feed.
 
