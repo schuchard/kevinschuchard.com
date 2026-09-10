@@ -23,7 +23,7 @@ const unsorted: Project[] = [
   {
     title: 'Contour',
     description:
-      'Turn a Garmin FIT or GPX activity into styled route art: shape the line, overlay a photo, and add your stats — all client-side.',
+      'Turn a Garmin FIT or GPX activity into styled route art: shape the line, overlay a photo, and add your stats.',
     href: 'https://mycontour.vercel.app/',
     tech: ['Angular', 'Leaflet', 'Tailwind'],
     created: '2024-04',
