@@ -21,9 +21,10 @@ const unsorted: Project[] = [
     featured: true,
   },
   {
-    title: 'SVG My Route',
-    description: 'Turn a Garmin FIT file into a downloadable SVG of the route.',
-    href: 'https://svg-my-route.vercel.app/',
+    title: 'Contour',
+    description:
+      'Turn a Garmin FIT or GPX activity into styled route art: shape the line, overlay a photo, and add your stats.',
+    href: 'https://mycontour.vercel.app/',
     tech: ['Angular', 'Leaflet', 'Tailwind'],
     created: '2024-04',
     featured: true,
