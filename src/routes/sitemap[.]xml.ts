@@ -1,7 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { allNotes, allPosts } from 'content-collections'
 import { site } from '@content/site'
-import { tagSlug } from '@/lib/tags'
+import { catalog } from '@/server/content'
 
 const staticPaths = ['/', '/blog', '/notes', '/tags', '/projects', '/speaking', '/about']
 
@@ -9,19 +8,12 @@ export const Route = createFileRoute('/sitemap.xml')({
   server: {
     handlers: {
       GET: () => {
-        const posts = allPosts.filter((p) => !p.draft)
-        const tags = [...new Set(posts.flatMap((p) => p.tags.map(tagSlug)))]
-        const latest = posts
-          .map((p) => p.updated ?? p.date)
-          .sort()
-          .at(-1)
+        const { lastUpdated, posts, notes, tags } = catalog.sitemap()
         const entries: Array<{ loc: string; lastmod?: string }> = [
-          ...staticPaths.map((path) => ({ loc: path, lastmod: latest })),
-          ...posts.map((p) => ({ loc: `/blog/${p.slug}`, lastmod: p.updated ?? p.date })),
+          ...staticPaths.map((path) => ({ loc: path, lastmod: lastUpdated })),
+          ...posts.map((p) => ({ loc: `/blog/${p.slug}`, lastmod: p.lastmod })),
           ...tags.map((t) => ({ loc: `/tags/${t}` })),
-          ...allNotes
-            .filter((n) => !n.draft)
-            .map((n) => ({ loc: `/notes/${n.slug}`, lastmod: n.date })),
+          ...notes.map((n) => ({ loc: `/notes/${n.slug}`, lastmod: n.lastmod })),
         ]
         const xml = `<?xml version="1.0" encoding="utf-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

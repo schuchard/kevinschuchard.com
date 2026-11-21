@@ -13,7 +13,7 @@ Personal blog and site. TanStack Start (React 19, Vite 8, file-based routes) wit
 - Content: `content/blog/*.mdx`, `content/notes/*.mdx`, typed data in `content/{site,projects,speaking}.ts`.
 - Schema and MDX pipeline: `content-collections.ts` (Zod schema, remark/rehype plugins, Shiki themes).
 - Routes: `src/routes/`. `rss[.]xml.ts` and `sitemap[.]xml.ts` are server routes that are prerendered.
-- Content queries go through server functions in `src/server/` so the content JSON never ships to the client. Do not import `content-collections` in a component or route module body; only inside server functions or server routes.
+- Content queries go through the Catalog (`src/server/catalog.ts`, see `GLOSSARY.md`). It owns the Draft rule, ordering, neighbours, Tags, and sitemap data, and its tests use fixture arrays. `src/server/content.ts` is the only module that imports `content-collections`. Server functions in `src/server/` and server routes read from it; components and route module bodies never do, so the content JSON never ships to the client.
 - Theme tokens and prose/code styles: `src/styles/app.css`. Use the semantic utilities (`bg-bg`, `text-fg`, `text-fg-muted`, `border-border`, `text-accent`) rather than raw palette colors so dark mode keeps working.
 
 ## Conventions
