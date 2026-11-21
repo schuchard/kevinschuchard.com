@@ -4,15 +4,13 @@ import { catalog } from './content'
 
 export type NoteSummary = Pick<Note, 'slug' | 'title' | 'date' | 'tags' | 'readingTime'>
 
+/** Listing pages get summaries, not the full document, to keep the client payload small. */
+export function summarizeNote({ slug, title, date, tags, readingTime }: Note): NoteSummary {
+  return { slug, title, date, tags, readingTime }
+}
+
 export const listNotes = createServerFn({ method: 'GET' }).handler(
-  async (): Promise<NoteSummary[]> =>
-    catalog.notes().map(({ slug, title, date, tags, readingTime }) => ({
-      slug,
-      title,
-      date,
-      tags,
-      readingTime,
-    }))
+  async (): Promise<NoteSummary[]> => catalog.notes().map(summarizeNote)
 )
 
 export const getNote = createServerFn({ method: 'GET' })

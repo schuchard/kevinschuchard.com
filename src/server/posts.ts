@@ -2,6 +2,7 @@ import { createServerFn } from '@tanstack/react-start'
 import type { Post } from 'content-collections'
 import type { TagCount } from './catalog'
 import { catalog } from './content'
+import { summarizeNote } from './notes'
 
 export type PostSummary = Pick<Post, 'slug' | 'title' | 'date' | 'summary' | 'tags' | 'readingTime'>
 
@@ -29,9 +30,16 @@ export const listTags = createServerFn({ method: 'GET' }).handler(async (): Prom
   catalog.tags()
 )
 
-export const listPostsByTag = createServerFn({ method: 'GET' })
+/** A Tag with its Posts and Notes, or null when nothing Published uses it. */
+export const getTag = createServerFn({ method: 'GET' })
   .inputValidator((slug: string) => slug)
   .handler(async ({ data: slug }) => {
     const result = catalog.tagged(slug)
-    return result ? { tag: result.tag, posts: result.posts.map(summarize) } : null
+    return result
+      ? {
+          tag: result.tag,
+          posts: result.posts.map(summarize),
+          notes: result.notes.map(summarizeNote),
+        }
+      : null
   })

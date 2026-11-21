@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { listNotes } from '@/server/notes'
 import { PageHeader } from '@/components/PageHeader'
-import { formatDate } from '@/lib/date'
+import { NoteList } from '@/components/NoteList'
 import { seo } from '@/lib/seo'
 
 export const Route = createFileRoute('/notes/')({
@@ -34,29 +34,7 @@ function NotesIndex() {
       {notes.length === 0 ? (
         <p className="text-fg-muted">Nothing here yet.</p>
       ) : (
-        <ul className="divide-y divide-border">
-          {notes.map((n) => (
-            <li key={n.slug} className="py-5">
-              <article className="grid gap-1 sm:grid-cols-[9rem_1fr] sm:gap-6">
-                <time dateTime={n.date} className="text-sm text-fg-muted tabular-nums">
-                  {formatDate(n.date, { month: 'short' })}
-                </time>
-                <div>
-                  <h2 className="text-lg font-semibold tracking-tight">
-                    <Link
-                      to="/notes/$slug"
-                      params={{ slug: n.slug }}
-                      className="text-fg transition-colors hover:text-accent"
-                    >
-                      {n.title}
-                    </Link>
-                  </h2>
-                  <p className="mt-1 text-xs text-fg-muted">{n.readingTime}</p>
-                </div>
-              </article>
-            </li>
-          ))}
-        </ul>
+        <NoteList notes={notes} />
       )}
     </main>
   )

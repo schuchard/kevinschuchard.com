@@ -11,9 +11,10 @@ type Doc = {
   slug: string
   date: string
   draft: boolean
+  tags: readonly string[]
 }
 
-type PostDoc = Doc & { title: string; tags: readonly string[]; updated: string | null }
+type PostDoc = Doc & { title: string; updated: string | null }
 
 export type Neighbour = { slug: string; title: string }
 
@@ -37,8 +38,8 @@ export function createCatalog<P extends PostDoc, N extends Doc>(input: CatalogIn
 
   const tags = (() => {
     const counts = new Map<string, TagCount>()
-    for (const p of posts) {
-      for (const tag of p.tags) {
+    for (const doc of [...posts, ...notes]) {
+      for (const tag of doc.tags) {
         const slug = tagSlug(tag)
         const existing = counts.get(slug)
         if (existing) existing.count += 1
@@ -68,13 +69,14 @@ export function createCatalog<P extends PostDoc, N extends Doc>(input: CatalogIn
     /** Published Notes, newest first. */
     notes: () => notes,
     note: (slug: string) => notes.find((n) => n.slug === slug) ?? null,
-    /** Every Tag on a Published Post, most-used first. */
+    /** Every Tag on a Published Post or Note, most-used first. */
     tags: () => tags,
-    /** The Posts for one Tag slug, or null when no Published Post uses it. */
+    /** The Posts and Notes for one Tag slug, or null when nothing Published uses it. */
     tagged: (slug: string) => {
       const known = tags.find((t) => t.slug === slug)
       if (!known) return null
-      return { tag: known.tag, posts: posts.filter((p) => p.tags.some((t) => tagSlug(t) === slug)) }
+      const hasTag = (doc: Doc) => doc.tags.some((t) => tagSlug(t) === slug)
+      return { tag: known.tag, posts: posts.filter(hasTag), notes: notes.filter(hasTag) }
     },
     /** Slugs and last-modified dates. The sitemap route builds the URLs. */
     sitemap: () => {

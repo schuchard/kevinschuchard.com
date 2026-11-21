@@ -146,6 +146,38 @@ describe('Catalog', () => {
     })
   })
 
+  describe('Tags shared by Posts and Notes', () => {
+    const catalog = createCatalog({
+      posts: [post('2023-post', '2023-01-01T00:00:00.000Z', { tags: ['Nx', 'angular'] })],
+      notes: [
+        note('2025-note', '2025-01-01T00:00:00.000Z', { tags: ['meta', 'nx'] }),
+        note('2025-draft-note', '2025-02-01T00:00:00.000Z', { tags: ['secret'], draft: true }),
+      ],
+      includeDrafts: false,
+    })
+
+    it('counts Tags on Published Notes, including Tags no Post uses', () => {
+      expect(catalog.tags()).toEqual([
+        { tag: 'Nx', slug: 'nx', count: 2 },
+        { tag: 'angular', slug: 'angular', count: 1 },
+        { tag: 'meta', slug: 'meta', count: 1 },
+      ])
+    })
+
+    it('lists the Posts and the Notes for a Tag', () => {
+      const nx = catalog.tagged('nx')
+      expect(nx?.tag).toBe('Nx')
+      expect(slugs(nx?.posts ?? [])).toEqual(['2023-post'])
+      expect(slugs(nx?.notes ?? [])).toEqual(['2025-note'])
+    })
+
+    it('finds a Tag that only a Note uses', () => {
+      const meta = catalog.tagged('meta')
+      expect(meta?.posts).toEqual([])
+      expect(slugs(meta?.notes ?? [])).toEqual(['2025-note'])
+    })
+  })
+
   it('gives the sitemap every Published Post, Note, and Tag with last-modified dates', () => {
     const catalog = createCatalog({
       posts: [
