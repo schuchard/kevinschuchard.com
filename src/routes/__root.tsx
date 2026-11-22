@@ -45,6 +45,7 @@ function RootLayout() {
       <Header />
       <Outlet />
       <Footer />
+      <Analytics />
     </>
   )
 }
@@ -55,7 +56,6 @@ function RootDocument({ children }: { children: ReactNode }) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
         <HeadContent />
-        <Analytics />
       </head>
       <body className="flex min-h-screen flex-col font-sans">
         <a

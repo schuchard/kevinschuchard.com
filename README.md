@@ -43,7 +43,7 @@ src/styles/       app.css: Tailwind 4 theme tokens and prose/code styles
 
 Environment variables are read at build time (see `.env.example`):
 
-- `VITE_GA_ID` enables Google Analytics 4
+- `VITE_POSTHOG_KEY` enables PostHog web analytics (cookieless). `VITE_POSTHOG_HOST` points it at the reverse proxy.
 - `VITE_GISCUS_*` enables giscus comments on posts
 
 Both features render nothing when unset.
