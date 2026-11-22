@@ -1,13 +1,13 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { allPosts } from 'content-collections'
 import { site } from '@content/site'
 import { escapeXml } from '@/lib/xml'
+import { catalog } from '@/server/content'
 
 export const Route = createFileRoute('/rss.xml')({
   server: {
     handlers: {
       GET: () => {
-        const posts = allPosts.filter((p) => !p.draft).sort((a, b) => b.date.localeCompare(a.date))
+        const posts = catalog.posts()
         const items = posts
           .map(
             (p) => `    <item>
