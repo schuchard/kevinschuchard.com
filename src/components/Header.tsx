@@ -7,7 +7,9 @@ export function Header() {
   return (
     <header className="sg-wrap sg-grid sg-head">
       <Link to="/" className="sg-mark" aria-label={`${site.name}, home`}>
-        <span aria-hidden="true" />
+        <span className="sg-mark-tile" aria-hidden="true">
+          KS
+        </span>
         {site.name}
       </Link>
       <p className="sg-role">Engineering leader · Web platform architect</p>

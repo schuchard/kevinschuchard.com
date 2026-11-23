@@ -20,13 +20,9 @@ export const Route = createRootRoute({
     links: [
       { rel: 'stylesheet', href: appCss },
       sansFontPreload,
-      { rel: 'icon', href: '/static/favicons/favicon.ico', sizes: 'any' },
-      {
-        rel: 'icon',
-        type: 'image/png',
-        sizes: '32x32',
-        href: '/static/favicons/favicon-32x32.png',
-      },
+      // The SVG follows the visitor's color scheme; the .ico is for browsers without SVG icons.
+      { rel: 'icon', href: '/static/favicons/favicon.ico', sizes: '32x32' },
+      { rel: 'icon', type: 'image/svg+xml', href: '/static/favicons/favicon.svg' },
       { rel: 'apple-touch-icon', sizes: '180x180', href: '/static/favicons/apple-touch-icon.png' },
       { rel: 'manifest', href: '/static/favicons/site.webmanifest' },
       {
