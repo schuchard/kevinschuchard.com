@@ -72,7 +72,7 @@ const unsorted: Project[] = [
   {
     title: 'Angular Jest Schematic',
     description:
-      'Configures Angular workspaces to run unit tests with Jest. Around 350k downloads a year and 300+ GitHub stars.',
+      'Configures Angular workspaces to run unit tests with Jest. Hundreds of thousands of downloads a year and 300+ GitHub stars.',
     href: 'https://github.com/briebug/jest-schematic',
     repo: 'https://github.com/briebug/jest-schematic',
     tech: ['Angular', 'Schematics', 'Jest'],

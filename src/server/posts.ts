@@ -29,7 +29,7 @@ export const listTags = createServerFn({ method: 'GET' }).handler(async (): Prom
   catalog.tags()
 )
 
-/** A Tag with its Posts, or null when nothing Published uses it. Notes are retired. */
+/** A Tag with its Posts, or null when no Published Post uses it. */
 export const getTag = createServerFn({ method: 'GET' })
   .inputValidator((slug: string) => slug)
   .handler(async ({ data: slug }) => {

@@ -8,23 +8,19 @@ Kevin Schuchard's personal site: his work history, long-form writing, talks, and
 A long-form article on the blog, identified by a dated slug (`YYYY-MM-DD-title`) that never changes.
 _Avoid_: Article, blog entry
 
-**Note**:
-A short piece of writing that does not need a full Post: no summary, no table of contents, no Feed entry. Retired: no page lists Notes, and `/notes` redirects to the blog.
-_Avoid_: Thought, micro-post
-
 **Draft**:
-A Post or Note that is visible while writing locally and hidden from the production site.
+A Post that is visible while writing locally and hidden from the production site.
 _Avoid_: Unpublished, WIP
 
 **Published**:
-The state of a Post or Note that is not a Draft in the current environment.
+The state of a Post that is not a Draft in the current environment.
 
 **Tag**:
-A topic label on a Post or Note. Two labels that produce the same slug are the same Tag.
+A topic label on a Post. Two labels that produce the same slug are the same Tag.
 _Avoid_: Category, topic
 
 **Catalog**:
-The ordered set of Published Posts and Notes, newest first, with their Tags. Every page, Feed, and the sitemap read from it.
+The ordered set of Published Posts, newest first, with their Tags. Every page, Feed, and the sitemap read from it.
 _Avoid_: Content index, library
 
 **Feed**:

@@ -21,7 +21,6 @@ export const Route = createFileRoute('/tags/$tag')({
 })
 
 function TagPage() {
-  // Notes are retired, so a Tag lists its Posts only.
   const { tag, posts } = Route.useLoaderData()
   return (
     <main id="main" className="sg-wrap">

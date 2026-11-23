@@ -1,4 +1,4 @@
-import { allNotes, allPosts } from 'content-collections'
+import { allPosts } from 'content-collections'
 import { createCatalog } from './catalog'
 
 /**
@@ -10,6 +10,5 @@ import { createCatalog } from './catalog'
  */
 export const catalog = createCatalog({
   posts: allPosts,
-  notes: allNotes,
   includeDrafts: !import.meta.env.PROD,
 })

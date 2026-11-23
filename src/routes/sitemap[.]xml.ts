@@ -2,7 +2,6 @@ import { createFileRoute } from '@tanstack/react-router'
 import { site } from '@content/site'
 import { catalog } from '@/server/content'
 
-// Notes are retired: nothing links to them, and the sitemap leaves them out.
 const staticPaths = ['/', '/blog', '/tags', '/projects', '/speaking', '/about']
 
 export const Route = createFileRoute('/sitemap.xml')({
