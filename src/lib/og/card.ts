@@ -1,11 +1,8 @@
-import { readFileSync } from 'node:fs'
-import { createRequire } from 'node:module'
-import satori from 'satori'
-import { Resvg } from '@resvg/resvg-js'
+import { MARK_COLORS, markNode, svgToPng, toSvg } from '../brand/mark.ts'
 
 /**
  * The share card for a Post: 1200×630 PNG in the site's style (white page, heavy
- * top rule, accent square, bold tight title). Rendered at build time by the Vite
+ * top rule, KS mark, bold tight title). Rendered at build time by the Vite
  * plugin in `./plugin.ts`, so no image service runs in production.
  *
  * Relative imports only: `vite.config.ts` loads this file, and the config loader
@@ -21,19 +18,7 @@ const colors = {
   fg: '#0b0b0b',
   muted: '#585858',
   border: '#cacaca',
-  accent: '#416593',
 }
-
-const require = createRequire(import.meta.url)
-const font = (weight: 400 | 700) =>
-  readFileSync(require.resolve(`@fontsource/mona-sans/files/mona-sans-latin-${weight}-normal.woff`))
-
-let fonts: Array<{ name: string; data: Buffer; weight: 400 | 700; style: 'normal' }> | undefined
-const loadFonts = () =>
-  (fonts ??= [
-    { name: 'Mona Sans', data: font(400), weight: 400, style: 'normal' },
-    { name: 'Mona Sans', data: font(700), weight: 700, style: 'normal' },
-  ])
 
 /** 24 Jun 2023, as on the Post page. */
 export function cardDate(iso: string) {
@@ -49,7 +34,7 @@ export function titleSize(title: string) {
   return 60
 }
 
-type Node = { type: string; props: { style?: Record<string, unknown>; children?: unknown } }
+type Node = ReturnType<typeof markNode>
 const h = (type: string, style: Record<string, unknown>, ...children: unknown[]): Node => ({
   type,
   props: { style, children: children.length === 1 ? children[0] : children },
@@ -87,7 +72,7 @@ function content(title: string, meta: string): Node {
       h(
         'div',
         { display: 'flex', alignItems: 'center', fontWeight: 700 },
-        h('div', { width: 22, height: 22, background: colors.accent, marginRight: 16 }),
+        h('div', { display: 'flex', marginRight: 16 }, markNode(44, MARK_COLORS.light)),
         'Kevin Schuchard'
       ),
       h('div', { color: colors.muted }, 'Writing')
@@ -121,10 +106,6 @@ function content(title: string, meta: string): Node {
 }
 
 export async function renderCard(input: CardInput): Promise<Buffer> {
-  // satori types its input as a ReactNode; the plain element tree is what it reads.
-  const svg = await satori(card(input) as unknown as Parameters<typeof satori>[0], {
-    ...CARD_SIZE,
-    fonts: loadFonts(),
-  })
-  return new Resvg(svg, { fitTo: { mode: 'width', value: CARD_SIZE.width } }).render().asPng()
+  const svg = await toSvg(card(input), CARD_SIZE.width, CARD_SIZE.height)
+  return svgToPng(svg, CARD_SIZE.width)
 }
