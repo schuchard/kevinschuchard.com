@@ -113,8 +113,11 @@
 .sg-foot ul {
   grid-column: span 6;
 }
-.sg-foot li + li {
-  margin-top: 0.2rem;
+/* Each link is at least 24px tall (WCAG 2.2 target size). The padding takes
+   the place of the gap between the items, so the list looks the same. */
+.sg-foot a {
+  display: inline-block;
+  padding-block: 0.125rem;
 }
 
 /* ---------- Shared type ---------- */
@@ -144,6 +147,10 @@
 }
 
 /* ---------- Photo and contact list (home and About) ---------- */
+/* The <picture> around the photo adds no box: the img is the grid item. */
+.sg-photo-picture {
+  display: contents;
+}
 .sg-photo {
   grid-column: span 5;
   width: 100%;
@@ -425,7 +432,8 @@
   border: 0;
   border-top: 1px solid var(--fg);
 }
-.sp-body img {
+.sp-body img,
+.sp-body video {
   display: block;
   max-width: 100%;
   height: auto;
@@ -760,7 +768,7 @@
   .sp-body > * {
     max-width: var(--sg-measure);
   }
-  .sp-body > :is(figure, h2, hr, table, .sp-end, p:has(> img), div:has(> pre)) {
+  .sp-body > :is(figure, h2, hr, table, .sp-end, p:has(> img), video, div:has(> pre)) {
     max-width: none;
   }
   .sg-hero .sg-contact {
