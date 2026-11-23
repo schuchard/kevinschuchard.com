@@ -5,6 +5,7 @@ import { Footer } from '@/components/Footer'
 import { Analytics } from '@/components/Analytics'
 import { site } from '@content/site'
 import appCss from '@/styles/app.css?url'
+import { sansFontPreload } from '@/lib/fonts'
 
 const THEME_INIT = `(function(){try{var s=localStorage.getItem('theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;var r=document.documentElement;r.classList.toggle('dark',d);r.style.colorScheme=d?'dark':'light'}catch(e){}})();`
 
@@ -18,6 +19,7 @@ export const Route = createRootRoute({
     ],
     links: [
       { rel: 'stylesheet', href: appCss },
+      sansFontPreload,
       { rel: 'icon', href: '/static/favicons/favicon.ico', sizes: 'any' },
       {
         rel: 'icon',

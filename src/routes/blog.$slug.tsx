@@ -9,6 +9,7 @@ import { ExternalLink } from '@/components/ExternalLink'
 import { mdxComponents } from '@/components/mdx'
 import { shortDate } from '@/lib/date'
 import type { TocEntry } from '@/lib/mdx/toc'
+import { monoFontPreload } from '@/lib/fonts'
 import { seo } from '@/lib/seo'
 import { tagSlug } from '@/lib/tags'
 
@@ -18,19 +19,21 @@ export const Route = createFileRoute('/blog/$slug')({
     if (!result) throw notFound()
     return result
   },
-  head: ({ loaderData }) =>
-    loaderData
-      ? seo({
-          title: loaderData.post.title,
-          description: loaderData.post.summary,
-          path: `/blog/${loaderData.post.slug}`,
-          image: loaderData.post.image ?? undefined,
-          type: 'article',
-          publishedTime: loaderData.post.date,
-          modifiedTime: loaderData.post.updated ?? undefined,
-          canonicalUrl: loaderData.post.canonicalUrl ?? undefined,
-        })
-      : {},
+  head: ({ loaderData }) => {
+    if (!loaderData) return {}
+    const head = seo({
+      title: loaderData.post.title,
+      description: loaderData.post.summary,
+      path: `/blog/${loaderData.post.slug}`,
+      image: loaderData.post.image ?? undefined,
+      type: 'article',
+      publishedTime: loaderData.post.date,
+      modifiedTime: loaderData.post.updated ?? undefined,
+      canonicalUrl: loaderData.post.canonicalUrl ?? undefined,
+    })
+    // Posts show code, so the mono font is preloaded here too.
+    return { ...head, links: [...head.links, monoFontPreload] }
+  },
   component: PostPage,
 })
 

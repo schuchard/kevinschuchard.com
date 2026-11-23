@@ -34,11 +34,38 @@
   color-scheme: dark;
 }
 
+/* Metric-matched fallbacks. Text shows in these local fonts until the web
+   fonts load (font-display: swap). The overrides scale each local font to the
+   advance width and the ascent/descent of the web font, so the swap does not
+   move the layout. Values come from the font files: size-adjust is the ratio
+   of the average advance width over English text at weight 400; the overrides
+   are the web font's hhea/typo metrics divided by size-adjust. */
+@font-face {
+  font-family: 'Mona Sans Fallback';
+  src: local('Arial'), local('ArialMT');
+  size-adjust: 104.13%;
+  ascent-override: 104.68%;
+  descent-override: 30.73%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'JetBrains Mono Fallback';
+  src: local('Menlo'), local('Menlo-Regular');
+  size-adjust: 99.66%;
+  ascent-override: 102.35%;
+  descent-override: 30.1%;
+  line-gap-override: 0%;
+}
+
 @theme inline {
-  /* Self-hosted, so every visitor sees the same grotesque. Helvetica is the
-     fallback while the font loads. */
-  --font-sans: 'Mona Sans Variable', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-  --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* Self-hosted, so every visitor sees the same grotesque. A metric-matched
+     Arial is the fallback while the font loads. The latin files are preloaded
+     from the route head (src/lib/fonts.ts). */
+  --font-sans:
+    'Mona Sans Variable', 'Mona Sans Fallback', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-mono:
+    'JetBrains Mono Variable', 'JetBrains Mono Fallback', ui-monospace, SFMono-Regular, Menlo,
+    monospace;
 
   --color-bg: var(--bg);
   --color-bg-subtle: var(--bg-subtle);
