@@ -14,7 +14,7 @@ const unsorted: Project[] = [
   {
     title: 'LineupSmith',
     description:
-      'Fair, league-legal youth-baseball fielding rotations with a rule-by-rule audit behind every plan. A live SaaS product with paying customers, built and run solo.',
+      'Fair, league-legal youth-baseball fielding rotations with a rule-by-rule audit behind every plan. A live SaaS product, built and run solo.',
     href: 'https://lineupsmith.com',
     tech: ['React 19', 'TanStack Start', 'Cloudflare Workers', 'Supabase', 'Stripe', 'PostHog'],
     created: '2026-05', // first commit 2026-05-25 (private repo)

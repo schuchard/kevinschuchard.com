@@ -1,6 +1,6 @@
 # kevinschuchard.com
 
-Kevin Schuchard's personal site: long-form writing, short notes, talks, and projects.
+Kevin Schuchard's personal site: his work history, long-form writing, talks, and projects.
 
 ## Writing
 
@@ -9,7 +9,7 @@ A long-form article on the blog, identified by a dated slug (`YYYY-MM-DD-title`)
 _Avoid_: Article, blog entry
 
 **Note**:
-A short piece of writing that does not need a full Post: no summary, no table of contents, no Feed entry.
+A short piece of writing that does not need a full Post: no summary, no table of contents, no Feed entry. Retired: no page lists Notes, and `/notes` redirects to the blog.
 _Avoid_: Thought, micro-post
 
 **Draft**:
@@ -39,3 +39,11 @@ _Avoid_: Event
 
 **Project**:
 A product, open-source repository, or experiment shown on the Projects page.
+
+**Role**:
+A job title held at an employer, or a client engagement done through that employer, with its dates. Listed in `content/work.ts`.
+_Avoid_: Job, position
+
+**Timeline**:
+The home page list of every Role, Project, Post, and Talk, newest first. A Talk given at several events is one Timeline entry.
+_Avoid_: Record, feed, activity
