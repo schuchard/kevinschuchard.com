@@ -9,8 +9,10 @@ export const Route = createFileRoute('/sitemap.xml')({
     handlers: {
       GET: () => {
         const { lastUpdated, posts, tags } = catalog.sitemap()
+        // Pages that are not Posts change with the code too, not only when a Post does.
+        const pagesUpdated = [lastUpdated, __SITE_UPDATED__].filter(Boolean).sort().at(-1)
         const entries: Array<{ loc: string; lastmod?: string }> = [
-          ...staticPaths.map((path) => ({ loc: path, lastmod: lastUpdated })),
+          ...staticPaths.map((path) => ({ loc: path, lastmod: pagesUpdated })),
           ...posts.map((p) => ({ loc: `/blog/${p.slug}`, lastmod: p.lastmod })),
           ...tags.map((t) => ({ loc: `/tags/${t}` })),
         ]

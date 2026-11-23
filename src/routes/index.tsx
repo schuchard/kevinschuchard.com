@@ -9,6 +9,7 @@ import { Hero } from '@/components/Hero'
 import { Timeline } from '@/components/Timeline'
 import { buildTimeline, parseTimelineView, type TimelineView } from '@/lib/timeline'
 import { seo } from '@/lib/seo'
+import { personLd, websiteLd } from '@/lib/structured-data'
 
 export const Route = createFileRoute('/')({
   // `?show=` picks what the Timeline lists. No value means everything.
@@ -17,7 +18,7 @@ export const Route = createFileRoute('/')({
   }),
   loader: () => listPosts(),
   head: () => {
-    const head = seo({ path: '/' })
+    const head = seo({ path: '/', jsonLd: [websiteLd(), personLd()] })
     return { ...head, links: [...head.links, avatarPreload(HERO_AVATAR_SIZES)] }
   },
   component: Home,
