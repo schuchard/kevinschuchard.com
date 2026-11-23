@@ -1,5 +1,5 @@
 /**
- * The Catalog: the ordered set of Published Posts and Notes (see GLOSSARY.md).
+ * The Catalog: the ordered set of Published Posts and their Tags (see GLOSSARY.md).
  *
  * Built from plain arrays so it can be tested without the generated
  * collection. `src/server/content.ts` creates the real one. Server-only:
@@ -22,23 +22,21 @@ export type TagCount = { tag: string; slug: string; count: number }
 
 export type SitemapEntry = { slug: string; lastmod: string }
 
-export type CatalogInput<P extends PostDoc, N extends Doc> = {
+export type CatalogInput<P extends PostDoc> = {
   posts: readonly P[]
-  notes: readonly N[]
   /** Drafts are visible while writing locally and hidden in production. */
   includeDrafts: boolean
 }
 
-export function createCatalog<P extends PostDoc, N extends Doc>(input: CatalogInput<P, N>) {
+export function createCatalog<P extends PostDoc>(input: CatalogInput<P>) {
   const published = <D extends Doc>(docs: readonly D[]) =>
     docs.filter((d) => input.includeDrafts || !d.draft).sort((a, b) => b.date.localeCompare(a.date))
 
   const posts = published(input.posts)
-  const notes = published(input.notes)
 
   const tags = (() => {
     const counts = new Map<string, TagCount>()
-    for (const doc of [...posts, ...notes]) {
+    for (const doc of posts) {
       for (const tag of doc.tags) {
         const slug = tagSlug(tag)
         const existing = counts.get(slug)
@@ -66,17 +64,14 @@ export function createCatalog<P extends PostDoc, N extends Doc>(input: CatalogIn
         older: neighbour(posts[index + 1]),
       }
     },
-    /** Published Notes, newest first. */
-    notes: () => notes,
-    note: (slug: string) => notes.find((n) => n.slug === slug) ?? null,
-    /** Every Tag on a Published Post or Note, most-used first. */
+    /** Every Tag on a Published Post, most-used first. */
     tags: () => tags,
-    /** The Posts and Notes for one Tag slug, or null when nothing Published uses it. */
+    /** The Posts for one Tag slug, or null when no Published Post uses it. */
     tagged: (slug: string) => {
       const known = tags.find((t) => t.slug === slug)
       if (!known) return null
       const hasTag = (doc: Doc) => doc.tags.some((t) => tagSlug(t) === slug)
-      return { tag: known.tag, posts: posts.filter(hasTag), notes: notes.filter(hasTag) }
+      return { tag: known.tag, posts: posts.filter(hasTag) }
     },
     /** Slugs and last-modified dates. The sitemap route builds the URLs. */
     sitemap: () => {
@@ -91,11 +86,10 @@ export function createCatalog<P extends PostDoc, N extends Doc>(input: CatalogIn
           .sort()
           .at(-1),
         posts: postEntries,
-        notes: notes.map((n): SitemapEntry => ({ slug: n.slug, lastmod: n.date })),
         tags: tags.map((t) => t.slug),
       }
     },
   }
 }
 
-export type Catalog<P extends PostDoc, N extends Doc> = ReturnType<typeof createCatalog<P, N>>
+export type Catalog<P extends PostDoc> = ReturnType<typeof createCatalog<P>>

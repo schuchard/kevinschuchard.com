@@ -1,8 +1,6 @@
 import { createFileRoute, Link, notFound, redirect } from '@tanstack/react-router'
 import { getTag } from '@/server/posts'
-import { PageHeader } from '@/components/PageHeader'
-import { PostList } from '@/components/PostList'
-import { NoteList } from '@/components/NoteList'
+import { PageHead, PostRows, Section, plural } from '@/components/Page'
 import { seo } from '@/lib/seo'
 import { tagAliases } from '@/lib/tags'
 
@@ -22,41 +20,21 @@ export const Route = createFileRoute('/tags/$tag')({
   component: TagPage,
 })
 
-function count(n: number, noun: string) {
-  return `${n} ${noun}${n === 1 ? '' : 's'}`
-}
-
 function TagPage() {
-  const { tag, posts, notes } = Route.useLoaderData()
-  const counts = [
-    posts.length > 0 && count(posts.length, 'post'),
-    notes.length > 0 && count(notes.length, 'note'),
-  ].filter(Boolean)
+  const { tag, posts } = Route.useLoaderData()
   return (
-    <main id="main" className="container-wide py-8">
-      <PageHeader
+    <main id="main" className="sg-wrap">
+      <PageHead
         title={tag}
-        lede={
+        intro={
           <>
-            {counts.join(' and ')}.{' '}
-            <Link to="/tags" className="text-accent hover:text-accent-hover">
-              All tags
-            </Link>
+            {plural(posts.length, 'post')}. <Link to="/tags">All tags</Link>
           </>
         }
       />
-      {posts.length > 0 && <PostList posts={posts} />}
-      {notes.length > 0 && (
-        <section className="mt-12" aria-labelledby="tag-notes">
-          <h2
-            id="tag-notes"
-            className="border-b border-border pb-2 text-sm font-semibold tracking-widest text-fg-muted uppercase"
-          >
-            Notes
-          </h2>
-          <NoteList notes={notes} headingLevel="h3" />
-        </section>
-      )}
+      <Section id="sg-tag-posts" title="Posts">
+        <PostRows posts={posts} />
+      </Section>
     </main>
   )
 }

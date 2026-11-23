@@ -9,3 +9,12 @@ export function formatDate(iso: string, options?: Intl.DateTimeFormatOptions) {
     ...options,
   })
 }
+
+/** Day first, no comma: 24 Jun 2023. With `month` precision: Jun 2023. */
+export function shortDate(iso: string, precision: 'day' | 'month' = 'day') {
+  const month = formatDate(iso, { day: undefined, month: 'short', year: undefined })
+  const year = iso.slice(0, 4)
+  if (precision === 'month') return `${month} ${year}`
+  const day = formatDate(iso, { day: '2-digit', month: undefined, year: undefined })
+  return `${day} ${month} ${year}`
+}

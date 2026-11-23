@@ -67,35 +67,6 @@ const posts = defineCollection({
   },
 })
 
-const notes = defineCollection({
-  name: 'notes',
-  directory: 'content/notes',
-  include: '**/*.mdx',
-  schema: z.object({
-    title: z.string().min(1),
-    date: isoDate,
-    tags: z.array(z.string()).default([]),
-    draft: z.boolean().default(false),
-    content: z.string(),
-  }),
-  transform: async (doc, ctx) => {
-    const mdx = await compileMDX(ctx, doc, {
-      remarkPlugins: [remarkGfm, remarkNormalizeHeadings, remarkImageSize],
-      rehypePlugins: [rehypeSlug, [rehypePrettyCode, prettyCodeOptions]],
-    })
-    return {
-      _meta: doc._meta,
-      slug: doc._meta.path.replace(/\/index$/, ''),
-      title: doc.title,
-      date: doc.date,
-      tags: doc.tags,
-      draft: doc.draft,
-      mdx,
-      readingTime: readingTime(doc.content).text,
-    }
-  },
-})
-
 export default defineConfig({
-  content: [posts, notes],
+  content: [posts],
 })
