@@ -10,20 +10,8 @@ type FixturePost = {
   draft: boolean
 }
 
-type FixtureNote = {
-  slug: string
-  title: string
-  date: string
-  tags: string[]
-  draft: boolean
-}
-
 function post(slug: string, date: string, extra: Partial<FixturePost> = {}): FixturePost {
   return { slug, title: slug, date, updated: null, tags: [], draft: false, ...extra }
-}
-
-function note(slug: string, date: string, extra: Partial<FixtureNote> = {}): FixtureNote {
-  return { slug, title: slug, date, tags: [], draft: false, ...extra }
 }
 
 const slugs = (docs: Array<{ slug: string }>) => docs.map((d) => d.slug)
@@ -37,7 +25,6 @@ describe('Catalog', () => {
         post('newest', '2023-01-01T00:00:00.000Z'),
         post('oldest', '2019-01-01T00:00:00.000Z'),
       ],
-      notes: [],
       includeDrafts: false,
     })
 
@@ -50,12 +37,10 @@ describe('Catalog', () => {
         post('published', '2020-01-01T00:00:00.000Z'),
         post('draft', '2024-01-01T00:00:00.000Z', { draft: true }),
       ],
-      notes: [note('draft-note', '2024-02-01T00:00:00.000Z', { draft: true })],
       includeDrafts: true,
     })
 
     expect(slugs(catalog.posts())).toEqual(['draft', 'published'])
-    expect(slugs(catalog.notes())).toEqual(['draft-note'])
   })
 
   describe('a Post with its neighbours', () => {
@@ -66,7 +51,6 @@ describe('Catalog', () => {
         post('2021-third', '2021-01-01T00:00:00.000Z'),
         post('2022-hidden-draft', '2022-01-01T00:00:00.000Z', { draft: true }),
       ],
-      notes: [],
       includeDrafts: false,
     })
 
@@ -98,21 +82,6 @@ describe('Catalog', () => {
     })
   })
 
-  it('finds a Published Note by slug, but not a hidden Draft', () => {
-    const catalog = createCatalog({
-      posts: [],
-      notes: [
-        note('a-note', '2025-01-01T00:00:00.000Z'),
-        note('draft-note', '2025-02-01T00:00:00.000Z', { draft: true }),
-      ],
-      includeDrafts: false,
-    })
-
-    expect(catalog.note('a-note')).toMatchObject({ slug: 'a-note' })
-    expect(catalog.note('draft-note')).toBeNull()
-    expect(catalog.note('no-such-note')).toBeNull()
-  })
-
   describe('Tags', () => {
     const catalog = createCatalog({
       posts: [
@@ -121,7 +90,6 @@ describe('Catalog', () => {
         post('2022-p2', '2022-01-01T00:00:00.000Z', { tags: ['angular', 'testing'] }),
         post('2024-draft', '2024-01-01T00:00:00.000Z', { tags: ['secret'], draft: true }),
       ],
-      notes: [],
       includeDrafts: false,
     })
 
@@ -146,39 +114,7 @@ describe('Catalog', () => {
     })
   })
 
-  describe('Tags shared by Posts and Notes', () => {
-    const catalog = createCatalog({
-      posts: [post('2023-post', '2023-01-01T00:00:00.000Z', { tags: ['Nx', 'angular'] })],
-      notes: [
-        note('2025-note', '2025-01-01T00:00:00.000Z', { tags: ['meta', 'nx'] }),
-        note('2025-draft-note', '2025-02-01T00:00:00.000Z', { tags: ['secret'], draft: true }),
-      ],
-      includeDrafts: false,
-    })
-
-    it('counts Tags on Published Notes, including Tags no Post uses', () => {
-      expect(catalog.tags()).toEqual([
-        { tag: 'Nx', slug: 'nx', count: 2 },
-        { tag: 'angular', slug: 'angular', count: 1 },
-        { tag: 'meta', slug: 'meta', count: 1 },
-      ])
-    })
-
-    it('lists the Posts and the Notes for a Tag', () => {
-      const nx = catalog.tagged('nx')
-      expect(nx?.tag).toBe('Nx')
-      expect(slugs(nx?.posts ?? [])).toEqual(['2023-post'])
-      expect(slugs(nx?.notes ?? [])).toEqual(['2025-note'])
-    })
-
-    it('finds a Tag that only a Note uses', () => {
-      const meta = catalog.tagged('meta')
-      expect(meta?.posts).toEqual([])
-      expect(slugs(meta?.notes ?? [])).toEqual(['2025-note'])
-    })
-  })
-
-  it('gives the sitemap every Published Post, Note, and Tag with last-modified dates', () => {
+  it('gives the sitemap every Published Post and Tag with last-modified dates', () => {
     const catalog = createCatalog({
       posts: [
         post('2020-revised', '2020-01-01T00:00:00.000Z', {
@@ -187,10 +123,6 @@ describe('Catalog', () => {
         }),
         post('2021-plain', '2021-01-01T00:00:00.000Z', { tags: ['y', 'x'] }),
         post('2024-draft', '2024-01-01T00:00:00.000Z', { tags: ['secret'], draft: true }),
-      ],
-      notes: [
-        note('2022-note', '2022-01-01T00:00:00.000Z'),
-        note('2025-draft-note', '2025-01-01T00:00:00.000Z', { draft: true }),
       ],
       includeDrafts: false,
     })
@@ -201,7 +133,6 @@ describe('Catalog', () => {
         { slug: '2021-plain', lastmod: '2021-01-01T00:00:00.000Z' },
         { slug: '2020-revised', lastmod: '2023-06-01T00:00:00.000Z' },
       ],
-      notes: [{ slug: '2022-note', lastmod: '2022-01-01T00:00:00.000Z' }],
       tags: ['x', 'y'],
     })
   })

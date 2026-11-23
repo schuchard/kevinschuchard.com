@@ -1,5 +1,14 @@
 export type TalkLinkKind = 'slides' | 'video' | 'repo' | 'podcast' | 'link'
 
+/** How a link reads on the Speaking page. */
+export const talkLinkLabel: Record<TalkLinkKind, string> = {
+  slides: 'Slides',
+  video: 'Video',
+  repo: 'Code',
+  podcast: 'Podcast',
+  link: 'Event',
+}
+
 export type TalkLink = {
   title: string
   url: string
@@ -22,12 +31,10 @@ export type Talk = {
 }
 
 export const speakingTopics = [
-  'Scaling engineering organizations without losing the quality bar',
-  'AI-assisted development standards for teams',
-  'Nx monorepos: distributed task execution, conformance rules, and ownership models',
-  'Developer tooling: schematics, generators, codemods, and CLIs that make the right thing the easy thing',
-  'Player-coach leadership: staying hands-on as an engineering director',
-  'Consolidating legacy apps into one monorepo without pausing delivery',
+  "Making AI-first development work across a team: standards, tooling, and knowing whether it's working",
+  'Platforms teams build on: shared foundations that make the right thing the easy thing',
+  'Keeping the quality bar as a team grows',
+  'Modernizing legacy systems without pausing delivery',
 ]
 
 export const talks: Talk[] = [
@@ -288,7 +295,7 @@ export const talks: Talk[] = [
     ],
   },
   {
-    title: 'NgConf - Schematics: an untapped frontier',
+    title: 'NgConf - Schematics: An Untapped Frontier',
     description:
       'Schematics can accomplish nearly any task and published by anyone. Whether you want to generate hundreds of dynamic files or update source code, Kevin and Brian will demonstrate how accessible custom schematics are for you or your organization. If you find yourself repeating the same logic, enforcing similar patterns, or performing setup logic, again and again, you’ll take away the tools and understanding necessary to start your schematic learning journey.',
     date: '2019-05-02T00:00:00.000Z',
@@ -375,7 +382,7 @@ export const talks: Talk[] = [
     ],
   },
   {
-    title: 'Angular Denver - Schematics: an untapped frontier',
+    title: 'Angular Denver - Schematics: An Untapped Frontier',
     description:
       'Schematics can accomplish nearly any task and published by anyone. Whether you want to generate hundreds of dynamic files or update source code, Kevin and Brian will demonstrate how accessible custom schematics are for you or your organization. If you find yourself repeating the same logic, enforcing similar patterns, or performing setup logic, again and again, you’ll take away the tools and understanding necessary to start your schematic learning journey.',
     date: '2019-08-01T00:00:00.000Z',

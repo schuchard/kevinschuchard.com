@@ -41,12 +41,12 @@ export const Route = createRootRoute({
 
 function RootLayout() {
   return (
-    <>
+    <div className="sg">
       <Header />
       <Outlet />
       <Footer />
       <Analytics />
-    </>
+    </div>
   )
 }
 
@@ -60,11 +60,11 @@ function RootDocument({ children }: { children: ReactNode }) {
       <body className="flex min-h-screen flex-col font-sans">
         <a
           href="#main"
-          className="sr-only rounded-md bg-accent px-3 py-2 text-white focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:ring-accent"
+          className="sr-only bg-accent px-3 py-2 text-bg focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:ring-accent"
         >
           Skip to content
         </a>
-        <div className="flex-1">{children}</div>
+        <div className="flex flex-1 flex-col">{children}</div>
         <Scripts />
       </body>
     </html>

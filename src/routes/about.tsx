@@ -1,14 +1,14 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { site } from '@content/site'
-import { PageHeader } from '@/components/PageHeader'
 import { ExternalLink } from '@/components/ExternalLink'
+import { PageHead } from '@/components/Page'
 import { seo } from '@/lib/seo'
 
 export const Route = createFileRoute('/about')({
   head: () =>
     seo({
       title: 'About',
-      description: `About ${site.name}, ${site.author.occupation} at ${site.author.company}.`,
+      description: `About ${site.name}, engineering leader and web platform architect.`,
       path: '/about',
     }),
   component: About,
@@ -16,20 +16,36 @@ export const Route = createFileRoute('/about')({
 
 function About() {
   return (
-    <main id="main" className="container-wide py-8">
-      <PageHeader title="About" />
-      <div className="grid gap-12 lg:grid-cols-[1fr_14rem]">
-        <div className="prose max-w-3xl">
-          <p className="lead">
-            I&apos;m the Director of Engineering at{' '}
-            <ExternalLink href={site.author.companyUrl}>Briebug</ExternalLink>, a Denver-based
-            software consultancy, where I lead the engineering team and keep my hands in the code.
+    <main id="main" className="sg-wrap">
+      <PageHead title="About" />
+      <section className="sg-grid sg-section sa-section" aria-label={`About ${site.name}`}>
+        <div className="sa-side">
+          <img src={site.author.avatar} alt="" width="320" height="320" className="sg-photo" />
+          <ul className="sg-contact">
+            <li>
+              <ExternalLink href={site.social.linkedin}>LinkedIn</ExternalLink>
+            </li>
+            <li>
+              <ExternalLink href={site.social.github}>GitHub</ExternalLink>
+            </li>
+            <li>
+              <ExternalLink href={site.social.twitter}>X</ExternalLink>
+            </li>
+            <li>
+              <a href={`mailto:${site.author.email}`}>Email</a>
+            </li>
+          </ul>
+        </div>
+        <div className="sa-body">
+          <p>
+            I lead engineering teams and shape how they work: the platforms they build on, the
+            standards they hold to, and how they build with AI.
           </p>
           <p>
             Over the last decade I&apos;ve built for the web and led teams across consumer products,
-            enterprise platforms, and real-time mission systems. The through-line is the same
-            everywhere: build things that help people, and build them well enough that the next
-            person can keep going.
+            enterprise platforms, and real-time mission systems. Everywhere I&apos;ve worked,
+            I&apos;ve cared about the same things: build what helps people, get it to them quickly,
+            and leave it in good shape for whoever comes next.
           </p>
           <p>
             Outside of work I build{' '}
@@ -50,50 +66,7 @@ function About() {
             or riding motocross.
           </p>
         </div>
-        <aside className="space-y-6">
-          <img
-            src={site.author.avatar}
-            alt={site.name}
-            width="192"
-            height="192"
-            className="h-40 w-40 rounded-full border border-border object-cover"
-          />
-          <ul className="text-sm">
-            <li>
-              <ExternalLink
-                href={site.social.github}
-                className="text-accent hover:text-accent-hover"
-              >
-                GitHub
-              </ExternalLink>
-            </li>
-            <li className="mt-1">
-              <ExternalLink
-                href={site.social.linkedin}
-                className="text-accent hover:text-accent-hover"
-              >
-                LinkedIn
-              </ExternalLink>
-            </li>
-            <li className="mt-1">
-              <ExternalLink
-                href={site.social.twitter}
-                className="text-accent hover:text-accent-hover"
-              >
-                Twitter
-              </ExternalLink>
-            </li>
-            <li className="mt-1">
-              <a
-                href={`mailto:${site.author.email}`}
-                className="text-accent hover:text-accent-hover"
-              >
-                Email
-              </a>
-            </li>
-          </ul>
-        </aside>
-      </div>
+      </section>
     </main>
   )
 }

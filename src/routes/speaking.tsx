@@ -1,8 +1,10 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { speakingTopics, talks } from '@content/speaking'
 import { site } from '@content/site'
-import { PageHeader } from '@/components/PageHeader'
-import { TalkItem } from '@/components/TalkItem'
+import { speakingTopics, talkLinkLabel, talks } from '@content/speaking'
+import { ExternalLink } from '@/components/ExternalLink'
+import { PageHead, Section } from '@/components/Page'
+import { shortDate } from '@/lib/date'
+import { describeTalk } from '@/lib/timeline'
 import { seo } from '@/lib/seo'
 
 export const Route = createFileRoute('/speaking')({
@@ -17,65 +19,61 @@ export const Route = createFileRoute('/speaking')({
 
 function Speaking() {
   const sorted = [...talks].sort((a, b) => b.date.localeCompare(a.date))
-  const byYear = new Map<string, typeof sorted>()
-  for (const t of sorted) {
-    const y = t.date.slice(0, 4)
-    byYear.set(y, [...(byYear.get(y) ?? []), t])
-  }
-
   return (
-    <main id="main" className="container-wide py-8">
-      <PageHeader
+    <main id="main" className="sg-wrap">
+      <PageHead
         title="Speaking"
-        lede="Conference talks, meetup presentations, workshops, and podcast appearances."
+        intro="Conference talks, meetup presentations, workshops, and podcast appearances."
       />
-      <section
-        className="mb-12 rounded-xl border border-border bg-bg-subtle p-6"
-        aria-labelledby="topics"
+      <Section
+        id="sg-topics"
+        title="Topics I speak on"
+        note={
+          <>
+            Organizing something? <a href={`mailto:${site.author.email}`}>Get in touch</a>.
+          </>
+        }
       >
-        <h2 id="topics" className="text-lg font-semibold tracking-tight">
-          Topics I speak on
-        </h2>
-        <ul className="mt-3 grid gap-2 text-fg-muted sm:grid-cols-2">
-          {speakingTopics.map((t) => (
-            <li key={t} className="flex gap-2 text-sm">
-              <span className="text-accent" aria-hidden="true">
-                &mdash;
-              </span>
-              {t}
+        <ol className="sg-rows rc-list is-plain">
+          {speakingTopics.map((topic) => (
+            <li key={topic}>
+              <div>
+                <h3>{topic}</h3>
+              </div>
             </li>
           ))}
-        </ul>
-        <p className="mt-4 text-sm text-fg-muted">
-          Organizing something?{' '}
-          <a
-            href={`mailto:${site.author.email}`}
-            className="font-medium text-accent hover:text-accent-hover"
-          >
-            Get in touch
-          </a>
-          .
-        </p>
-      </section>
-      <div className="space-y-12">
-        {[...byYear.entries()].map(([year, group]) => (
-          <section key={year} aria-labelledby={`year-${year}`}>
-            <h2
-              id={`year-${year}`}
-              className="border-b border-border pb-2 text-sm font-semibold tracking-widest text-fg-muted uppercase"
-            >
-              {year}
-            </h2>
-            <ul className="divide-y divide-border">
-              {group.map((t) => (
-                <li key={t.title + t.date} className="py-6">
-                  <TalkItem talk={t} />
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
-      </div>
+        </ol>
+      </Section>
+      <Section id="sg-talks" title="Talks">
+        <ol className="sg-rows rc-list">
+          {sorted.map((t) => {
+            const { topic, event, place } = describeTalk(t)
+            // Recordings, slides, and code. The event's own page adds little.
+            const links = (t.links ?? []).filter((l) => l.kind !== 'link')
+            return (
+              <li key={t.title + t.date}>
+                <time dateTime={t.date}>{shortDate(t.date)}</time>
+                <div>
+                  <h3>{topic}</h3>
+                  {links.length > 0 && (
+                    <ul className="rc-links">
+                      {links.map((link) => (
+                        <li key={link.url}>
+                          <ExternalLink href={link.url}>{talkLinkLabel[link.kind]}</ExternalLink>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+                <span className="sg-meta">
+                  <span>{event}</span>
+                  {place && <span>{place}</span>}
+                </span>
+              </li>
+            )
+          })}
+        </ol>
+      </Section>
     </main>
   )
 }

@@ -8,4 +8,3 @@ src/routeTree.gen.ts
 public
 # Posts are authored content; do not reformat code samples
 content/blog/**
-content/notes/**

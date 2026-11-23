@@ -1,15 +1,16 @@
+import { useEffect, useState } from 'react'
 import { createFileRoute, Link, notFound } from '@tanstack/react-router'
 import { MDXContent } from '@content-collections/mdx/react'
-import { getPost } from '@/server/posts'
-import { mdxComponents } from '@/components/mdx'
-import { TagPill } from '@/components/TagPill'
-import { Toc } from '@/components/Toc'
-import { Newsletter } from '@/components/Newsletter'
-import { Comments } from '@/components/Comments'
-import { ExternalLink } from '@/components/ExternalLink'
-import { formatDate } from '@/lib/date'
-import { seo } from '@/lib/seo'
+import type { Post } from 'content-collections'
 import { site } from '@content/site'
+import { getPost } from '@/server/posts'
+import { Comments, commentsEnabled } from '@/components/Comments'
+import { ExternalLink } from '@/components/ExternalLink'
+import { mdxComponents } from '@/components/mdx'
+import { shortDate } from '@/lib/date'
+import type { TocEntry } from '@/lib/mdx/toc'
+import { seo } from '@/lib/seo'
+import { tagSlug } from '@/lib/tags'
 
 export const Route = createFileRoute('/blog/$slug')({
   loader: async ({ params }) => {
@@ -35,93 +36,165 @@ export const Route = createFileRoute('/blog/$slug')({
 
 function PostPage() {
   const { post, newer, older } = Route.useLoaderData()
+  return <PostArticle post={post} newer={newer} older={older} />
+}
+
+// The 12-column grid of the site: the left three columns hold the meta, then the
+// contents, and the body starts at column 4. Text keeps the reading width; code
+// and images use all nine body columns.
+type Neighbour = { slug: string; title: string } | null
+
+function Contents({ entries }: { entries: TocEntry[] }) {
+  const [active, setActive] = useState<string | null>(null)
+
+  useEffect(() => {
+    const headings = entries
+      .map((e) => document.getElementById(e.id))
+      .filter((el): el is HTMLElement => el !== null)
+    if (headings.length === 0) return
+    // The current section is the last heading above the top quarter of the viewport.
+    const onScroll = () => {
+      const line = window.innerHeight * 0.25
+      const passed = headings.filter((h) => h.getBoundingClientRect().top <= line)
+      setActive(passed.length ? passed[passed.length - 1].id : null)
+    }
+    const first = requestAnimationFrame(onScroll)
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      cancelAnimationFrame(first)
+      window.removeEventListener('scroll', onScroll)
+    }
+  }, [entries])
+
+  if (entries.length < 2) return null
+  return (
+    <nav aria-label="Table of contents" className="sp-toc">
+      <h2>Contents</h2>
+      <ol>
+        {entries.map((e) => (
+          <li key={e.id} className={e.depth === 3 ? 'sp-toc-sub' : undefined}>
+            <a href={`#${e.id}`} aria-current={active === e.id ? 'location' : undefined}>
+              {e.text}
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  )
+}
+
+function PostArticle({ post, newer, older }: { post: Post; newer: Neighbour; older: Neighbour }) {
   const editUrl = `${site.repo}/blob/main/content/blog/${post.slug}.mdx`
+  const shareUrl = `https://x.com/intent/tweet?url=${encodeURIComponent(`${site.url}/blog/${post.slug}`)}&text=${encodeURIComponent(post.title)}&via=${site.social.twitterHandle.slice(1)}`
 
   return (
-    <main id="main" className="container-wide py-8">
+    <main id="main" className="sg-wrap">
       <article>
-        <header className="mb-10 max-w-3xl">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-fg-muted">
-            <time dateTime={post.date}>{formatDate(post.date)}</time>
-            <span aria-hidden="true">·</span>
-            <span>{post.readingTime}</span>
-            {post.updated && (
-              <>
-                <span aria-hidden="true">·</span>
-                <span>Updated {formatDate(post.updated)}</span>
-              </>
-            )}
-          </div>
-          <h1 className="mt-3 text-4xl font-bold tracking-tight text-balance sm:text-5xl">
-            {post.title}
-          </h1>
-          <p className="mt-4 text-lg leading-relaxed text-fg-muted">{post.summary}</p>
-          {post.tags.length > 0 && (
-            <div className="mt-5 flex flex-wrap gap-2">
-              {post.tags.map((tag) => (
-                <TagPill key={tag} tag={tag} />
-              ))}
+        <header className="sg-grid sp-head">
+          <p className="sp-crumb">
+            <Link to="/blog">Writing</Link>
+            <span aria-hidden="true">/</span>
+            <time dateTime={post.date}>{shortDate(post.date)}</time>
+          </p>
+          <h1>{post.title}</h1>
+          <dl className="sp-meta">
+            <div>
+              <dt>Published</dt>
+              <dd>
+                <time dateTime={post.date}>{shortDate(post.date)}</time>
+              </dd>
             </div>
-          )}
+            {post.updated && (
+              <div>
+                <dt>Updated</dt>
+                <dd>
+                  <time dateTime={post.updated}>{shortDate(post.updated)}</time>
+                </dd>
+              </div>
+            )}
+            <div>
+              <dt>Reading time</dt>
+              <dd>{post.readingTime.replace(' read', '')}</dd>
+            </div>
+            {post.tags.length > 0 && (
+              <div>
+                <dt>Tags</dt>
+                <dd>
+                  <ul className="sg-tags">
+                    {post.tags.map((tag) => (
+                      <li key={tag}>
+                        <Link to="/tags/$tag" params={{ tag: tagSlug(tag) }}>
+                          {tag}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </dd>
+              </div>
+            )}
+          </dl>
+          <p className="sg-intro sp-summary">{post.summary}</p>
         </header>
 
-        <div className="grid gap-12 xl:grid-cols-[minmax(0,1fr)_14rem]">
-          <div className="prose max-w-3xl">
-            <MDXContent code={post.mdx} components={mdxComponents} />
-          </div>
-          <aside className="hidden xl:block">
-            <div className="sticky top-8">
-              <Toc entries={post.toc} />
-            </div>
+        <div className="sg-grid sp-main">
+          <aside className="sp-aside">
+            <Contents entries={post.toc} />
           </aside>
+          <div className="sp-body">
+            <MDXContent code={post.mdx} components={mdxComponents} />
+            <p className="sp-end">
+              <ExternalLink href={editUrl}>Edit on GitHub</ExternalLink>
+              <ExternalLink href={shareUrl}>Share on X</ExternalLink>
+            </p>
+          </div>
         </div>
-
-        <footer className="mt-16 max-w-3xl border-t border-border pt-8">
-          <div className="flex flex-wrap gap-x-4 gap-y-2 text-sm text-fg-muted">
-            <ExternalLink href={editUrl} className="hover:text-fg">
-              Edit on GitHub
-            </ExternalLink>
-            <ExternalLink
-              href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(`${site.url}/blog/${post.slug}`)}&text=${encodeURIComponent(post.title)}&via=${site.social.twitterHandle.slice(1)}`}
-              className="hover:text-fg"
-            >
-              Share on Twitter
-            </ExternalLink>
-          </div>
-          <nav aria-label="Adjacent posts" className="mt-8 grid gap-4 sm:grid-cols-2">
-            {older ? (
-              <Link
-                to="/blog/$slug"
-                params={{ slug: older.slug }}
-                className="group rounded-lg border border-border p-4 transition-colors hover:border-accent"
-              >
-                <span className="text-xs tracking-widest text-fg-muted uppercase">Older</span>
-                <span className="mt-1 block font-medium group-hover:text-accent">
-                  {older.title}
-                </span>
-              </Link>
-            ) : (
-              <span />
-            )}
-            {newer && (
-              <Link
-                to="/blog/$slug"
-                params={{ slug: newer.slug }}
-                className="group rounded-lg border border-border p-4 text-right transition-colors hover:border-accent"
-              >
-                <span className="text-xs tracking-widest text-fg-muted uppercase">Newer</span>
-                <span className="mt-1 block font-medium group-hover:text-accent">
-                  {newer.title}
-                </span>
-              </Link>
-            )}
-          </nav>
-          <div className="mt-12">
-            <Newsletter />
-          </div>
-          <Comments />
-        </footer>
       </article>
+
+      {(newer || older) && (
+        <nav className="sg-grid sg-section" aria-labelledby="sp-more">
+          <div className="sg-label">
+            <h2 id="sp-more">More writing</h2>
+            <Link to="/blog">All posts</Link>
+          </div>
+          <ol className="sg-rows rc-list">
+            {newer && (
+              <li>
+                <span className="sg-meta">Newer</span>
+                <div>
+                  <h3>
+                    <Link to="/blog/$slug" params={{ slug: newer.slug }}>
+                      {newer.title}
+                    </Link>
+                  </h3>
+                </div>
+              </li>
+            )}
+            {older && (
+              <li>
+                <span className="sg-meta">Older</span>
+                <div>
+                  <h3>
+                    <Link to="/blog/$slug" params={{ slug: older.slug }}>
+                      {older.title}
+                    </Link>
+                  </h3>
+                </div>
+              </li>
+            )}
+          </ol>
+        </nav>
+      )}
+
+      {commentsEnabled && (
+        <section className="sg-grid sg-section" aria-labelledby="sp-comments">
+          <div className="sg-label">
+            <h2 id="sp-comments">Comments</h2>
+          </div>
+          <div className="sp-comments">
+            <Comments />
+          </div>
+        </section>
+      )}
     </main>
   )
 }

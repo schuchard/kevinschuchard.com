@@ -1,8 +1,6 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { listPosts, listTags } from '@/server/posts'
-import { PostsByYear } from '@/components/PostList'
-import { PageHeader } from '@/components/PageHeader'
-import { TagPill } from '@/components/TagPill'
+import { PageHead, PostRows, Section } from '@/components/Page'
 import { seo } from '@/lib/seo'
 
 export const Route = createFileRoute('/blog/')({
@@ -10,32 +8,37 @@ export const Route = createFileRoute('/blog/')({
     const [posts, tags] = await Promise.all([listPosts(), listTags()])
     return { posts, tags }
   },
-  head: () => seo({ title: 'Blog', path: '/blog' }),
+  head: () => seo({ title: 'Writing', path: '/blog' }),
   component: BlogIndex,
 })
 
+/** One list, newest first. The year is in the date, and the tags are in the rail. */
 function BlogIndex() {
   const { posts, tags } = Route.useLoaderData()
   return (
-    <main id="main" className="container-wide py-8">
-      <PageHeader
-        title="Blog"
-        lede={
-          <>
-            Notes on web engineering, tooling, and leading teams.{' '}
-            <Link to="/tags" className="text-accent hover:text-accent-hover">
-              Browse by tag
-            </Link>
-            .
-          </>
+    <main id="main" className="sg-wrap">
+      <PageHead title="Writing" intro="Notes on web engineering, tooling, and leading teams." />
+      <Section
+        id="sg-posts"
+        title="Posts"
+        rail={
+          <ul className="rc-filter" aria-label="Tags">
+            {tags.slice(0, 8).map((t) => (
+              <li key={t.slug}>
+                <Link to="/tags/$tag" params={{ tag: t.slug }}>
+                  {t.tag}
+                  <i>{t.count}</i>
+                </Link>
+              </li>
+            ))}
+            <li>
+              <Link to="/tags">All tags</Link>
+            </li>
+          </ul>
         }
-      />
-      <div className="mb-10 flex flex-wrap gap-2">
-        {tags.slice(0, 12).map((t) => (
-          <TagPill key={t.slug} tag={t.tag} count={t.count} />
-        ))}
-      </div>
-      {posts.length ? <PostsByYear posts={posts} /> : <p>No posts yet.</p>}
+      >
+        <PostRows posts={posts} />
+      </Section>
     </main>
   )
 }

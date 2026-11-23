@@ -14,7 +14,7 @@ const unsorted: Project[] = [
   {
     title: 'LineupSmith',
     description:
-      'Fair, league-legal youth-baseball fielding rotations with a rule-by-rule audit behind every plan. A live SaaS product with paying customers, built and run solo.',
+      'Fair, league-legal youth-baseball fielding rotations with a rule-by-rule audit behind every plan. A live SaaS product, built and run solo.',
     href: 'https://lineupsmith.com',
     tech: ['React 19', 'TanStack Start', 'Cloudflare Workers', 'Supabase', 'Stripe', 'PostHog'],
     created: '2026-05', // first commit 2026-05-25 (private repo)
@@ -72,7 +72,7 @@ const unsorted: Project[] = [
   {
     title: 'Angular Jest Schematic',
     description:
-      'Configures Angular workspaces to run unit tests with Jest. Around 350k downloads a year and 300+ GitHub stars.',
+      'Configures Angular workspaces to run unit tests with Jest. Hundreds of thousands of downloads a year and 300+ GitHub stars.',
     href: 'https://github.com/briebug/jest-schematic',
     repo: 'https://github.com/briebug/jest-schematic',
     tech: ['Angular', 'Schematics', 'Jest'],

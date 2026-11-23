@@ -1,0 +1,814 @@
+/*
+ * The site design: one 12-column grid for every page. The left three columns hold
+ * labels (the rail), and the content starts at column 4. One grotesque (Mona Sans),
+ * hairline rules, one blue, no radius. The root layout wraps every page in `.sg`.
+ *
+ * Class prefixes: `sg-` the grid and shared parts, `rc-` the row lists (the
+ * Timeline and the lists on the other pages), `sp-` a post, `sa-` the About page.
+ * The colour tokens are in app.css.
+ */
+.sg {
+  /* Fills the window, so the footer sits at the bottom of a short page. */
+  flex: 1;
+  --sg-gap: 1.5rem;
+  --sg-gutter: clamp(1.25rem, 3vw, 2.5rem);
+  /* The reading width of long text: posts and About. About 80 characters. */
+  --sg-measure: 44rem;
+  /* Where sticky things stop: under the header when the header sticks. */
+  --sg-stick: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-sans);
+  /* No tabular figures: in Mona Sans they look like a typewriter face. Dates and
+     counts sit left-aligned or alone, so they do not need to line up. */
+  font-size: 1rem;
+  line-height: 1.35;
+}
+.sg > main {
+  flex: 1;
+}
+.sg *,
+.sg *::before,
+.sg *::after {
+  border-radius: 0 !important;
+}
+.sg a {
+  transition: color 0.1s;
+}
+.sg a:hover {
+  color: var(--accent);
+}
+.sg ::selection {
+  background: var(--accent);
+  /* The page colour: white on the dark blue, near-black on the light blue. */
+  color: var(--bg);
+}
+.sg-wrap {
+  width: min(84rem, 100% - 2 * var(--sg-gutter));
+  max-width: none;
+  margin-inline: auto;
+  padding-inline: 0;
+}
+.sg-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--sg-gap);
+}
+.sg-grid > * {
+  grid-column: 1 / -1;
+}
+
+/* ---------- Header and footer ---------- */
+.sg-head {
+  align-items: start;
+  row-gap: 0.6rem;
+  padding-top: 0.75rem;
+  border-top: 6px solid var(--fg);
+  font-size: 0.9375rem;
+}
+.sg-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 0.55rem;
+  font-weight: 700;
+}
+.sg-mark span {
+  width: 0.7rem;
+  height: 0.7rem;
+  background: var(--accent);
+}
+.sg a.sg-mark:hover {
+  color: inherit;
+}
+.sg-role {
+  color: var(--fg-muted);
+}
+.sg-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1.5rem;
+}
+.sg-nav a.is-active {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.4em;
+}
+.sg-theme {
+  color: var(--fg-muted);
+  cursor: pointer;
+}
+.sg-theme:hover {
+  color: var(--accent);
+}
+.sg-foot {
+  margin-top: clamp(3rem, 8vw, 6rem);
+  padding-block: 0.75rem 5.5rem;
+  border-top: 6px solid var(--fg);
+  row-gap: 1.5rem;
+  font-size: 0.9375rem;
+}
+.sg-foot ul {
+  grid-column: span 6;
+}
+.sg-foot li + li {
+  margin-top: 0.2rem;
+}
+
+/* ---------- Shared type ---------- */
+.sg-hero h1,
+.sg-page-head h1,
+.sp-head h1 {
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.042em;
+  text-wrap: balance;
+}
+.sg-intro {
+  font-size: clamp(1.1875rem, 1.75vw, 1.625rem);
+  line-height: 1.25;
+  letter-spacing: -0.018em;
+  text-wrap: pretty;
+}
+.sg-intro a {
+  text-decoration: underline;
+  text-decoration-thickness: 0.06em;
+  text-underline-offset: 0.14em;
+}
+.sg-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.9rem;
+}
+
+/* ---------- Photo and contact list (home and About) ---------- */
+.sg-photo {
+  grid-column: span 5;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.06);
+}
+.sg-contact li {
+  border-top: 1px solid var(--border);
+}
+.sg-contact li:first-child {
+  border-top-color: var(--fg);
+}
+.sg-contact a {
+  display: block;
+  padding-block: 0.45rem;
+  font-size: 0.9375rem;
+}
+
+/* ---------- Sections and rows ---------- */
+.sg-section {
+  padding-block: 0.75rem clamp(3rem, 7vw, 5.5rem);
+  border-top: 1px solid var(--fg);
+  row-gap: 1.5rem;
+}
+.sg-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.sg-label h2 {
+  font-weight: 700;
+}
+.sg-label a,
+.sg-label p {
+  font-size: 0.9375rem;
+}
+.sg-label p {
+  color: var(--fg-muted);
+}
+/* Secondary links ("All posts", a talk's Slides and Video, Edit on GitHub): body
+   colour and the small text size, with a grey underline that turns blue on hover.
+   Grey link text at a small size was hard to read. */
+.sg-label a,
+.rc-links a,
+.sp-body .sp-end a {
+  color: var(--fg);
+  text-decoration: underline;
+  text-decoration-color: var(--border);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+.sg-label a:hover,
+.rc-links a:hover,
+.sp-body .sp-end a:hover {
+  text-decoration-color: currentColor;
+}
+.sg-rows li {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  column-gap: var(--sg-gap);
+  row-gap: 0.35rem;
+  padding-block: 1.1rem;
+  border-top: 1px solid var(--border);
+}
+.sg-rows > li:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.sg-rows > li > * {
+  grid-column: 1 / -1;
+}
+.sg-rows time,
+.sg-meta {
+  color: var(--fg-muted);
+  font-size: 0.9375rem;
+}
+.sg-rows h3 {
+  font-size: 1.4375rem;
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.022em;
+}
+.sg-rows p {
+  display: -webkit-box;
+  max-width: 34rem;
+  margin-top: 0.4rem;
+  overflow: hidden;
+  color: var(--fg-muted);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+/* ---------- Page head (every page but home and post) ---------- */
+/* The same size as the name on the home page. The title labels the page and
+   does not compete with it. */
+.sg-page-head {
+  padding-block: clamp(2.5rem, 5vw, 4rem) clamp(2rem, 4vw, 3rem);
+  row-gap: clamp(1rem, 2vw, 1.5rem);
+}
+.sg-page-head h1 {
+  font-size: clamp(2rem, 3.6vw, 3.25rem);
+}
+.sg-page-head .sg-intro a {
+  text-decoration: underline;
+  text-decoration-thickness: 0.06em;
+  text-underline-offset: 0.14em;
+}
+
+/* ---------- Post ---------- */
+.sp-head {
+  padding-block: clamp(2rem, 5vw, 4rem) clamp(2.5rem, 5vw, 4rem);
+  row-gap: clamp(1.5rem, 3vw, 2.5rem);
+}
+.sp-crumb {
+  display: flex;
+  gap: 0.6rem;
+  color: var(--fg-muted);
+  font-size: 0.9375rem;
+}
+.sp-crumb a {
+  color: var(--fg);
+}
+.sp-head h1 {
+  font-size: clamp(2rem, 4.2vw, 3.75rem);
+}
+.sp-meta {
+  font-size: 0.9375rem;
+}
+.sp-meta > div {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  column-gap: 1rem;
+  padding-block: 0.45rem;
+  border-top: 1px solid var(--border);
+}
+.sp-meta > div:first-child {
+  border-top-color: var(--fg);
+}
+.sp-meta dt {
+  color: var(--fg-muted);
+}
+.sp-main {
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--fg);
+}
+.sp-aside {
+  display: none;
+}
+.sp-toc {
+  position: sticky;
+  top: var(--sg-stick);
+  max-height: calc(100vh - var(--sg-stick) - 1.25rem);
+  padding-right: 1rem;
+  overflow-y: auto;
+  font-size: 0.875rem;
+}
+.sp-toc h2 {
+  margin-bottom: 0.6rem;
+  font-size: 1rem;
+  font-weight: 700;
+}
+.sp-toc ol {
+  counter-reset: toc;
+}
+.sp-toc li {
+  display: grid;
+  grid-template-columns: 1.6rem minmax(0, 1fr);
+  padding-block: 0.3rem;
+  border-top: 1px solid var(--border);
+}
+.sp-toc li::before {
+  content: '';
+}
+.sp-toc li:not(.sp-toc-sub) {
+  counter-increment: toc;
+}
+.sp-toc li:not(.sp-toc-sub)::before {
+  content: counter(toc, decimal-leading-zero);
+  color: var(--fg-muted);
+}
+.sp-toc .sp-toc-sub {
+  color: var(--fg-muted);
+}
+.sp-toc a[aria-current] {
+  color: var(--accent);
+}
+.sp-body {
+  min-width: 0;
+  padding-bottom: clamp(3rem, 7vw, 5.5rem);
+  counter-reset: sec;
+  /* 16px at 1.5, as on GitHub. Mona Sans is large for its size, so 16px reads
+     like 17 or 18px in Helvetica. */
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.sp-body > * + * {
+  margin-top: 1.15em;
+}
+.sp-body :is(p, li) {
+  text-wrap: pretty;
+}
+.sp-body :is(h2, h3, h4) {
+  font-weight: 700;
+  scroll-margin-top: var(--sg-stick);
+  text-wrap: balance;
+}
+/* No rule over each section, and a grey number. The page has one
+   black rule, over the body. */
+.sp-body h2 {
+  margin-top: 3.5rem;
+  counter-increment: sec;
+  font-size: clamp(1.5rem, 2.6vw, 2rem);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+.sp-body h2::before {
+  content: counter(sec, decimal-leading-zero);
+  margin-right: 0.45em;
+  color: var(--fg-muted);
+}
+.sp-body > h2:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+.sp-body h3 {
+  margin-top: 2.75rem;
+  font-size: 1.375rem;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.sp-body h4 {
+  margin-top: 2rem;
+}
+.sp-body :is(h2, h3, h4) + * {
+  margin-top: 0.9rem;
+}
+.sp-body :is(p, li, td, blockquote) a {
+  text-decoration: underline;
+  text-decoration-thickness: 0.06em;
+  text-underline-offset: 0.16em;
+}
+.sp-body strong {
+  font-weight: 700;
+}
+.sp-body ul,
+.sp-body ol {
+  padding-left: 1.6rem;
+}
+.sp-body ul > li {
+  position: relative;
+}
+.sp-body ul > li::before {
+  content: '–';
+  position: absolute;
+  left: -1.6rem;
+  color: var(--fg-muted);
+}
+.sp-body ol {
+  list-style: decimal;
+}
+.sp-body ol > li::marker {
+  color: var(--fg-muted);
+}
+.sp-body li + li,
+.sp-body li > :is(ul, ol) {
+  margin-top: 0.4em;
+}
+.sp-body blockquote {
+  padding-left: 1.25rem;
+  border-left: 3px solid var(--fg);
+  font-size: 1.1875rem;
+  line-height: 1.35;
+  letter-spacing: -0.012em;
+}
+.sp-body hr {
+  margin-block: 3rem;
+  border: 0;
+  border-top: 1px solid var(--fg);
+}
+.sp-body img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+}
+.sp-body table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 1rem;
+}
+.sp-body th {
+  padding: 0.5rem 1rem 0.5rem 0;
+  border-bottom: 1px solid var(--fg);
+  font-weight: 700;
+  text-align: left;
+}
+.sp-body td {
+  padding: 0.5rem 1rem 0.5rem 0;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+.sp-body :not(pre) > code {
+  padding: 0.1em 0.3em;
+  background: var(--bg-subtle);
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+}
+.sp-body figure[data-rehype-pretty-code-figure] {
+  margin-block: 1.75rem;
+}
+.sp-body pre {
+  padding-block: 1.1rem;
+  overflow-x: auto;
+  background: var(--bg-subtle);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+.sp-body pre code {
+  display: grid;
+  font-family: var(--font-mono);
+}
+.sp-body pre [data-line] {
+  padding-inline: 1.25rem;
+  border-left: 3px solid transparent;
+}
+.sp-body pre [data-highlighted-line] {
+  border-left-color: var(--accent);
+  background: var(--accent-soft);
+}
+.sp-body pre [data-highlighted-chars] {
+  background: var(--accent-soft);
+}
+.sp-body figcaption[data-rehype-pretty-code-title] {
+  padding-block: 0.5rem;
+  border-top: 1px solid var(--fg);
+  color: var(--fg-muted);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+.sp-body figcaption[data-rehype-pretty-code-title] + div > pre {
+  border-top-color: var(--border);
+}
+.sp-body .sp-end {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  margin-top: 4.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--fg);
+  color: var(--fg-muted);
+  font-size: 0.9375rem;
+}
+
+/* ---------- Home: hero and Timeline ---------- */
+/* The hero gives way: the head of the Timeline must be on the first screen. */
+.sg-hero {
+  padding-block: clamp(2.5rem, 5vw, 4rem) clamp(2.5rem, 4vw, 3rem);
+  row-gap: clamp(1.75rem, 3vw, 2.5rem);
+}
+.sg-hero h1 {
+  /* The name, not a statement: it labels the page and does not compete with it. */
+  font-size: clamp(2rem, 3.6vw, 3.25rem);
+}
+.sg-hero .sg-photo {
+  aspect-ratio: 4 / 3;
+  object-position: 50% 22%;
+}
+/* The Timeline is one section: the label and the filter in the rail, rows in
+   the body, one black rule at the top. The year is in the date, so there is no
+   rule for each year. The other pages use the same rows. */
+.rc-section .sg-label {
+  flex-wrap: wrap;
+}
+/* The home page's one section: its label is a heading, not a caption. */
+#rc-title {
+  font-size: 1.4375rem;
+  line-height: 1.12;
+  letter-spacing: -0.022em;
+}
+.rc-filter {
+  display: flex;
+  flex-wrap: wrap;
+  flex-basis: 100%;
+  gap: 0 1.25rem;
+  font-size: 0.9375rem;
+}
+.rc-filter :is(button, a) {
+  display: block;
+  padding-block: 0.3rem;
+  text-align: left;
+  cursor: pointer;
+}
+.rc-filter :is(button, a):hover {
+  color: var(--accent);
+}
+/* The same "you are here" mark as the navigation. */
+.rc-filter button[aria-pressed='true'] {
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.4em;
+}
+.rc-filter i {
+  /* Inline-block, so the pressed underline stops at the label. */
+  display: inline-block;
+  margin-left: 0.3em;
+  color: var(--fg-muted);
+  font-style: normal;
+  font-weight: 400;
+}
+.rc-list li {
+  position: relative;
+}
+/* One title style for every row: no row is set apart from the others. */
+.rc-list h3 {
+  font-size: 1.1875rem;
+  font-weight: 500;
+}
+/* Narrow screens: kind and detail on one line. Desktop: one above the other. */
+.rc-list .sg-meta span + span::before {
+  content: ' · ';
+}
+@media (min-width: 56rem) {
+  .rc-list .sg-meta span {
+    display: block;
+  }
+  .rc-list .sg-meta span + span::before {
+    content: none;
+  }
+}
+/* A role's summary is the claim, so it is never cut off. */
+.rc-list p {
+  display: block;
+  -webkit-line-clamp: unset;
+}
+/* The whole row is the link. */
+.rc-list h3 a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+/* A list with no date column: tags, speaking topics. */
+.rc-list.is-plain > li > div {
+  padding-top: 0;
+}
+/* A post's summary is a teaser: two lines at most. */
+.rc-list p.rc-clamp {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+}
+/* A long list of one-line rows: tags. */
+.rc-list.is-compact > li {
+  padding-block: 0.55rem;
+}
+/* A talk's recordings: small links under the title. */
+.rc-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  margin-top: 0.4rem;
+  font-size: 0.9375rem;
+}
+/* The list sits inside a row, so it undoes the row style. */
+.sg-rows .rc-links li {
+  display: block;
+  padding: 0;
+  border: 0;
+}
+
+/* ---------- About ---------- */
+.sa-section {
+  row-gap: 2rem;
+}
+.sa-side .sg-photo {
+  max-width: 12rem;
+}
+.sa-side .sg-contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  margin-top: 1.25rem;
+}
+.sa-side .sg-contact li {
+  border-top: 0;
+}
+.sa-body {
+  max-width: var(--sg-measure);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.sa-body p {
+  text-wrap: pretty;
+}
+.sa-body p + p {
+  margin-top: 1.15em;
+}
+.sa-body a {
+  text-decoration: underline;
+  text-decoration-thickness: 0.06em;
+  text-underline-offset: 0.16em;
+}
+
+.sg-hero .sg-contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  border-top: 1px solid var(--fg);
+}
+.sg-hero .sg-contact li {
+  border-top: 0;
+}
+
+/* ---------- Desktop placement on the 12 columns ---------- */
+@media (min-width: 56rem) {
+  /* The header stays on screen. The shadow paints the page colour out to the
+     window edges, so rows do not show in the gutters as they scroll under it. */
+  .sg {
+    --sg-stick: 4.5rem;
+  }
+  .sg-head {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    padding-bottom: 0.75rem;
+    background: var(--bg);
+    box-shadow: 0 0 0 100vmax var(--bg);
+    clip-path: inset(0 -100vmax);
+  }
+  .sg-head .sg-mark {
+    grid-column: 1 / span 3;
+  }
+  .sg-head .sg-role {
+    grid-column: 4 / span 4;
+  }
+  .sg-head .sg-nav {
+    grid-column: 8 / -1;
+    justify-content: flex-end;
+  }
+  .sg-foot p {
+    grid-column: 1 / span 3;
+  }
+  .sg-foot ul {
+    grid-column: span 3;
+  }
+  .sg-foot .sg-top {
+    grid-column: 10 / -1;
+    text-align: right;
+  }
+  .sg-hero h1,
+  .sp-head h1 {
+    grid-column: 1 / span 11;
+  }
+  .sg-hero .sg-photo {
+    grid-column: 1 / span 3;
+  }
+  .sg-hero .sg-hero-text {
+    grid-column: 4 / span 6;
+  }
+  .sg-hero .sg-contact {
+    grid-column: 10 / -1;
+  }
+  .sg-section .sg-label {
+    grid-column: 1 / span 3;
+    display: block;
+    position: sticky;
+    top: var(--sg-stick);
+    align-self: start;
+  }
+  .sg-label a,
+  .sg-label p {
+    display: inline-block;
+    margin-top: 0.3rem;
+  }
+  .sg-section > :is(.sg-rows, .sg-cols, .sp-comments) {
+    grid-column: 4 / -1;
+  }
+  .sg-rows > li > :first-child {
+    grid-column: 1 / span 2;
+    padding-top: 0.3rem;
+  }
+  .sg-rows > li > div {
+    grid-column: 3 / span 5;
+  }
+  .sg-rows > li > div + .sg-meta {
+    grid-column: 8 / -1;
+    padding-top: 0.3rem;
+    text-align: right;
+  }
+  .sg-cols {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .sg-page-head .sg-intro {
+    grid-column: 4 / -1;
+    max-width: var(--sg-measure);
+  }
+  .sp-head .sp-meta {
+    grid-column: 1 / span 3;
+  }
+  .sp-head .sp-summary {
+    grid-column: 4 / -1;
+    max-width: var(--sg-measure);
+  }
+  .sp-main .sp-aside {
+    display: block;
+    grid-column: 1 / span 3;
+  }
+  .sp-main .sp-body {
+    grid-column: 4 / -1;
+  }
+  /* Text keeps the reading width. Code, images, and rules use all nine columns. */
+  .sp-body > * {
+    max-width: var(--sg-measure);
+  }
+  .sp-body > :is(figure, h2, hr, table, .sp-end, p:has(> img), div:has(> pre)) {
+    max-width: none;
+  }
+  .sg-hero .sg-contact {
+    display: block;
+    border-top: 0;
+  }
+  .sg-hero .sg-contact li {
+    border-top: 1px solid var(--border);
+  }
+  .sg-hero .sg-contact li:first-child {
+    border-top-color: var(--fg);
+  }
+  .rc-section .sg-label {
+    flex-wrap: nowrap;
+  }
+  .rc-filter {
+    flex-direction: column;
+    margin-top: 1rem;
+  }
+  /* Meta gets three columns, not two: "Maxar (now Vantor), 2018–2020" fits. */
+  .rc-list > li > div {
+    grid-column: 3 / span 4;
+  }
+  .rc-list > li > div + .sg-meta {
+    grid-column: 7 / -1;
+  }
+  .rc-list.is-plain > li > div {
+    grid-column: 1 / span 6;
+  }
+  .sa-side {
+    grid-column: 1 / span 3;
+    position: sticky;
+    top: var(--sg-stick);
+    align-self: start;
+  }
+  .sa-side .sg-photo {
+    max-width: none;
+  }
+  .sa-side .sg-contact {
+    display: block;
+  }
+  .sa-side .sg-contact li {
+    border-top: 1px solid var(--border);
+  }
+  .sa-side .sg-contact li:first-child {
+    border-top-color: var(--fg);
+  }
+  .sa-body {
+    grid-column: 4 / -1;
+  }
+}
