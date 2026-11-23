@@ -1,18 +1,21 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { site } from '@content/site'
+import { ABOUT_AVATAR_SIZES, Avatar, avatarPreload } from '@/components/Avatar'
 import { ExternalLink } from '@/components/ExternalLink'
 import { PageHead } from '@/components/Page'
 import { seo } from '@/lib/seo'
 import { personLd, profilePageLd } from '@/lib/structured-data'
 
 export const Route = createFileRoute('/about')({
-  head: () =>
-    seo({
+  head: () => {
+    const head = seo({
       title: 'About',
       description: `About ${site.name}, engineering leader and web platform architect.`,
       path: '/about',
       jsonLd: [profilePageLd('/about'), personLd()],
-    }),
+    })
+    return { ...head, links: [...head.links, avatarPreload(ABOUT_AVATAR_SIZES)] }
+  },
   component: About,
 })
 
@@ -22,7 +25,7 @@ function About() {
       <PageHead title="About" />
       <section className="sg-grid sg-section sa-section" aria-label={`About ${site.name}`}>
         <div className="sa-side">
-          <img src={site.author.avatar} alt="" width="320" height="320" className="sg-photo" />
+          <Avatar sizes={ABOUT_AVATAR_SIZES} />
           <ul className="sg-contact">
             <li>
               <ExternalLink href={site.social.linkedin}>LinkedIn</ExternalLink>

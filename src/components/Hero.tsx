@@ -1,4 +1,5 @@
 import { site } from '@content/site'
+import { Avatar, HERO_AVATAR_SIZES } from './Avatar'
 import { ExternalLink } from './ExternalLink'
 
 /** The top of the home page: the name, a photo, a short intro, and where to reach me. */
@@ -6,7 +7,7 @@ export function Hero() {
   return (
     <section className="sg-grid sg-hero">
       <h1>{site.name}</h1>
-      <img src={site.author.avatar} alt="" width="320" height="320" className="sg-photo" />
+      <Avatar sizes={HERO_AVATAR_SIZES} />
       <div className="sg-hero-text">
         <p className="sg-intro">
           I lead engineering teams and shape how they work: the platforms they build on, the

@@ -4,6 +4,7 @@ import { projects } from '@content/projects'
 import { talks } from '@content/speaking'
 import { work } from '@content/work'
 import { listPosts } from '@/server/posts'
+import { avatarPreload, HERO_AVATAR_SIZES } from '@/components/Avatar'
 import { Hero } from '@/components/Hero'
 import { Timeline } from '@/components/Timeline'
 import { buildTimeline, parseTimelineView, type TimelineView } from '@/lib/timeline'
@@ -16,7 +17,10 @@ export const Route = createFileRoute('/')({
     show: parseTimelineView(search.show),
   }),
   loader: () => listPosts(),
-  head: () => seo({ path: '/', jsonLd: [websiteLd(), personLd()] }),
+  head: () => {
+    const head = seo({ path: '/', jsonLd: [websiteLd(), personLd()] })
+    return { ...head, links: [...head.links, avatarPreload(HERO_AVATAR_SIZES)] }
+  },
   component: Home,
 })
 
