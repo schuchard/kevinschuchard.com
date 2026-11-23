@@ -3,6 +3,7 @@ import { site } from '@content/site'
 import { ExternalLink } from '@/components/ExternalLink'
 import { PageHead } from '@/components/Page'
 import { seo } from '@/lib/seo'
+import { personLd, profilePageLd } from '@/lib/structured-data'
 
 export const Route = createFileRoute('/about')({
   head: () =>
@@ -10,6 +11,7 @@ export const Route = createFileRoute('/about')({
       title: 'About',
       description: `About ${site.name}, engineering leader and web platform architect.`,
       path: '/about',
+      jsonLd: [profilePageLd('/about'), personLd()],
     }),
   component: About,
 })

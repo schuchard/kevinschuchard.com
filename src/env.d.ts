@@ -7,3 +7,6 @@ interface ImportMetaEnv {
   readonly VITE_GISCUS_CATEGORY?: string
   readonly VITE_GISCUS_CATEGORY_ID?: string
 }
+
+/** ISO date of the last commit (or build time), from `vite.config.ts`. */
+declare const __SITE_UPDATED__: string

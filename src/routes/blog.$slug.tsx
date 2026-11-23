@@ -1,15 +1,15 @@
 import { useEffect, useState } from 'react'
 import { createFileRoute, Link, notFound } from '@tanstack/react-router'
 import { MDXContent } from '@content-collections/mdx/react'
-import type { Post } from 'content-collections'
 import { site } from '@content/site'
-import { getPost } from '@/server/posts'
+import { getPost, type PostPage } from '@/server/posts'
 import { Comments, commentsEnabled } from '@/components/Comments'
 import { ExternalLink } from '@/components/ExternalLink'
 import { mdxComponents } from '@/components/mdx'
 import { shortDate } from '@/lib/date'
 import type { TocEntry } from '@/lib/mdx/toc'
-import { seo } from '@/lib/seo'
+import { postImage, seo } from '@/lib/seo'
+import { blogPostingLd, breadcrumbLd } from '@/lib/structured-data'
 import { tagSlug } from '@/lib/tags'
 
 export const Route = createFileRoute('/blog/$slug')({
@@ -18,19 +18,30 @@ export const Route = createFileRoute('/blog/$slug')({
     if (!result) throw notFound()
     return result
   },
-  head: ({ loaderData }) =>
-    loaderData
-      ? seo({
-          title: loaderData.post.title,
-          description: loaderData.post.summary,
-          path: `/blog/${loaderData.post.slug}`,
-          image: loaderData.post.image ?? undefined,
-          type: 'article',
-          publishedTime: loaderData.post.date,
-          modifiedTime: loaderData.post.updated ?? undefined,
-          canonicalUrl: loaderData.post.canonicalUrl ?? undefined,
-        })
-      : {},
+  head: ({ loaderData }) => {
+    if (!loaderData) return {}
+    const { post } = loaderData
+    const image = postImage(post)
+    return seo({
+      title: post.title,
+      description: post.summary,
+      path: `/blog/${post.slug}`,
+      image,
+      type: 'article',
+      publishedTime: post.date,
+      modifiedTime: post.updated ?? undefined,
+      tags: post.tags,
+      canonicalUrl: post.canonicalUrl ?? undefined,
+      jsonLd: [
+        blogPostingLd({ ...post, image }),
+        breadcrumbLd([
+          { name: 'Home', path: '/' },
+          { name: 'Writing', path: '/blog' },
+          { name: post.title, path: `/blog/${post.slug}` },
+        ]),
+      ],
+    })
+  },
   component: PostPage,
 })
 
@@ -83,7 +94,15 @@ function Contents({ entries }: { entries: TocEntry[] }) {
   )
 }
 
-function PostArticle({ post, newer, older }: { post: Post; newer: Neighbour; older: Neighbour }) {
+function PostArticle({
+  post,
+  newer,
+  older,
+}: {
+  post: PostPage
+  newer: Neighbour
+  older: Neighbour
+}) {
   const editUrl = `${site.repo}/blob/main/content/blog/${post.slug}.mdx`
   const shareUrl = `https://x.com/intent/tweet?url=${encodeURIComponent(`${site.url}/blog/${post.slug}`)}&text=${encodeURIComponent(post.title)}&via=${site.social.twitterHandle.slice(1)}`
 

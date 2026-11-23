@@ -21,9 +21,17 @@ export const listPosts = createServerFn({ method: 'GET' }).handler(async () =>
   catalog.posts().map(summarize)
 )
 
+/** A Post as the page gets it: the Markdown source stays on the server. */
+export type PostPage = Omit<Post, 'body'>
+
 export const getPost = createServerFn({ method: 'GET' })
   .inputValidator((slug: string) => slug)
-  .handler(async ({ data: slug }) => catalog.post(slug))
+  .handler(async ({ data: slug }) => {
+    const result = catalog.post(slug)
+    if (!result) return null
+    const { body: _body, ...post } = result.post
+    return { ...result, post: post satisfies PostPage }
+  })
 
 export const listTags = createServerFn({ method: 'GET' }).handler(async (): Promise<TagCount[]> =>
   catalog.tags()

@@ -61,6 +61,8 @@ const posts = defineCollection({
       image: doc.image ?? null,
       canonicalUrl: doc.canonicalUrl ?? null,
       mdx,
+      /** The Markdown source, for llms-full.txt. Server-only: getPost leaves it out. */
+      body: doc.content,
       readingTime: readingTime(doc.content).text,
       toc: extractToc(doc.content),
     }
