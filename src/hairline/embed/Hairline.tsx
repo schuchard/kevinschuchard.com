@@ -28,6 +28,8 @@ export function Hairline() {
   const [anchor, setAnchor] = useState<HTMLDivElement | null>(null)
   const trigger = useRef<HTMLButtonElement>(null)
   const skier = useRef<HTMLCanvasElement>(null)
+  /** Focus is coming back from the closed game: do not show the hint for it. */
+  const returning = useRef(false)
   /** Opened from the rule: where on it the zoom starts. */
   const [opened, setOpened] = useState<{ originX: number } | null>(null)
   /** Closed, and waiting for the address to drop `play`. */
@@ -37,6 +39,13 @@ export function Hairline() {
 
   // Open from a click, or on arrival at /play-hairline (a link or a reload): then the
   // zoom starts from the middle of the rule.
+  // Once the address has dropped `play`, the game can open from it again (a
+  // later link to /play-hairline in the same visit).
+  const [playBefore, setPlayBefore] = useState(search.play)
+  if (playBefore !== search.play) {
+    setPlayBefore(search.play)
+    if (!search.play) setDismissed(false)
+  }
   const game = opened ?? (search.play && !dismissed ? { originX: undefined } : null)
 
   // The game is open: pick up the site's analytics for its events.
@@ -75,6 +84,10 @@ export function Hairline() {
       const x = Math.min(r.width - 24, Math.max(24, clientX - r.left))
       anchor.style.setProperty('--hl-x', `${x}px`)
       if (anchor.classList.contains('is-hot')) return
+      // The skier trails the pointer only while the hint shows. Its first
+      // place is set before that starts, so it does not glide in from the
+      // last hover: read its style once, then switch the hint on.
+      if (skier.current) void getComputedStyle(skier.current).left
       anchor.classList.add('is-hot')
       void load()
       // The skier is drawn in the page's colours each time, so it follows the theme.
@@ -104,6 +117,8 @@ export function Hairline() {
   const onClosed = useCallback(() => {
     setOpened(null)
     setDismissed(true)
+    // Focus goes back to the rule, quietly: no hint until the next Tab to it.
+    returning.current = true
     trigger.current?.focus({ preventScroll: true })
     if (!router.state.location.search.play) return
     if (pushed.current) {
@@ -166,12 +181,16 @@ export function Hairline() {
           if (e.pointerType === 'mouse') showHint(e.clientX)
         }}
         onPointerLeave={hideHint}
-        onFocus={() => {
-          void load()
-          void loadPreview().then((m) => {
-            if (skier.current) m.drawPreview(skier.current)
-          })
+        // Tabbing to the rule shows the hint at its middle, like a hover.
+        onFocus={(e) => {
+          if (returning.current) {
+            returning.current = false
+            return
+          }
+          const r = e.currentTarget.getBoundingClientRect()
+          showHint(r.left + r.width / 2)
         }}
+        onBlur={hideHint}
         onClick={(e) => {
           if (game) return
           const r = e.currentTarget.getBoundingClientRect()

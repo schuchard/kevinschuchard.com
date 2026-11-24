@@ -31,6 +31,19 @@ describe('llms.txt', () => {
     )
   })
 
+  it('makes a Project on this site an absolute link', () => {
+    const project = {
+      title: 'Hairline',
+      description: 'A game',
+      href: '/play-hairline',
+      tech: [],
+      created: '2026-11',
+    }
+    expect(llmsTxt({ posts, projects: [project], talks: [], work })).toContain(
+      '- [Hairline](https://www.kevinschuchard.com/play-hairline): A game'
+    )
+  })
+
   it('shows one year for a role that started and ended in the same year', () => {
     expect(text).toContain('- Engineer, FedEx (Briebug client), 2018')
     expect(text).toContain('- Director of Engineering, Briebug, 2020–present')

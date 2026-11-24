@@ -3,7 +3,11 @@
 import { drawSkierPreview } from './draw'
 import { readPalette } from './palette'
 
-/** Draws the skier to fill `canvas`, in the page's current colours (light or dark). */
+/**
+ * Draws the skier to fill `canvas` in one muted ink, the colour of the hint
+ * beside it: on the page it is a quiet mark, not a mascot. The theme's muted
+ * colour, so it follows light and dark.
+ */
 export function drawPreview(canvas: HTMLCanvasElement) {
   const ctx = canvas.getContext('2d')
   if (!ctx) return
@@ -14,5 +18,6 @@ export function drawPreview(canvas: HTMLCanvasElement) {
   canvas.height = Math.round(height * dpr)
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
   ctx.clearRect(0, 0, width, height)
-  drawSkierPreview(ctx, width, height, readPalette())
+  const { muted, bg } = readPalette()
+  drawSkierPreview(ctx, width, height, { fg: muted, muted, accent: muted, bg })
 }
