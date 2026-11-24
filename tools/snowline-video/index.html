@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      @font-face {
+        font-family: 'Mona Sans Variable';
+        src: url('assets/fonts/mona-sans-latin-wght-normal.woff2') format('woff2');
+        font-weight: 200 900;
+      }
+      :root {
+        --ground: #ffffff;
+        --ink: oklch(15% 0 0);
+        --muted: oklch(46% 0 0);
+        --accent: oklch(50% 0.085 255);
+        --font-display: 'Mona Sans Variable', sans-serif;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--ground);
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        background: var(--ground);
+        font-family: var(--font-display);
+      }
+      #gameplay {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1920px;
+        height: 1080px;
+        object-fit: contain;
+      }
+      /* The pointer: the only drawn object. Its tip is the click point. */
+      #pointer {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1920px;
+        height: 1080px;
+        pointer-events: none;
+      }
+      #arrow {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 46px;
+        height: 64px;
+        transform-origin: 0 0;
+      }
+      /* The end card rises from the rule over the page. */
+      #endcard {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1920px;
+        height: 1080px;
+      }
+      #card {
+        position: absolute;
+        inset: 0;
+        background: var(--ground);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 28px;
+        clip-path: inset(100% 0 0 0);
+      }
+      #rule {
+        position: absolute;
+        left: 57px;
+        width: 1806px;
+        top: 692px;
+        height: 2px;
+        background: var(--ink);
+      }
+      #name {
+        color: var(--ink);
+        font-size: 168px;
+        font-weight: 640;
+        letter-spacing: -0.03em;
+        line-height: 1;
+      }
+      #url {
+        color: var(--accent);
+        font-size: 54px;
+        font-weight: 500;
+        letter-spacing: -0.01em;
+      }
+      #daily {
+        color: var(--muted);
+        font-size: 36px;
+        font-weight: 450;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="21.85"
+      data-width="1920"
+      data-height="1080"
+      data-fps="60"
+      data-composition-variables='[{"id":"name","type":"string","label":"Name","default":"Snow Line"},{"id":"url","type":"string","label":"URL","default":"kevinschuchard.com/play-snowline"},{"id":"daily","type":"string","label":"Line","default":"A new course every day"}]'
+    >
+      <video
+        id="gameplay"
+        class="clip"
+        src="assets/gameplay.mp4"
+        muted
+        data-start="0"
+        data-duration="21.85"
+        data-track-index="0"
+      ></video>
+
+      <audio
+        id="game-sound"
+        src="assets/game-sound.wav"
+        data-start="1.983"
+        data-duration="19.85"
+        data-track-index="3"
+        data-fade-out="0.6"
+      ></audio>
+
+      <div
+        id="pointer"
+        class="clip"
+        data-start="0"
+        data-duration="2.3"
+        data-track-index="1"
+        data-track-kind="graphics"
+      >
+        <svg id="arrow" viewBox="0 0 23 32" aria-hidden="true">
+          <path
+            d="M1.5 1.5 L1.5 25.5 L7.6 19.8 L11.6 29.4 L15.6 27.7 L11.7 18.3 L20 18.3 Z"
+            fill="#111"
+            stroke="#fff"
+            stroke-width="1.6"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </div>
+
+      <div
+        id="endcard"
+        class="clip"
+        data-start="19.15"
+        data-duration="2.7"
+        data-track-index="2"
+        data-track-kind="graphics"
+      >
+        <div id="card">
+          <div id="rule"></div>
+          <div id="name" data-var-text="name">Snow Line</div>
+          <div id="url" data-var-text="url">kevinschuchard.com/play-snowline</div>
+          <div id="daily" data-var-text="daily">A new course every day</div>
+        </div>
+      </div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true })
+
+      // Pointer: enters from lower right, settles on the rule, clicks at 2.0 s.
+      const CLICK = { x: 1177, y: 663 }
+      tl.fromTo(
+        '#arrow',
+        { x: 1700, y: 1010 },
+        { x: CLICK.x, y: CLICK.y, duration: 1.2, ease: 'power3.inOut' },
+        0.3
+      )
+      tl.to('#arrow', { scale: 0.86, duration: 0.066, ease: 'power2.in' }, 1.934)
+      tl.to('#arrow', { scale: 1, duration: 0.066, ease: 'power2.out' }, 2.0)
+      tl.to('#arrow', { opacity: 0, duration: 0.15, ease: 'none' }, 2.1)
+
+      // End card: the ground wipes up from the rule, then the name and the URL land.
+      tl.fromTo(
+        '#card',
+        { clipPath: 'inset(64.07% 0 35.74% 0)' },
+        { clipPath: 'inset(0% 0 0% 0)', duration: 0.5, ease: 'power4.out' },
+        19.25
+      )
+      tl.fromTo('#rule', { opacity: 1 }, { opacity: 0, duration: 0.3, ease: 'none' }, 19.5)
+      tl.fromTo(
+        '#name',
+        { y: 24, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.5, ease: 'power4.out' },
+        19.35
+      )
+      tl.fromTo(
+        '#url',
+        { y: 16, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.45, ease: 'power4.out' },
+        19.49
+      )
+      tl.fromTo('#daily', { opacity: 0 }, { opacity: 1, duration: 0.4, ease: 'none' }, 19.65)
+
+      window.__timelines = window.__timelines || {}
+      window.__timelines['main'] = tl
+    </script>
+  </body>
+</html>

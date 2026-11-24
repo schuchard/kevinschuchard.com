@@ -1,0 +1,130 @@
+{
+  "code": "10-2026-11-24",
+  "seconds": 16,
+  "presses": [
+    {
+      "t": 2.083333333333334,
+      "down": true
+    },
+    {
+      "t": 10.416666666666668,
+      "down": false
+    },
+    {
+      "t": 260.4166666666667,
+      "down": true
+    },
+    {
+      "t": 818.7500000000001,
+      "down": false
+    },
+    {
+      "t": 1127.0833333333335,
+      "down": true
+    },
+    {
+      "t": 1302.0833333333335,
+      "down": false
+    },
+    {
+      "t": 2152.0833333333335,
+      "down": true
+    },
+    {
+      "t": 2860.416666666667,
+      "down": false
+    },
+    {
+      "t": 3410.416666666667,
+      "down": true
+    },
+    {
+      "t": 4360.416666666667,
+      "down": false
+    },
+    {
+      "t": 5485.416666666667,
+      "down": true
+    },
+    {
+      "t": 6202.083333333334,
+      "down": false
+    },
+    {
+      "t": 6310.416666666667,
+      "down": true
+    },
+    {
+      "t": 7260.416666666667,
+      "down": false
+    },
+    {
+      "t": 7777.083333333334,
+      "down": true
+    },
+    {
+      "t": 8277.083333333334,
+      "down": false
+    },
+    {
+      "t": 10402.083333333334,
+      "down": true
+    },
+    {
+      "t": 10868.75,
+      "down": false
+    },
+    {
+      "t": 10893.75,
+      "down": true
+    },
+    {
+      "t": 10993.75,
+      "down": false
+    },
+    {
+      "t": 11368.75,
+      "down": true
+    },
+    {
+      "t": 12193.75,
+      "down": false
+    },
+    {
+      "t": 13168.750000000002,
+      "down": true
+    },
+    {
+      "t": 13393.750000000002,
+      "down": false
+    }
+  ],
+  "events": [
+    "0.27s launch ",
+    "0.63s land plain down=0.62",
+    "0.82s release perfect",
+    "1.13s launch ",
+    "2.64s land clean down=0.41",
+    "2.87s flow ",
+    "2.87s release perfect",
+    "3.01s launch ",
+    "5.69s land clean down=0.37",
+    "6.21s release perfect",
+    "6.31s launch ",
+    "7.19s land plain down=0.75",
+    "7.27s release perfect",
+    "7.39s launch ",
+    "7.39s land plain down=-",
+    "7.40s launch ",
+    "10.56s land clean down=0.40",
+    "10.87s launch ",
+    "11.78s land clean down=0.42",
+    "11.78s launch ",
+    "11.78s land plain down=0.45",
+    "11.98s launch ",
+    "12.19s land plain down=-",
+    "12.28s launch ",
+    "12.28s land plain down=-",
+    "12.29s launch "
+  ]
+}

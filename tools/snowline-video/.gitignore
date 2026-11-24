@@ -1,0 +1,16 @@
+# Generated: captured frames, rendered media, builds of the rig, caches.
+node_modules/
+rig/frames/
+rig/dry/
+rig/*.wav
+rig/presses.mjs
+rig/replay.mjs
+assets/*.mp4
+assets/*.wav
+renders/
+boards/
+.hyperframes/
+.thumbnails/
+.transcode-cache/
+.waveform-cache/
+.DS_Store

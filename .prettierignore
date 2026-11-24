@@ -8,3 +8,12 @@ src/routeTree.gen.ts
 public
 # Posts are authored content; do not reformat code samples
 content/blog/**
+
+# The Snow Line video: captures, renders, and builds of the rig
+tools/snowline-video/rig/frames
+tools/snowline-video/rig/dry
+tools/snowline-video/rig/presses.mjs
+tools/snowline-video/rig/replay.mjs
+tools/snowline-video/renders
+tools/snowline-video/boards
+tools/snowline-video/.hyperframes

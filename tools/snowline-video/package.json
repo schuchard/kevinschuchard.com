@@ -1,0 +1,19 @@
+{
+  "name": "snowline-video",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "plan": "esbuild --bundle --platform=node --format=esm --alias:@=../../src --log-level=warning rig/presses.ts --outfile=rig/presses.mjs && node rig/presses.mjs",
+    "replay": "esbuild --bundle --platform=node --format=esm --alias:@=../../src --log-level=warning rig/replay.ts --outfile=rig/replay.mjs && node rig/replay.mjs",
+    "capture": "node rig/capture.mjs",
+    "encode": "node rig/encode.mjs",
+    "dev": "npx --yes hyperframes@0.9.91 preview",
+    "check": "npx --yes hyperframes@0.9.91 check",
+    "render": "npx --yes hyperframes@0.9.91 render",
+    "publish": "npx --yes hyperframes@0.9.91 publish"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^23.11.1",
+    "esbuild": "0.25.12"
+  }
+}
