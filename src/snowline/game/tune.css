@@ -1,0 +1,83 @@
+/*
+ * The dev tuning panel. Imported only by TunePanel, so it never ships in the
+ * production build. Class prefix `sl-tune`.
+ */
+/* The physics sliders, in the dev server only: a strip across the top, in
+   the sky, so it never hides the ground ahead. */
+.sl-tune {
+  position: absolute;
+  top: 3.25rem;
+  right: var(--sl-gutter);
+  left: var(--sl-gutter);
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: 0.25rem 1.5rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.8125rem;
+  pointer-events: auto;
+  user-select: none;
+}
+.sl-tune-head {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  gap: 0.25rem 1rem;
+}
+.sl-tune-head button {
+  cursor: pointer;
+}
+.sl-tune-head button:first-child {
+  font-weight: 700;
+}
+.sl-tune-head button:hover {
+  color: var(--accent);
+}
+.sl-tune label {
+  display: block;
+  color: var(--fg-muted);
+}
+.sl-tune small {
+  display: block;
+  color: var(--fg-muted);
+  font-size: 0.75rem;
+  line-height: 1.25;
+}
+.sl-tune label.is-changed {
+  color: var(--fg);
+}
+.sl-tune label > span {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.sl-tune label.is-changed output {
+  color: var(--accent);
+  font-weight: 700;
+}
+.sl-tune input[type='range'] {
+  display: block;
+  width: 100%;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.sl-tune output em {
+  color: var(--fg-muted);
+  font-style: normal;
+  font-weight: 400;
+}
+/* A tick under the track at the default value. The thumb is about 16px wide,
+   so the track runs from 8px to the width less 8px. */
+.sl-tune-track {
+  position: relative;
+  display: block !important;
+  padding-bottom: 6px;
+}
+.sl-tune-track i {
+  position: absolute;
+  bottom: 0;
+  left: calc(8px + (100% - 16px) * var(--at));
+  width: 1px;
+  height: 6px;
+  background: var(--fg);
+}

@@ -96,16 +96,27 @@
 .sl-stats[data-shared='failed']::after {
   content: 'Copy failed';
 }
-.sl-stats span:empty {
+/* A stat with no value yet (no best on a first ride) is hidden. */
+.sl-stat:has(> b:empty) {
   display: none;
+}
+.sl-stat small,
+.sl-stat b {
+  font-size: inherit;
+  font-weight: inherit;
+}
+/* Wide: one line, "Best run 35.1 km", the bests quieter than this run. The
+   distance has no label here: it is the number that moves. */
+.sl-distance small {
+  display: none;
+}
+.sl-stat + .sl-stat {
+  color: var(--fg-muted);
 }
 /* The distance changes every frame: a fixed slot, as wide as "99.9 km", so
    the stats after it hold still. The Flow progress changes too; it goes last. */
 .sl-stats .sl-distance {
   min-width: 3.9em;
-}
-.sl-stats span + span {
-  color: var(--fg-muted);
 }
 .sl-stats span.sl-flow {
   display: inline-flex;
@@ -208,84 +219,55 @@
   color: var(--fg-muted);
   font-family: inherit;
 }
-/* The physics sliders, in the dev server only: a strip across the top, in
-   the sky, so it never hides the ground ahead. */
-.sl-tune {
-  position: absolute;
-  top: 3.25rem;
-  right: var(--sl-gutter);
-  left: var(--sl-gutter);
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
-  gap: 0.25rem 1.5rem;
-  padding-top: 0.6rem;
-  border-top: 1px solid var(--border);
-  font-size: 0.8125rem;
-  pointer-events: auto;
-  user-select: none;
-}
-.sl-tune-head {
-  display: flex;
-  flex-wrap: wrap;
-  grid-column: 1 / -1;
-  gap: 0.25rem 1rem;
-}
-.sl-tune-head button {
-  cursor: pointer;
-}
-.sl-tune-head button:first-child {
-  font-weight: 700;
-}
-.sl-tune-head button:hover {
-  color: var(--accent);
-}
-.sl-tune label {
-  display: block;
-  color: var(--fg-muted);
-}
-.sl-tune small {
-  display: block;
-  color: var(--fg-muted);
-  font-size: 0.75rem;
-  line-height: 1.25;
-}
-.sl-tune label.is-changed {
-  color: var(--fg);
-}
-.sl-tune label > span {
-  display: flex;
-  justify-content: space-between;
-  gap: 0.5rem;
-}
-.sl-tune label.is-changed output {
-  color: var(--accent);
-  font-weight: 700;
-}
-.sl-tune input[type='range'] {
-  display: block;
-  width: 100%;
-  margin: 0;
-  accent-color: var(--accent);
-}
-.sl-tune output em {
-  color: var(--fg-muted);
-  font-style: normal;
-  font-weight: 400;
-}
-/* A tick under the track at the default value. The thumb is about 16px wide,
-   so the track runs from 8px to the width less 8px. */
-.sl-tune-track {
-  position: relative;
-  display: block !important;
-  padding-bottom: 6px;
-}
-.sl-tune-track i {
-  position: absolute;
-  bottom: 0;
-  left: calc(8px + (100% - 16px) * var(--at));
-  width: 1px;
-  height: 6px;
-  background: var(--fg);
+/* Narrow: three short rows in place of a wrapped line. The name and Close,
+   then the stats as small labels over their values, then the controls. The
+   one line needs about 75rem with the gutters, and more in Flow. */
+@media (max-width: 79.99rem) {
+  .sl-bar {
+    gap: 0.5rem 1rem;
+    padding-top: 0.6rem;
+    border-top-width: 4px;
+  }
+  .sl-close {
+    order: 1;
+    margin-left: auto;
+  }
+  .sl-stats {
+    order: 2;
+    flex: 1 0 100%;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.25rem 1.25rem;
+  }
+  .sl-stat,
+  .sl-stat + .sl-stat {
+    display: flex;
+    flex-direction: column;
+    color: var(--fg);
+  }
+  .sl-stat small,
+  .sl-distance small {
+    display: block;
+    color: var(--fg-muted);
+    font-size: 0.75rem;
+    line-height: 1.2;
+  }
+  .sl-stats .sl-distance {
+    min-width: 4.5em;
+  }
+  .sl-stats span.sl-flow {
+    min-height: 1.35em;
+  }
+  .sl-theme,
+  .sl-share,
+  .sl-sound,
+  .sl-restart {
+    order: 3;
+    font-size: 0.875rem;
+  }
+  .sl-theme {
+    margin-left: 0;
+  }
 }
 @media (pointer: coarse) {
   .sl-sound kbd,

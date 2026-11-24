@@ -29,10 +29,27 @@ function writeSoundOn(on: boolean) {
   }
 }
 
-// The physics sliders, in the dev server only: the production build drops them.
-const TunePanel = import.meta.env.DEV
-  ? lazy(() => import('./TunePanel').then((m) => ({ default: m.TunePanel })))
-  : null
+/**
+ * The physics sliders show only on this computer (localhost), and only when
+ * this browser asks for them.
+ */
+function tuneOn(): boolean {
+  if (!['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname)) return false
+  try {
+    return window.localStorage.getItem('snowline:tune') === 'on'
+  } catch {
+    return false
+  }
+}
+
+// The physics sliders, in the dev server on localhost only. The production
+// build drops them and their styles (`import.meta.env.DEV` is false there).
+// Hidden by default. To show them, run
+// `localStorage.setItem('snowline:tune', 'on')` and reload the page.
+const TunePanel =
+  import.meta.env.DEV && tuneOn()
+    ? lazy(() => import('./TunePanel').then((m) => ({ default: m.TunePanel })))
+    : null
 
 /** The status line: a lead, an optional note under it, and the two controls. */
 type Message = { lead: string; note?: string; steps?: boolean }
@@ -115,10 +132,10 @@ export default function SnowLineGame({
   const root = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const backdrop = useRef<HTMLDivElement>(null)
-  const distance = useRef<HTMLSpanElement>(null)
-  const best = useRef<HTMLSpanElement>(null)
-  const bestJump = useRef<HTMLSpanElement>(null)
-  const bestFlow = useRef<HTMLSpanElement>(null)
+  const distance = useRef<HTMLElement>(null)
+  const best = useRef<HTMLElement>(null)
+  const bestJump = useRef<HTMLElement>(null)
+  const bestFlow = useRef<HTMLElement>(null)
   const flow = useRef<HTMLSpanElement>(null)
   const message = useRef<HTMLParagraphElement>(null)
   const bar = useRef<HTMLDivElement>(null)
@@ -194,7 +211,7 @@ export default function SnowLineGame({
         }
         courseLabel.current!.textContent = h.course.label
         distance.current!.textContent = formatDistance(h.distance)
-        best.current!.textContent = h.best > 0 ? `Best run ${formatDistance(h.best)}` : ''
+        best.current!.textContent = h.best > 0 ? formatDistance(h.best) : ''
         // Flow progress: a square for each perfect release needed, filled as
         // you go. In Flow: the word, and a bar for the time left.
         const f = flow.current!
@@ -215,8 +232,8 @@ export default function SnowLineGame({
           f.title = `${h.chain} of ${h.chainNeeded} perfect releases to Flow`
         }
         el.toggleAttribute('data-flow', h.flow)
-        bestJump.current!.textContent = h.bestJump > 0 ? `Best jump ${h.bestJump} m` : ''
-        bestFlow.current!.textContent = h.bestFlow > 0 ? `Best flow ${h.bestFlow.toFixed(1)} s` : ''
+        bestJump.current!.textContent = h.bestJump > 0 ? `${h.bestJump} m` : ''
+        bestFlow.current!.textContent = h.bestFlow > 0 ? `${h.bestFlow.toFixed(1)} s` : ''
         const m = messageFor(h, touch)
         const key = JSON.stringify(m)
         if (key !== shown) {
@@ -307,12 +324,21 @@ export default function SnowLineGame({
             e.currentTarget.blur()
           }}
         >
-          <span ref={distance} className="sl-distance">
-            0 m
+          {/* Each stat: a label and a value. The label is beside the value on
+              a wide screen and above it on a narrow one. A stat with no value
+              yet is hidden. */}
+          <span className="sl-stat sl-distance">
+            <small>This run</small> <b ref={distance}>0 m</b>
           </span>
-          <span ref={best} />
-          <span ref={bestJump} />
-          <span ref={bestFlow} />
+          <span className="sl-stat">
+            <small>Best run</small> <b ref={best} />
+          </span>
+          <span className="sl-stat">
+            <small>Best jump</small> <b ref={bestJump} />
+          </span>
+          <span className="sl-stat">
+            <small>Best flow</small> <b ref={bestFlow} />
+          </span>
           {/* Last: its width changes as Flow builds and runs. */}
           <span ref={flow} className="sl-flow" aria-hidden="true" />
         </button>
