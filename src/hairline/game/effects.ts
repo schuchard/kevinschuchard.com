@@ -135,7 +135,8 @@ export function followRider(
     }
   }
   if (ride.flow > 0) {
-    const c = riderCentre(ride.rider)
+    // From the drawn rider, so the sparks leave it evenly every frame.
+    const c = riderCentre(drawn)
     const vx = r.grounded ? r.speed * Math.cos(r.angle) : r.vx
     const vy = r.grounded ? r.speed * Math.sin(r.angle) : r.vy
     for (let i = 0; i < 3; i++) {

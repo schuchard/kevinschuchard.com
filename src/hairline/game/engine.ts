@@ -2,8 +2,17 @@
 // zoom between the page and the game. The zoom moves the page (a CSS
 // transform) and the canvas with one mapping, so the page rule and the drawn
 // ground stay on top of each other while the page fades out.
-import { FLOW, IDLE_LIMIT, type Ride, type RideStatus } from '../core/ride'
-import { advance, createSim, pose, press, startClock, type RiderPose, type Sim } from '../core/sim'
+import { FLOW, IDLE_LIMIT, PHYSICS, launchLimit, type Ride, type RideStatus } from '../core/ride'
+import {
+  STEP,
+  advance,
+  createSim,
+  pose,
+  press,
+  startClock,
+  type RiderPose,
+  type Sim,
+} from '../core/sim'
 import {
   finishRecording,
   ghostAt,
@@ -539,12 +548,23 @@ export function startEngine(o: EngineOptions): Engine {
     return high * landing
   }
 
-  /** The camera drifts down with the course, and pulls out for a high jump (see camera.ts). */
+  /**
+   * The camera drifts down with the course, and pulls out for a high jump (see
+   * camera.ts). It follows the drawn rider, not the physics steps: steps do not
+   * land evenly on frames, so a camera on the steps moves in small jumps.
+   */
   function updateZoom(dt: number) {
     // Drift down with the course, gently: it trends downhill run by run.
-    camBase += (ride.terrain.baseAt(ride.rider.x) - camBase) * Math.min(1, dt * 1.2)
+    camBase += (ride.terrain.baseAt(drawn.x) - camBase) * Math.min(1, dt * 1.2)
+    const height = drawn.y - camBase
+    // On the way up, the top of the jump: upward speed eases down to the
+    // launch limit fast, and then gravity with the button up stops it.
+    const r = ride.rider
+    const up = r.grounded ? 0 : Math.min(r.vy, launchLimit(ride))
+    const peak = up > 0 ? height + (up * up) / (2 * PHYSICS.airGravity) : height
     zoom = followZoom(zoom, {
-      height: ride.rider.y - camBase,
+      height,
+      peak,
       frame: fit,
       H,
       skyTop: o.measureSkyTop?.() ?? 0,
@@ -653,7 +673,8 @@ export function startEngine(o: EngineOptions): Engine {
       sparks: fx.sparks,
       rings: fx.rings,
       streaks: fx.streaks,
-      ghost: ghostRun ? ghostAt(ghostRun, ride.time) : null,
+      // At the same moment as the drawn rider: part-way into the last step.
+      ghost: ghostRun ? ghostAt(ghostRun, Math.max(0, ride.time - (1 - sim.alpha) * STEP)) : null,
       tuck,
       fly,
       flow: flowShow,

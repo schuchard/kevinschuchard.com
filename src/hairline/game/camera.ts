@@ -51,6 +51,12 @@ export function followZoom(
   o: {
     /** The rider's height over the camera's baseline, in world units. */
     height: number
+    /**
+     * How high the rider will get on this jump, if known. The zoom aims for
+     * it, so it pulls out on the way up and the hard limit at the bar never
+     * has to take over (that made the zoom follow the rider jerkily).
+     */
+    peak?: number
     frame: Framing
     /** The screen height. */
     H: number
@@ -63,7 +69,8 @@ export function followZoom(
   const top = Math.max(16, o.skyTop)
   const room = base - Math.max(o.H * 0.12, top + 16)
   const height = o.height + RIDER_SIZE * 2
-  const target = height * scale > room ? room / height : scale
+  const aim = Math.max(o.height, o.peak ?? 0) + RIDER_SIZE * 2
+  const target = aim * scale > room ? room / aim : scale
   const rate = target < zoom ? 3 : 0.9
   let next = zoom + (target - zoom) * Math.min(1, o.dt * rate)
   // Never let the rider leave the top of the screen, whatever the easing.

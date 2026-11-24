@@ -37,4 +37,27 @@ describe('camera framing', () => {
     }
     expect(zoom).toBeCloseTo(f.scale, 3)
   })
+
+  it('pulls out before the top of a jump, so the zoom never has to stop at the bar', () => {
+    const H = 900
+    const f = framing(1440, H)
+    const skyTop = 60
+    const riderTop = (height: number, zoom: number) => f.base - (height + RIDER_SIZE) * zoom
+    // A big Flow jump: up at 1085 units/s, gravity 540, so the top is about 1090 units up.
+    const g = 540
+    let vy = 1085
+    let height = 0
+    let zoom = f.scale
+    const dt = 1 / 60
+    let lowest = Infinity
+    for (let i = 0; i < 240 && height >= 0; i++) {
+      const peak = vy > 0 ? height + (vy * vy) / (2 * g) : height
+      zoom = followZoom(zoom, { height, peak, frame: f, H, skyTop, dt })
+      lowest = Math.min(lowest, riderTop(height, zoom) - skyTop)
+      height += vy * dt - (g * dt * dt) / 2
+      vy -= g * dt
+    }
+    // Clear of the bar all the way: the easing got there first, not the hard limit.
+    expect(lowest).toBeGreaterThan(RIDER_SIZE * f.scale)
+  })
 })
