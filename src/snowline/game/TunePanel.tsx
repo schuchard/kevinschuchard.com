@@ -1,5 +1,6 @@
-// A short set of physics sliders for Hairline, shown only in the dev server on
-// localhost, behind a gear button (closed at first, so the game is in view).
+// A short set of physics sliders for Snow Line, shown only in the dev server on
+// localhost when this browser asks for them (see SnowLineGame), behind a gear
+// button (closed at first, so the game is in view).
 // Each slider writes straight into the live settings, so a change applies
 // mid-ride. Changes persist in this browser; "Copy changes" puts the changed
 // values on the clipboard so they can be made the defaults in code.
@@ -7,6 +8,8 @@ import { useState, type CSSProperties, type PointerEvent } from 'react'
 import { FLOW, PHYSICS, RELEASE } from '../core/ride'
 import { LOOK } from './draw'
 import { SOUND } from './sound'
+// The panel's styles load with the panel, so production never has them.
+import './tune.css'
 
 type Settings = Record<string, number>
 const P = PHYSICS as unknown as Settings
@@ -148,7 +151,7 @@ const SLIDERS: Slider[] = [
   },
 ]
 
-const STORE = 'hairline:tune2'
+const STORE = 'snowline:tune2'
 /** The values in code, captured before any saved changes are applied. */
 const DEFAULTS: Record<string, number> = Object.fromEntries(SLIDERS.map((s) => [s.id, s.get()]))
 
@@ -228,10 +231,10 @@ export function TunePanel() {
     <>
       <button
         type="button"
-        className="hl-tune-gear"
+        className="sl-tune-gear"
         aria-label={open ? 'Hide tuning' : 'Show tuning'}
         aria-expanded={open}
-        aria-controls="hl-tune"
+        aria-controls="sl-tune"
         title="Tuning (dev only)"
         onClick={() => setOpen(!open)}
         onPointerUp={giveBackKeys}
@@ -245,8 +248,8 @@ export function TunePanel() {
         </svg>
       </button>
       {open && (
-        <aside id="hl-tune" className="hl-tune" aria-label="Physics tuning">
-          <div className="hl-tune-head" onPointerUp={giveBackKeys}>
+        <aside id="sl-tune" className="sl-tune" aria-label="Physics tuning">
+          <div className="sl-tune-head" onPointerUp={giveBackKeys}>
             <button type="button" onClick={copy}>
               {copied ? 'Copied' : `Copy changes (${Object.keys(changed).length})`}
             </button>
@@ -274,7 +277,7 @@ export function TunePanel() {
                     )}
                   </output>
                 </span>
-                <span className="hl-tune-track" style={{ '--at': at } as CSSProperties}>
+                <span className="sl-tune-track" style={{ '--at': at } as CSSProperties}>
                   <input
                     type="range"
                     min={s.min}

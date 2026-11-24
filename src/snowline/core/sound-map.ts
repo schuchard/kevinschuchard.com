@@ -1,4 +1,4 @@
-// How the ride maps to sound in Hairline: levels and notes. Pure, so tests can
+// How the ride maps to sound in Snow Line: levels and notes. Pure, so tests can
 // pin it; the audio itself (Web Audio, synthesized, no files) is in
 // ../game/sound.ts.
 

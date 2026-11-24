@@ -1,4 +1,4 @@
-// The ground for Hairline, the game hidden in the rule above the home page
+// The ground for Snow Line, the game hidden in the rule above the home page
 // Timeline. It starts on that rule (y = 0) and trends downhill, in runs of a
 // few kinds: rolling hills (the core rhythm), bumpy descents, long descents,
 // and big jumps. World units are CSS pixels at a zoom of 1, and y points up.

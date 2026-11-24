@@ -1,4 +1,4 @@
-// The camera in Hairline: how the course fits the screen, and how far it
+// The camera in Snow Line: how the course fits the screen, and how far it
 // pulls out for a high jump. Pure, so tests can check the framing on any
 // screen without a browser.
 import { RIDER_SIZE } from '../core/ride'

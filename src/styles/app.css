@@ -2,8 +2,8 @@
 @import '@fontsource-variable/mona-sans';
 @import '@fontsource-variable/jetbrains-mono';
 @import './site.css';
-/* Hairline's trigger on the home page; the game's own styles load with the game. */
-@import '../hairline/embed/trigger.css';
+/* Snow Line's trigger on the home page; the game's own styles load with the game. */
+@import '../snowline/embed/trigger.css';
 
 @custom-variant dark (&:where(.dark, .dark *));
 

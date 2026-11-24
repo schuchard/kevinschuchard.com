@@ -36,13 +36,13 @@ export default defineConfig({
         autoSubfolderIndex: true,
       },
       // The crawler follows <a href> only, so routes without a link are listed here.
-      // /play-hairline is never prerendered: the server redirects it into the
+      // /play-snowline is never prerendered: the server redirects it into the
       // game and keeps `?course` (a static page would drop it).
       pages: [
         { path: '/sitemap.xml' },
         { path: '/llms.txt' },
         { path: '/llms-full.txt' },
-        { path: '/play-hairline', prerender: { enabled: false } },
+        { path: '/play-snowline', prerender: { enabled: false } },
       ],
     }),
     viteReact(),

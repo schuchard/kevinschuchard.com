@@ -1,0 +1,278 @@
+/*
+ * Snow Line, the game: the overlay, the bar, the status line, and the dev
+ * tuning panel. Imported by SnowLineGame, so it loads with the game and not
+ * with the page. Class prefix `sl-`. It uses the host's colour tokens and
+ * font (--fg, --fg-muted, --bg, --accent, --border, --font-sans).
+ */
+/* The overlay. Outside `.sg`, so it repeats the page gutter and type. */
+.hl {
+  --sl-gutter: clamp(1.25rem, 3vw, 2.5rem);
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow: hidden;
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  line-height: 1.35;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.hl:focus {
+  outline: none;
+}
+.sl-backdrop {
+  position: absolute;
+  inset: 0;
+  background: var(--bg);
+  opacity: 0;
+}
+.hl.is-reduced .sl-backdrop {
+  transition: opacity 0.15s;
+}
+.sl-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+/* The bar and the status line show once the zoom is done. */
+.sl-bar,
+.sl-msg {
+  opacity: 0;
+  transition: opacity 0.25s;
+  pointer-events: none;
+}
+.hl:is([data-phase='play'], [data-phase='reset']) :is(.sl-bar, .sl-msg) {
+  opacity: 1;
+}
+/* The same frame as the site header: a heavy rule, then one line of text. */
+.sl-bar {
+  position: absolute;
+  inset: 0 var(--sl-gutter) auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1.5rem;
+  padding-top: 0.75rem;
+  border-top: 6px solid var(--fg);
+}
+.sl-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-weight: 700;
+}
+.sl-title span:first-child {
+  width: 0.7rem;
+  height: 0.7rem;
+  background: var(--accent);
+}
+/* The course's date, after the name. */
+.sl-course {
+  color: var(--fg-muted);
+  font-weight: 400;
+}
+.sl-stats {
+  display: flex;
+  gap: 0 1.25rem;
+  text-align: left;
+  cursor: pointer;
+  pointer-events: auto;
+}
+/* A click copies your stats and the course link: say so after the stats. */
+.sl-stats:hover .sl-distance {
+  color: var(--accent);
+}
+.sl-stats[data-shared]::after {
+  color: var(--accent);
+}
+.sl-stats[data-shared='copied']::after {
+  content: 'Copied';
+}
+.sl-stats[data-shared='failed']::after {
+  content: 'Copy failed';
+}
+/* A stat with no value yet (no best on a first ride) is hidden. */
+.sl-stat:has(> b:empty) {
+  display: none;
+}
+.sl-stat small,
+.sl-stat b {
+  font-size: inherit;
+  font-weight: inherit;
+}
+/* Wide: one line, "Best run 35.1 km", the bests quieter than this run. The
+   distance has no label here: it is the number that moves. */
+.sl-distance small {
+  display: none;
+}
+.sl-stat + .sl-stat {
+  color: var(--fg-muted);
+}
+/* The distance changes every frame: a fixed slot, as wide as "99.9 km", so
+   the stats after it hold still. The Flow progress changes too; it goes last. */
+.sl-stats .sl-distance {
+  min-width: 3.9em;
+}
+.sl-stats span.sl-flow {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--accent);
+  font-weight: 700;
+}
+/* Flow progress: a hollow square per perfect release needed, filled as you go. */
+.sl-flow i {
+  width: 0.6rem;
+  height: 0.6rem;
+  border: 1px solid var(--accent);
+  transition: background 0.15s;
+}
+.sl-flow i.on {
+  background: var(--accent);
+}
+/* In Flow: how long it has run, in the page weight. */
+.sl-flow span {
+  font-weight: 400;
+}
+/* In Flow: the time left, as a bar that runs down. */
+.sl-flow b {
+  width: 3rem;
+  height: 3px;
+  margin-left: 0.4rem;
+  background: var(--accent);
+  transform: scaleX(var(--left, 1));
+  transform-origin: 0 50%;
+}
+/* The heavy rule at the top turns blue in Flow. */
+.sl-bar {
+  transition: border-color 0.3s;
+}
+.hl[data-flow] .sl-bar {
+  border-top-color: var(--accent);
+}
+/* The theme toggle leads the controls on the right of the bar. */
+.sl-theme {
+  margin-left: auto;
+  pointer-events: auto;
+}
+.sl-share,
+.sl-sound,
+.sl-restart,
+.sl-close {
+  cursor: pointer;
+  pointer-events: auto;
+}
+.sl-share:hover,
+.sl-sound:hover,
+.sl-restart:hover,
+.sl-close:hover {
+  color: var(--accent);
+}
+/* Off reads quieter than on. */
+.sl-sound[aria-pressed='false'] {
+  color: var(--fg-muted);
+}
+.sl-sound kbd,
+.sl-restart kbd,
+.sl-close kbd {
+  margin-left: 0.35rem;
+  color: var(--fg-muted);
+  font-family: inherit;
+}
+.sl-msg {
+  position: absolute;
+  bottom: clamp(1.25rem, 4vh, 2.5rem);
+  left: var(--sl-gutter);
+  max-width: min(34rem, 100% - 2 * var(--sl-gutter));
+  color: var(--fg-muted);
+  text-wrap: pretty;
+}
+/* The status line: the lead in the text colour, a note under it, then the two
+   controls as aligned rows, the action in the text colour. */
+.sl-msg-lead,
+.sl-msg-note {
+  display: block;
+}
+.sl-msg-lead {
+  color: var(--fg);
+  font-weight: 600;
+}
+.sl-msg-steps {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.2rem 1.25rem;
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+}
+.sl-msg-steps b {
+  color: var(--fg);
+  font-weight: 400;
+}
+.sl-msg-steps kbd {
+  margin-left: 0.35rem;
+  color: var(--fg-muted);
+  font-family: inherit;
+}
+/* Narrow: three short rows in place of a wrapped line. The name and Close,
+   then the stats as small labels over their values, then the controls. The
+   one line needs about 75rem with the gutters, and more in Flow. */
+@media (max-width: 79.99rem) {
+  .sl-bar {
+    gap: 0.5rem 1rem;
+    padding-top: 0.6rem;
+    border-top-width: 4px;
+  }
+  .sl-close {
+    order: 1;
+    margin-left: auto;
+  }
+  .sl-stats {
+    order: 2;
+    flex: 1 0 100%;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.25rem 1.25rem;
+  }
+  .sl-stat,
+  .sl-stat + .sl-stat {
+    display: flex;
+    flex-direction: column;
+    color: var(--fg);
+  }
+  .sl-stat small,
+  .sl-distance small {
+    display: block;
+    color: var(--fg-muted);
+    font-size: 0.75rem;
+    line-height: 1.2;
+  }
+  .sl-stats .sl-distance {
+    min-width: 4.5em;
+  }
+  .sl-stats span.sl-flow {
+    min-height: 1.35em;
+  }
+  .sl-theme,
+  .sl-share,
+  .sl-sound,
+  .sl-restart {
+    order: 3;
+    font-size: 0.875rem;
+  }
+  .sl-theme {
+    margin-left: 0;
+  }
+}
+@media (pointer: coarse) {
+  .sl-sound kbd,
+  .sl-restart kbd,
+  .sl-close kbd {
+    display: none;
+  }
+}

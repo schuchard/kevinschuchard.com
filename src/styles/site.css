@@ -5,8 +5,8 @@
  *
  * Class prefixes: `sg-` the grid and shared parts, `rc-` the row lists (the
  * Timeline and the lists on the other pages), `sp-` a post, `sa-` the About page,
- * `hl-` Hairline, the game in the rule above the Timeline (its styles are in
- * src/hairline: the trigger in embed/trigger.css, the game in game/game.css).
+ * `sl-` Snow Line, the game in the rule above the Timeline (its styles are in
+ * src/snowline: the trigger in embed/trigger.css, the game in game/game.css).
  * The colour tokens are in app.css.
  */
 .sg {
@@ -165,6 +165,11 @@
 /* The <picture> around the photo adds no box: the img is the grid item. */
 .sg-photo-picture {
   display: contents;
+}
+/* The reset makes <source> a block: in a grid it took a cell and pushed the
+   photo one column to the right. */
+.sg-photo-picture source {
+  display: none;
 }
 .sg-photo {
   grid-column: span 5;
@@ -535,6 +540,19 @@
 .sg-hero .sg-photo {
   aspect-ratio: 4 / 3;
   object-position: 50% 22%;
+}
+/* Narrow screens: the photo and the name share the first row, the name on the
+   photo's bottom edge. Desktop places them on the 12 columns below. */
+@media (max-width: 55.99rem) {
+  .sg-hero h1 {
+    grid-row: 1;
+    grid-column: 6 / -1;
+    align-self: end;
+  }
+  .sg-hero .sg-photo {
+    grid-row: 1;
+    grid-column: 1 / span 5;
+  }
 }
 /* The Timeline is one section: the label and the filter in the rail, rows in
    the body, one black rule at the top. The year is in the date, so there is no

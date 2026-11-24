@@ -1,4 +1,4 @@
-// The Hairline game loop: input, the physics clock (core/sim), the camera, and the
+// The Snow Line game loop: input, the physics clock (core/sim), the camera, and the
 // zoom between the page and the game. The zoom moves the page (a CSS
 // transform) and the canvas with one mapping, so the page rule and the drawn
 // ground stay on top of each other while the page fades out.
@@ -124,7 +124,7 @@ const smooth = (a: number, b: number, t: number) => {
 
 export function startEngine(o: EngineOptions): Engine {
   const ctx = o.canvas.getContext('2d')
-  if (!ctx) throw new Error('Hairline needs a 2D canvas')
+  if (!ctx) throw new Error('Snow Line needs a 2D canvas')
   let palette = readPalette()
   // The theme can change mid-game (the toggle in the bar): read the colours again.
   const themeWatch = new MutationObserver(() => {
@@ -275,7 +275,7 @@ export function startEngine(o: EngineOptions): Engine {
       saveGhost(ghost)
     }
     o.track?.(
-      'hairline_run',
+      'snowline_run',
       runProperties(ride, {
         before,
         after: records(),

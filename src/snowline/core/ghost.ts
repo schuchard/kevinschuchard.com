@@ -1,4 +1,4 @@
-// The ghost in Hairline: your farthest ride on a course, played back as a
+// The ghost in Snow Line: your farthest ride on a course, played back as a
 // faint skier in later rides. A ghost keeps only the presses: the physics
 // runs on a fixed clock (see sim.ts), so the same presses on the same course
 // replay the same ride, step for step. A ghost only makes sense on the course

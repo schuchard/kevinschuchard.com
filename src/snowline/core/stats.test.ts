@@ -70,16 +70,16 @@ describe('runProperties', () => {
 describe('shareMessage', () => {
   it('lists the records, then invites a ride on the course', () => {
     expect(shareMessage({ distance: 25_380, jump: 96.4, flow: 7.42 }, 'Nov 23')).toBe(
-      'My Hairline stats: best run 25.3 km, longest jump 96 m, longest flow 7.4 s. Ride the Nov 23 course:'
+      'My Snow Line stats: best run 25.3 km, longest jump 96 m, longest flow 7.4 s. Ride the Nov 23 course:'
     )
   })
 
   it('leaves out records at 0, and with none just invites', () => {
     expect(shareMessage({ distance: 640, jump: 0, flow: 0 }, 'Nov 23')).toBe(
-      'My Hairline stats: best run 640 m. Ride the Nov 23 course:'
+      'My Snow Line stats: best run 640 m. Ride the Nov 23 course:'
     )
     expect(shareMessage({ distance: 0, jump: 0, flow: 0 }, 'Nov 23')).toBe(
-      'Ride the Nov 23 course on Hairline:'
+      'Ride the Nov 23 course on Snow Line:'
     )
   })
 })

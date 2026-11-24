@@ -1,21 +1,23 @@
-// What Hairline keeps in this browser: the best ride, jump, and Flow, and the
+// What Snow Line keeps in this browser: the best ride, jump, and Flow, and the
 // ghosts. Storage can be missing or full; then the game plays the same, it
 // just forgets.
 import { keepGhost, parseGhosts, type Ghost } from '../core/ghost'
 
 const KEYS = {
-  best: 'hairline:best',
-  bestJump: 'hairline:best-jump',
-  bestFlow: 'hairline:best-flow',
-  ghost: 'hairline:ghost',
+  best: 'snowline:best',
+  bestJump: 'snowline:best-jump',
+  bestFlow: 'snowline:best-flow',
+  ghost: 'snowline:ghost',
 } as const
 
 /** A record kept as a number. */
 export type RecordKey = 'best' | 'bestJump' | 'bestFlow'
 
+// Keys from before the rename (hairline:) still count until the next write.
 function read(key: string): string | null {
   try {
-    return window.localStorage.getItem(key)
+    const store = window.localStorage
+    return store.getItem(key) ?? store.getItem(key.replace(/^snowline:/, 'hairline:'))
   } catch {
     return null
   }

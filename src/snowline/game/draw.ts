@@ -1,4 +1,4 @@
-// Drawing for Hairline, in the page colours. The ground is a hairline. The
+// Drawing for Snow Line, in the page colours. The ground is a hairline. The
 // rider is a line-drawn skier with blue skis and a small blue square for a
 // helmet, a nod to the mark in the site header. Flow, the reward state, gets
 // the colour: a ring burst, sparks, speed streaks, and a blue trail.

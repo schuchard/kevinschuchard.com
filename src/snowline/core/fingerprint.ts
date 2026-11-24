@@ -1,4 +1,4 @@
-// A fingerprint of how Hairline plays: the tuning, the hills, and a ride
+// A fingerprint of how Snow Line plays: the tuning, the hills, and a ride
 // played by a simple autopilot on the fixed clock. Any change to the physics,
 // the grading, the terrain generator, or the clock changes it. The version
 // test pins it to COURSE_VERSION, so a change to how the game plays cannot

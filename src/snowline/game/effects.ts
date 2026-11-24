@@ -1,4 +1,4 @@
-// The effects in Hairline: the trail, snow off the skis, sparks, rings, speed
+// The effects in Snow Line: the trail, snow off the skis, sparks, rings, speed
 // streaks, and the words that float up over the rider. They only show what
 // the ride does; nothing here changes the ride.
 import { RIDER_SIZE, type Ride } from '../core/ride'
