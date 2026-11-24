@@ -5,7 +5,7 @@
  */
 /* The anchor sits on the rule with no height. The button is a band over the
    rule and the empty space above it (the hero's bottom padding): on hover a
-   blue line grows from the pointer, "Ride the line" shows, and the skier
+   blue line grows from the pointer, "Play Snow Line" shows, and the skier
    stands on the rule under the pointer. The photo (data-snowline-trigger)
    does the same: the embed sets `is-hot` on the anchor for both. */
 .sl-anchor {
