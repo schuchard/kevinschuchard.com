@@ -499,9 +499,9 @@ function drawGhost(ctx: CanvasRenderingContext2D, v: View, pose: GhostPose, pale
 
 /**
  * A point of the trail: where the skis meet the ground (or fly), whether it
- * was in the air, and whether a boost was on.
+ * was in the air, whether a boost was on, and whether the button was held.
  */
-export type TrailPoint = { x: number; y: number; air: boolean; boost: boolean }
+export type TrailPoint = { x: number; y: number; air: boolean; boost: boolean; held: boolean }
 
 /**
  * A ribbon along one run of trail points, from a fine tail to `width` at the
@@ -561,9 +561,10 @@ function drawRibbon(
 }
 
 /**
- * Flights leave a soft grey ribbon; a boost leaves a wider blue one, on the
- * ground and in the air. On the ground without a boost there is no trail:
- * the ground line is the trail.
+ * The trail shows the button. Held, the skier leaves a dark ribbon, on the
+ * ground and in the air. Let go, a flight leaves a soft grey ribbon, and the
+ * ground has no trail: the ground line is the trail. A boost leaves a wider
+ * blue ribbon over both.
  */
 function drawTrail(
   ctx: CanvasRenderingContext2D,
@@ -590,8 +591,11 @@ function drawTrail(
     return out
   }
   const n = trail.length
-  for (const r of runs((p) => p.air && !p.boost)) {
+  for (const r of runs((p) => p.air && !p.held && !p.boost)) {
     drawRibbon(ctx, v, r.points, r.from, n, 4, palette.muted, v.riderAlpha * 0.55)
+  }
+  for (const r of runs((p) => p.held && !p.boost)) {
+    drawRibbon(ctx, v, r.points, r.from, n, 6, palette.fg, v.riderAlpha * 0.75)
   }
   const boostWidth = lerp(7, 12, flow)
   for (const r of runs((p) => p.boost)) {
