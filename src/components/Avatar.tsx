@@ -1,3 +1,5 @@
+import type { HTMLAttributes } from 'react'
+
 // The author photo. AVIF at 1x/2x of the largest shown size (about 320px),
 // with a 640px JPEG for browsers without AVIF. `site.author.avatar` stays the
 // full JPEG: structured data and social cards use it.
@@ -20,9 +22,13 @@ export function avatarPreload(sizes: string) {
   }
 }
 
-export function Avatar({ sizes }: { sizes: string }) {
+/** Extra attributes (such as `data-hairline-trigger`) go on the `<picture>`. */
+export function Avatar({
+  sizes,
+  ...rest
+}: { sizes: string } & Omit<HTMLAttributes<HTMLElement>, 'className'>) {
   return (
-    <picture className="sg-photo-picture">
+    <picture className="sg-photo-picture" {...rest}>
       <source type="image/avif" srcSet={AVIF_SRCSET} sizes={sizes} />
       <img src={JPEG_FALLBACK} alt="" width="320" height="320" className="sg-photo" />
     </picture>

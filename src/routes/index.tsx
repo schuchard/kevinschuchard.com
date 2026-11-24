@@ -6,6 +6,7 @@ import { work } from '@content/work'
 import { listPosts } from '@/server/posts'
 import { avatarPreload, HERO_AVATAR_SIZES } from '@/components/Avatar'
 import { Hero } from '@/components/Hero'
+import { Hairline, parseHairlineSearch, type HairlineSearch } from '@/hairline'
 import { Timeline } from '@/components/Timeline'
 import { buildTimeline, parseTimelineView, type TimelineView } from '@/lib/timeline'
 import { seo } from '@/lib/seo'
@@ -13,8 +14,11 @@ import { personLd, websiteLd } from '@/lib/structured-data'
 
 export const Route = createFileRoute('/')({
   // `?show=` picks what the Timeline lists. No value means everything.
-  validateSearch: (search: Record<string, unknown>): { show?: TimelineView } => ({
+  // `play` opens Hairline, the game in the rule; the address bar shows /play-hairline.
+  // `course` is a shared Hairline course.
+  validateSearch: (search: Record<string, unknown>): { show?: TimelineView } & HairlineSearch => ({
     show: parseTimelineView(search.show),
+    ...parseHairlineSearch(search),
   }),
   loader: () => listPosts(),
   head: () => {
@@ -30,6 +34,7 @@ function Home() {
   return (
     <main id="main" className="sg-wrap">
       <Hero />
+      <Hairline />
       <Timeline entries={entries} />
     </main>
   )

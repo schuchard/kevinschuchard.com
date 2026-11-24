@@ -1,0 +1,296 @@
+/*
+ * Hairline, the game: the overlay, the bar, the status line, and the dev
+ * tuning panel. Imported by HairlineGame, so it loads with the game and not
+ * with the page. Class prefix `hl-`. It uses the host's colour tokens and
+ * font (--fg, --fg-muted, --bg, --accent, --border, --font-sans).
+ */
+/* The overlay. Outside `.sg`, so it repeats the page gutter and type. */
+.hl {
+  --hl-gutter: clamp(1.25rem, 3vw, 2.5rem);
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow: hidden;
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  line-height: 1.35;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.hl:focus {
+  outline: none;
+}
+.hl-backdrop {
+  position: absolute;
+  inset: 0;
+  background: var(--bg);
+  opacity: 0;
+}
+.hl.is-reduced .hl-backdrop {
+  transition: opacity 0.15s;
+}
+.hl-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+/* The bar and the status line show once the zoom is done. */
+.hl-bar,
+.hl-msg {
+  opacity: 0;
+  transition: opacity 0.25s;
+  pointer-events: none;
+}
+.hl:is([data-phase='play'], [data-phase='reset']) :is(.hl-bar, .hl-msg) {
+  opacity: 1;
+}
+/* The same frame as the site header: a heavy rule, then one line of text. */
+.hl-bar {
+  position: absolute;
+  inset: 0 var(--hl-gutter) auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1.5rem;
+  padding-top: 0.75rem;
+  border-top: 6px solid var(--fg);
+}
+.hl-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-weight: 700;
+}
+.hl-title span:first-child {
+  width: 0.7rem;
+  height: 0.7rem;
+  background: var(--accent);
+}
+/* The course's date, after the name. */
+.hl-course {
+  color: var(--fg-muted);
+  font-weight: 400;
+}
+.hl-stats {
+  display: flex;
+  gap: 0 1.25rem;
+  text-align: left;
+  cursor: pointer;
+  pointer-events: auto;
+}
+/* A click copies your stats and the course link: say so after the stats. */
+.hl-stats:hover .hl-distance {
+  color: var(--accent);
+}
+.hl-stats[data-shared]::after {
+  color: var(--accent);
+}
+.hl-stats[data-shared='copied']::after {
+  content: 'Copied';
+}
+.hl-stats[data-shared='failed']::after {
+  content: 'Copy failed';
+}
+.hl-stats span:empty {
+  display: none;
+}
+/* The distance changes every frame: a fixed slot, as wide as "99.9 km", so
+   the stats after it hold still. The Flow progress changes too; it goes last. */
+.hl-stats .hl-distance {
+  min-width: 3.9em;
+}
+.hl-stats span + span {
+  color: var(--fg-muted);
+}
+.hl-stats span.hl-flow {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--accent);
+  font-weight: 700;
+}
+/* Flow progress: a hollow square per perfect release needed, filled as you go. */
+.hl-flow i {
+  width: 0.6rem;
+  height: 0.6rem;
+  border: 1px solid var(--accent);
+  transition: background 0.15s;
+}
+.hl-flow i.on {
+  background: var(--accent);
+}
+/* In Flow: how long it has run, in the page weight. */
+.hl-flow span {
+  font-weight: 400;
+}
+/* In Flow: the time left, as a bar that runs down. */
+.hl-flow b {
+  width: 3rem;
+  height: 3px;
+  margin-left: 0.4rem;
+  background: var(--accent);
+  transform: scaleX(var(--left, 1));
+  transform-origin: 0 50%;
+}
+/* The heavy rule at the top turns blue in Flow. */
+.hl-bar {
+  transition: border-color 0.3s;
+}
+.hl[data-flow] .hl-bar {
+  border-top-color: var(--accent);
+}
+/* The theme toggle leads the controls on the right of the bar. */
+.hl-theme {
+  margin-left: auto;
+  pointer-events: auto;
+}
+.hl-share,
+.hl-sound,
+.hl-restart,
+.hl-close {
+  cursor: pointer;
+  pointer-events: auto;
+}
+.hl-share:hover,
+.hl-sound:hover,
+.hl-restart:hover,
+.hl-close:hover {
+  color: var(--accent);
+}
+/* Off reads quieter than on. */
+.hl-sound[aria-pressed='false'] {
+  color: var(--fg-muted);
+}
+.hl-sound kbd,
+.hl-restart kbd,
+.hl-close kbd {
+  margin-left: 0.35rem;
+  color: var(--fg-muted);
+  font-family: inherit;
+}
+.hl-msg {
+  position: absolute;
+  bottom: clamp(1.25rem, 4vh, 2.5rem);
+  left: var(--hl-gutter);
+  max-width: min(34rem, 100% - 2 * var(--hl-gutter));
+  color: var(--fg-muted);
+  text-wrap: pretty;
+}
+/* The status line: the lead in the text colour, a note under it, then the two
+   controls as aligned rows, the action in the text colour. */
+.hl-msg-lead,
+.hl-msg-note {
+  display: block;
+}
+.hl-msg-lead {
+  color: var(--fg);
+  font-weight: 600;
+}
+.hl-msg-steps {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.2rem 1.25rem;
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+}
+.hl-msg-steps b {
+  color: var(--fg);
+  font-weight: 400;
+}
+.hl-msg-steps kbd {
+  margin-left: 0.35rem;
+  color: var(--fg-muted);
+  font-family: inherit;
+}
+/* The physics sliders, in the dev server only: a strip across the top, in
+   the sky, so it never hides the ground ahead. */
+.hl-tune {
+  position: absolute;
+  top: 3.25rem;
+  right: var(--hl-gutter);
+  left: var(--hl-gutter);
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: 0.25rem 1.5rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.8125rem;
+  pointer-events: auto;
+  user-select: none;
+}
+.hl-tune-head {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  gap: 0.25rem 1rem;
+}
+.hl-tune-head button {
+  cursor: pointer;
+}
+.hl-tune-head button:first-child {
+  font-weight: 700;
+}
+.hl-tune-head button:hover {
+  color: var(--accent);
+}
+.hl-tune label {
+  display: block;
+  color: var(--fg-muted);
+}
+.hl-tune small {
+  display: block;
+  color: var(--fg-muted);
+  font-size: 0.75rem;
+  line-height: 1.25;
+}
+.hl-tune label.is-changed {
+  color: var(--fg);
+}
+.hl-tune label > span {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.hl-tune label.is-changed output {
+  color: var(--accent);
+  font-weight: 700;
+}
+.hl-tune input[type='range'] {
+  display: block;
+  width: 100%;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.hl-tune output em {
+  color: var(--fg-muted);
+  font-style: normal;
+  font-weight: 400;
+}
+/* A tick under the track at the default value. The thumb is about 16px wide,
+   so the track runs from 8px to the width less 8px. */
+.hl-tune-track {
+  position: relative;
+  display: block !important;
+  padding-bottom: 6px;
+}
+.hl-tune-track i {
+  position: absolute;
+  bottom: 0;
+  left: calc(8px + (100% - 16px) * var(--at));
+  width: 1px;
+  height: 6px;
+  background: var(--fg);
+}
+@media (pointer: coarse) {
+  .hl-sound kbd,
+  .hl-restart kbd,
+  .hl-close kbd {
+    display: none;
+  }
+}
