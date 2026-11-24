@@ -1,16 +1,9 @@
-// The Hairline game loop: input, a fixed physics step, the camera, and the
+// The Hairline game loop: input, the physics clock (core/sim), the camera, and the
 // zoom between the page and the game. The zoom moves the page (a CSS
 // transform) and the canvas with one mapping, so the page rule and the drawn
 // ground stay on top of each other while the page fades out.
-import {
-  FLOW,
-  IDLE_LIMIT,
-  RIDER_SIZE,
-  createRide,
-  stepRide,
-  type Ride,
-  type RideStatus,
-} from '../core/ride'
+import { FLOW, IDLE_LIMIT, RIDER_SIZE, type Ride, type RideStatus } from '../core/ride'
+import { advance, createSim, pose, press, startClock, type RiderPose, type Sim } from '../core/sim'
 import {
   finishRecording,
   ghostAt,
@@ -22,7 +15,7 @@ import {
 } from '../core/ghost'
 import { courseFromCode, todaysCourse, type Course } from '../core/course'
 import { createTerrain } from '../core/terrain'
-import { createInput, holdForStep, pushEdge } from '../core/input'
+import { createInput, holdForStep } from '../core/input'
 import {
   LOOK,
   drawScene,
@@ -112,7 +105,6 @@ export type Engine = {
   destroy: () => void
 }
 
-const STEP = 1 / 120
 const INTRO = 1.15
 const OUTRO = 0.85
 const SINK = 0.26
@@ -228,7 +220,12 @@ export function startEngine(o: EngineOptions): Engine {
   // A shared link fixes the course; otherwise it is today's, and moves on at midnight.
   let course = courseFromCode(o.course, new Date())
   let seed = course.seed
-  let ride: Ride = createRide(createTerrain(seed))
+  // Presses and releases outlive a ride: a press held through the reset starts the next one.
+  const input = createInput()
+  let sim: Sim = createSim(createTerrain(seed), performance.now(), input)
+  let ride: Ride = sim.ride
+  /** Where the rider is drawn this frame: part-way between the last two steps. */
+  let drawn: RiderPose = pose(sim)
   let ghost = readGhost(seed)
   let recording = startRecording(seed)
   let trail: TrailPoint[] = []
@@ -302,7 +299,6 @@ export function startEngine(o: EngineOptions): Engine {
   const down = () => HOLD.some((c) => keys.has(c)) || pointers > 0
   // Each press and release goes on a timeline with the time it happened, so a
   // release is graded where the rider was then, not at the next frame.
-  const input = createInput()
   /** The button for the visuals (tuck, snow, sound): the last step's. */
   let hold = false
   /**
@@ -317,7 +313,7 @@ export function startEngine(o: EngineOptions): Engine {
   /** Runs a change to the keys or pointers, and puts any change of the button on the timeline. */
   function change(t: number, apply: () => void) {
     apply()
-    pushEdge(input, t, down())
+    press(sim, t, down())
   }
   /**
    * Keeps what this ride earned: the best run, the longest Flow if it ends in
@@ -437,7 +433,7 @@ export function startEngine(o: EngineOptions): Engine {
   // ---------- Views ----------
   function playView(rise: number): View {
     return {
-      ax: ride.rider.x,
+      ax: drawn.x,
       ay: camBase,
       sx: W * riderAt,
       sy: base,
@@ -514,7 +510,9 @@ export function startEngine(o: EngineOptions): Engine {
           seed = today.seed
           ghost = readGhost(seed)
         }
-        ride = createRide(createTerrain(seed))
+        sim = createSim(createTerrain(seed), performance.now(), input)
+        ride = sim.ride
+        drawn = pose(sim)
         recording = startRecording(seed)
         kept = false
         before = records()
@@ -574,7 +572,7 @@ export function startEngine(o: EngineOptions): Engine {
 
   /** The reward for reaching Flow: rings bursting out and a shower of sparks. */
   function celebrate() {
-    const c = riderCentre(ride)
+    const c = riderCentre(ride.rider)
     rings.push(
       { x: c.x, y: c.y, age: 0, life: 0.8, delay: 0 },
       { x: c.x, y: c.y, age: 0, life: 0.9, delay: 0.14 }
@@ -596,7 +594,7 @@ export function startEngine(o: EngineOptions): Engine {
   /** The pulse ring for the glow boost effect, at a good release or a clean landing. */
   function pulse() {
     if (Math.round(LOOK.boost) !== 1) return
-    const c = riderCentre(ride)
+    const c = riderCentre(ride.rider)
     rings.push({ x: c.x, y: c.y, age: 0, life: 0.45, delay: 0, reach: 45 })
   }
 
@@ -741,6 +739,8 @@ export function startEngine(o: EngineOptions): Engine {
 
   let last = performance.now()
   let raf = 0
+  /** The last frame was in play: the physics clock is running. */
+  let playing = false
   function frame(now: number) {
     raf = requestAnimationFrame(frame)
     const dt = clamp((now - last) / 1000, 0, 0.05)
@@ -748,28 +748,22 @@ export function startEngine(o: EngineOptions): Engine {
     phaseT += dt
 
     if (phase === 'play') {
-      // Split this frame's time into equal steps no longer than STEP. A fixed
-      // step with a carry-over gives some frames one step and some two, which
-      // shows as stutter, worst on 120 Hz screens.
-      const steps = Math.max(1, Math.ceil(dt / STEP))
-      // The steps cover the time from the last frame to this one, so each
-      // takes the presses and releases that happened nearest its start.
-      const stepMs = (dt * 1000) / steps
-      const from = now - dt * 1000
-      for (let i = 0; i < steps; i++) {
-        hold = holdForStep(input, from + i * stepMs, stepMs)
-        stepRide(ride, { hold }, dt / steps)
-        if (ride.status === 'riding') {
-          record(recording, ride.time, ride.rider, ride.distance)
-        }
+      // Physics runs on its own fixed clock (see core/sim): the same presses
+      // give the same ride at any frame rate. The rider is drawn between steps.
+      if (!playing) startClock(sim, now)
+      playing = true
+      advance(sim, now, () => {
+        if (ride.status === 'riding') record(recording, ride.time, ride.rider, ride.distance)
         handleEvents()
-      }
+      })
+      hold = ride.held
+      drawn = pose(sim)
       // Left alone too long: the rider would ski on forever. Stop the ride.
       if (ride.status === 'riding' && ride.idle >= IDLE_LIMIT) endRide('idle')
       else if (ride.status === 'riding') stopped = false
       if (ride.status === 'riding') {
         const r = ride.rider
-        trail.push({ x: r.x, y: r.y, air: !r.grounded, boost: ride.boost > 0 })
+        trail.push({ x: drawn.x, y: drawn.y, air: !r.grounded, boost: ride.boost > 0 })
         if (trail.length > TRAIL) trail.shift()
         // Snow off the ski tails: more when carving with the button held.
         if (r.grounded && r.speed > 250) {
@@ -794,7 +788,7 @@ export function startEngine(o: EngineOptions): Engine {
           }
         }
         if (ride.flow > 0) {
-          const c = riderCentre(ride)
+          const c = riderCentre(ride.rider)
           const vx = r.grounded ? r.speed * Math.cos(r.angle) : r.vx
           const vy = r.grounded ? r.speed * Math.sin(r.angle) : r.vy
           for (let i = 0; i < 3; i++) {
@@ -811,7 +805,10 @@ export function startEngine(o: EngineOptions): Engine {
       }
       updateZoom(dt)
     } else {
+      // Out of play, keep what the button is, but a tap does not start a ride.
+      playing = false
       hold = holdForStep(input, now, 0)
+      drawn = pose(sim)
     }
     // Continuous sounds follow the ride; silent outside play (zooming, resetting).
     sound.update({
@@ -849,6 +846,7 @@ export function startEngine(o: EngineOptions): Engine {
     ctx!.clearRect(0, 0, W, H)
     drawScene(ctx!, v, {
       ride,
+      rider: drawn,
       trail,
       pops,
       sparks,
