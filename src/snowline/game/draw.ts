@@ -3,7 +3,7 @@
 // helmet, a nod to the mark in the site header. Flow, the reward state, gets
 // the colour: a ring burst, sparks, speed streaks, and a blue trail.
 import type { GhostPose } from '../core/ghost'
-import { RIDER_SIZE, type Ride } from '../core/ride'
+import { RELEASE, RIDER_SIZE, releaseValley, type Ride } from '../core/ride'
 import type { RiderPose } from '../core/sim'
 import type { Terrain } from '../core/terrain'
 
@@ -675,6 +675,37 @@ function drawPops(
   ctx.restore()
 }
 
+// ---------- The valley cue ----------
+
+/** The mark in the snow, in world units, so it keeps its size next to the skier on any screen. */
+const MARK = { up: 9, down: 5, upNow: 16, width: 3 }
+
+/**
+ * The valley cue: a short mark across the snow at the bottom of the valley,
+ * where to let go. It shows while you hold on the way down, and grows at the
+ * moment to let go (the perfect window). Drawn behind the skier.
+ */
+function drawCue(ctx: CanvasRenderingContext2D, v: View, ride: Ride, palette: Palette) {
+  const r = ride.rider
+  if (ride.status !== 'riding' || !ride.held || !r.grounded || v.riderAlpha < 0.5) return
+  const valley = releaseValley(ride)?.valley
+  if (!valley) return
+  const now = Math.abs(valley.x - r.x) / Math.max(r.speed, 1) <= RELEASE.perfect
+  const k = v.scale
+  const x = screenX(v, valley.x)
+  const y = screenY(v, valley.y)
+  ctx.save()
+  ctx.strokeStyle = palette.accent
+  ctx.lineCap = 'round'
+  ctx.globalAlpha = v.riderAlpha * (now ? 1 : 0.6)
+  ctx.lineWidth = Math.max(2, (now ? MARK.width * 1.6 : MARK.width) * k)
+  ctx.beginPath()
+  ctx.moveTo(x, y + MARK.down * k)
+  ctx.lineTo(x, y - (now ? MARK.upNow : MARK.up) * k)
+  ctx.stroke()
+  ctx.restore()
+}
+
 // ---------- The scene ----------
 
 export function drawScene(
@@ -697,6 +728,8 @@ export function drawScene(
     /** 0 to 1: how strongly Flow shows (eases in and out). */
     flow: number
     palette: Palette
+    /** Show the valley cue: the mark in the snow where to let go. */
+    cue?: boolean
   }
 ) {
   const { ride, palette } = scene
@@ -711,6 +744,7 @@ export function drawScene(
   if (scene.ghost) drawGhost(ctx, v, scene.ghost, palette)
   drawRings(ctx, v, scene.rings, palette)
   drawSparks(ctx, v, scene.sparks, palette)
+  if (scene.cue) drawCue(ctx, v, ride, palette)
   drawBoost(ctx, v, ride, scene.rider, palette)
   drawRider(ctx, v, ride, scene.rider, scene.tuck, scene.fly ?? 0, palette)
   drawPops(ctx, v, scene.rider, scene.pops, palette)

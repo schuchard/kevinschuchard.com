@@ -24,12 +24,11 @@ import {
 import { courseFromCode, todaysCourse, type Course } from '../core/course'
 import { createTerrain } from '../core/terrain'
 import { createInput, holdForStep } from '../core/input'
+import { afterRelease, cueOn, releaseWord, startCue } from '../core/cue'
 import { drawScene, type View } from './draw'
 import { followZoom, framing, type Framing } from './camera'
 import { celebrate, createEffects, followRider, pulse, say, snow, stepEffects } from './effects'
 import { readPalette } from './palette'
-// PROTOTYPE, throwaway: the teaching cue variants (dev server only).
-import { drawTeach, onRelease } from './prototype-teach'
 import { readGhost, readRecord, saveGhost, writeRecord } from './storage'
 import { createSound } from './sound'
 import { runProperties, type Records, type RideEnd } from '../core/stats'
@@ -184,6 +183,12 @@ export function startEngine(o: EngineOptions): Engine {
   let newBestJump = false
   /** The longest single Flow, in seconds, kept like the best jump. */
   let bestFlow = readRecord('bestFlow')
+  /**
+   * The valley cue (core/cue.ts): on for new players and after a run of
+   * misses. Perfect releases are kept in the browser; the run of misses lasts
+   * while the game is open.
+   */
+  let cue = startCue(readRecord('perfects'))
   /** Flow was on at the last step: its end is when a new best is checked. */
   let wasFlow = false
   /** The records when this ride started, to tell which ones it beat. */
@@ -504,15 +509,17 @@ export function startEngine(o: EngineOptions): Engine {
           }
         }
       } else if (ev.type === 'release') {
-        // PROTOTYPE: a word for a miss, in the variant's style.
-        const word = onRelease(ride, ev.grade)
-        if (word) say(fx, word)
+        cue = afterRelease(cue, ev.grade)
+        if (ev.grade === 'perfect') writeRecord('perfects', cue.perfects)
+        // Good and missed releases say which way to move: "Good  ← earlier".
+        const word = releaseWord(ev.grade, ev.off)
+        if (ev.grade === 'miss' && word) say(fx, word)
         if (ev.grade === 'perfect') {
           say(fx, chained('Perfect'))
           sound.play({ type: 'perfect', chain: ride.chain })
           pulse(fx, ride)
         } else if (ev.grade === 'good') {
-          say(fx, 'Good')
+          say(fx, word ?? 'Good')
           sound.play({ type: 'good' })
           pulse(fx, ride)
         }
@@ -673,6 +680,7 @@ export function startEngine(o: EngineOptions): Engine {
     drawScene(ctx!, v, {
       ride,
       rider: drawn,
+      cue: cueOn(cue),
       trail: fx.trail,
       pops: fx.pops,
       sparks: fx.sparks,
@@ -685,8 +693,6 @@ export function startEngine(o: EngineOptions): Engine {
       flow: flowShow,
       palette,
     })
-    // PROTOTYPE: the teaching cue, over the scene.
-    drawTeach(ctx!, v, ride, drawn, palette, dt)
     hud()
   }
 

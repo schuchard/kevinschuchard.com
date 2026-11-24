@@ -59,7 +59,7 @@ const longClimb: HillPoint[] = [
   { x: 2400, y: 400 },
 ]
 
-/** Hold on the way down, let go on the way up: the timing the game asks for. */
+/** Hold on the way down, let go at the bottom: the timing the game asks for. */
 const timed = (ride: Ride): RideInput => {
   const r = ride.rider
   const down = r.grounded ? ride.terrain.slopeAt(r.x) < 0 : r.vy < 0
@@ -215,7 +215,7 @@ describe('stepRide', () => {
 
     it('is perfect right at the bottom, and boosts the speed', () => {
       const { events, ride, gain } = letGo(300)
-      expect(events).toContainEqual({ type: 'release', grade: 'perfect' })
+      expect(events).toContainEqual(expect.objectContaining({ type: 'release', grade: 'perfect' }))
       expect(gain).toBeGreaterThan(RELEASE.perfectBoost - 0.02)
       expect(ride.boost).toBeGreaterThan(1)
       expect(ride.perfectReleases).toBe(1)
@@ -224,13 +224,26 @@ describe('stepRide', () => {
     it('is perfect a little early too, and good a little later', () => {
       const early = 300 - 0.8 * RELEASE.perfect * 600
       const later = 300 + ((RELEASE.perfect + RELEASE.good) / 2) * 600
-      expect(letGo(early).events).toContainEqual({ type: 'release', grade: 'perfect' })
-      expect(letGo(later).events).toContainEqual({ type: 'release', grade: 'good' })
+      expect(letGo(early).events).toContainEqual(
+        expect.objectContaining({ type: 'release', grade: 'perfect' })
+      )
+      expect(letGo(later).events).toContainEqual(
+        expect.objectContaining({ type: 'release', grade: 'good' })
+      )
+    })
+
+    it('says how far from the bottom the release was, in seconds: early below 0, late above', () => {
+      const early = letGo(300 - 0.05 * 600).events.find((e) => e.type === 'release')
+      const late = letGo(300 + 0.3 * 600).events.find((e) => e.type === 'release')
+      expect(early).toMatchObject({ grade: 'perfect' })
+      expect(early && 'off' in early && early.off).toBeCloseTo(-0.05, 6)
+      expect(late).toMatchObject({ grade: 'miss' })
+      expect(late && 'off' in late && late.off).toBeCloseTo(0.3, 6)
     })
 
     it('is a miss well up the next hill, with no boost', () => {
       const { events, ride } = letGo(300 + 2 * RELEASE.good * 600)
-      expect(events).toContainEqual({ type: 'release', grade: 'miss' })
+      expect(events).toContainEqual(expect.objectContaining({ type: 'release', grade: 'miss' }))
       expect(ride.boost).toBe(0)
     })
 
@@ -345,7 +358,7 @@ describe('stepRide', () => {
       ride.held = true
       ride.holdFrom = 0
       const events = run(ride, () => free, DT)
-      expect(events).toContainEqual({ type: 'release', grade: 'good' })
+      expect(events).toContainEqual(expect.objectContaining({ type: 'release', grade: 'good' }))
       expect(ride.chain).toBe(1)
     })
 

@@ -7,11 +7,13 @@ const KEYS = {
   best: 'snowline:best',
   bestJump: 'snowline:best-jump',
   bestFlow: 'snowline:best-flow',
+  /** Perfect releases ever: the valley cue hides once there are enough. */
+  perfects: 'snowline:perfect-releases',
   ghost: 'snowline:ghost',
 } as const
 
 /** A record kept as a number. */
-export type RecordKey = 'best' | 'bestJump' | 'bestFlow'
+export type RecordKey = 'best' | 'bestJump' | 'bestFlow' | 'perfects'
 
 // Keys from before the rename (hairline:) still count until the next write.
 function read(key: string): string | null {
