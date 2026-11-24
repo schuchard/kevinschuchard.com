@@ -17,6 +17,7 @@ The small game in the rule above the Timeline. It was called Hairline until cour
 - The home page loads only the embed: the trigger and its CSS (imported by `src/styles/app.css`). The trigger is the rule and the empty band above it. Any element with `data-snowline-trigger` (the hero photo) is a second way in: hover shows the same hint, a click opens the game.
 - Hover loads `game/preview.ts` (the skier for the hint) and starts loading the game.
 - `game/` loads on hover, focus, or click of the rule (`import('../game/SnowLineGame')`). `game.css` loads with it.
+- The site's build checks this (`src/lib/snowline-budget/`): it fails if a `game/` module is in a chunk the home page loads first, or if the Snow Line code in those chunks passes 8 KB. Import `game/` from `embed/` only with `import()`.
 
 ## Drawing
 

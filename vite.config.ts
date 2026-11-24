@@ -6,6 +6,7 @@ import tailwindcss from '@tailwindcss/vite'
 import { nitro } from 'nitro/vite'
 import contentCollections from '@content-collections/vite'
 import { ogImages } from './src/lib/og/plugin.ts'
+import { snowlineBudget } from './src/lib/snowline-budget/plugin.ts'
 
 /**
  * When the site last changed: the last commit date, or the build time when git
@@ -48,5 +49,7 @@ export default defineConfig({
     viteReact(),
     nitro(),
     ogImages({ contentDir: 'content/blog' }),
+    // Fails the build when Snow Line's game reaches the home page's first load.
+    snowlineBudget(),
   ],
 })
