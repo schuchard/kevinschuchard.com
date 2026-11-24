@@ -117,7 +117,13 @@ export function followRider(
   dt: number
 ): void {
   const r = ride.rider
-  fx.trail.push({ x: drawn.x, y: drawn.y, air: !r.grounded, boost: ride.boost > 0 })
+  fx.trail.push({
+    x: drawn.x,
+    y: drawn.y,
+    air: !r.grounded,
+    boost: ride.boost > 0,
+    held: hold,
+  })
   if (fx.trail.length > TRAIL) fx.trail.shift()
   // Snow off the ski tails: more when carving with the button held.
   if (r.grounded && r.speed > 250) {
