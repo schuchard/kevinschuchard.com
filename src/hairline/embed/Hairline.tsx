@@ -97,7 +97,12 @@ export function Hairline() {
     },
     [anchor]
   )
-  const hideHint = useCallback(() => anchor?.classList.remove('is-hot'), [anchor])
+  const hideHint = useCallback(() => {
+    if (!anchor) return
+    // Fade out where it stands: stop the glide at its current place.
+    if (skier.current) anchor.style.setProperty('--hl-x', getComputedStyle(skier.current).left)
+    anchor.classList.remove('is-hot')
+  }, [anchor])
 
   function openGame(originX: number) {
     hideHint()

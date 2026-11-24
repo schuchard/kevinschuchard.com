@@ -44,12 +44,16 @@ describe('courseFromCode', () => {
     expect(c.seed).toBe(courseSeed(new Date(2026, 10, 20), v))
   })
 
-  it('gives today instead for a bad code, a date that does not exist, or a day to come', () => {
+  it('opens a link from a time zone a day ahead', () => {
+    expect(courseFromCode(`${v}-2026-11-24`, now)).toMatchObject({ label: 'Nov 24', daily: false })
+  })
+
+  it('gives today instead for a bad code, a date that does not exist, or more than a day ahead', () => {
     for (const code of [
       undefined,
       'hello',
       `${v}-2026-02-30`,
-      `${v}-2026-11-24`,
+      `${v}-2026-11-25`,
       `${v + 1}-2026-11-20`,
     ])
       expect(courseFromCode(code, now)).toMatchObject({ code: `${v}-2026-11-23`, daily: true })

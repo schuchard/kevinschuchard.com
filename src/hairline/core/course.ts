@@ -39,7 +39,9 @@ export function todaysCourse(now: Date): Course {
 
 /**
  * The course for a code from a link. A malformed code, a date that does not
- * exist, or a day still to come gives today's course instead.
+ * exist, or a date more than a day ahead gives today's course instead. One day
+ * ahead is allowed: a friend in a time zone ahead of yours may share their
+ * today, which is still your tomorrow.
  */
 export function courseFromCode(code: unknown, now: Date): Course {
   const m = typeof code === 'string' ? COURSE_CODE.exec(code) : null
@@ -48,8 +50,8 @@ export function courseFromCode(code: unknown, now: Date): Course {
   const date = new Date(year, month - 1, day)
   const real =
     date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
-  if (!real || date > today || version > COURSE_VERSION) return todaysCourse(now)
+  const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1)
+  if (!real || date > tomorrow || version > COURSE_VERSION) return todaysCourse(now)
   // A shared course stays put, even when it is today's.
   return make(date, { daily: false, changed: version < COURSE_VERSION })
 }

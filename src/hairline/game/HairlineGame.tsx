@@ -68,7 +68,8 @@ function showMessage(el: HTMLElement, m: Message | null, touch: boolean) {
   if (!m.steps) return
   // Two rows, the action on the left and when on the right.
   const steps = part('span', 'hl-msg-steps')
-  const hold = part('b', '', 'Hold')
+  // A key to hold on a keyboard; on a touch screen, the screen itself.
+  const hold = part('b', '', touch ? 'Touch and hold' : 'Hold')
   if (!touch) hold.append(' ', part('kbd', '', 'Space'))
   steps.append(
     hold,

@@ -37,7 +37,8 @@
   transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 /* The hint and the skier fade in and out gently. The skier drops onto the
-   rule from above as it fades in, and lifts back up as it fades out. */
+   rule from above as it fades in, and fades out where it stands: it goes back
+   up only once it is out of sight. */
 .hl-hint,
 .hl-skier {
   opacity: 0;
@@ -62,6 +63,9 @@
   width: 54px;
   height: 34px;
   transform: translate(-50%, -8px);
+  transition:
+    opacity 0.6s ease,
+    transform 0s linear 0.6s;
 }
 /* One switch for all of it: `is-hot`, set by the embed on hover (the rule,
    the band, or the photo) and on Tab focus, and cleared on leave and blur. */
