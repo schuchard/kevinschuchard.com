@@ -24,7 +24,9 @@ export const Route = createRootRoute({
       { rel: 'icon', href: '/static/favicons/favicon.ico', sizes: '32x32' },
       { rel: 'icon', type: 'image/svg+xml', href: '/static/favicons/favicon.svg' },
       { rel: 'apple-touch-icon', sizes: '180x180', href: '/static/favicons/apple-touch-icon.png' },
-      { rel: 'manifest', href: '/static/favicons/site.webmanifest' },
+      // No site manifest: Safari keeps the first manifest a page reads, so one
+      // here would win over Snow Line's when the game is saved to the home
+      // screen. See src/snowline/embed/home-screen.ts.
       {
         rel: 'alternate',
         type: 'application/rss+xml',

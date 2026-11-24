@@ -1,13 +1,19 @@
-// Add to Home Screen on iOS saves the manifest's `start_url`, not the address
-// in the bar, and takes the icon from `apple-touch-icon`. The site's manifest
-// starts at `/`, so an icon saved from the game opened the home page. While the
-// game is open, the page points at Snow Line's own manifest (start_url
-// /play-snowline) and icon, so the saved icon is the game. Closing the game
-// puts the site's links back. A saved icon keeps what it copied when it was saved.
+// Add to Home Screen on iOS saves the manifest's `start_url` and `name`, not the
+// address in the bar or the page title, and takes the icon from
+// `apple-touch-icon`. While the game is open, the page gets Snow Line's manifest
+// (start_url /play-snowline) and icon, so the saved icon is the game.
 //
-// This changes the links in place. New links through the route head would not
-// work: the router keys head links by their attributes, so the site's links
-// would stay in the page, first, next to the new ones.
+// Safari reads a page's manifest once and keeps it for the life of the document
+// (WebKit's DocumentLoader::loadApplicationManifest). A changed href is not read
+// again. If the page has no manifest link, Safari keeps nothing and looks again
+// next time. So the site has no manifest link of its own, and the game adds
+// Snow Line's link when it opens. If Safari read it while the game was open, it
+// keeps it after the game closes, until the page loads again.
+//
+// The touch icon and the title are read when the share sheet opens, so they can
+// change in place. This changes the DOM directly. New links through the route
+// head would not work: the router keys head links by their attributes, so the
+// site's touch icon would stay in the page, first, next to the new one.
 
 const DIR = '/static/snowline'
 
@@ -30,11 +36,15 @@ function swapHref(doc: Document, selector: string, href: string): () => void {
 }
 
 /**
- * Points the page at Snow Line's manifest, icon, and home screen name. Returns
- * the function that puts the page back.
+ * Gives the page Snow Line's manifest, icon, and home screen name. Returns the
+ * function that takes them away again.
  */
 export function setGameAsHomeScreenApp(doc: Document = document): () => void {
-  const restoreManifest = swapHref(doc, 'link[rel="manifest"]', SNOWLINE_MANIFEST)
+  const manifest = doc.createElement('link')
+  manifest.rel = 'manifest'
+  manifest.href = SNOWLINE_MANIFEST
+  doc.head.append(manifest)
+
   const restoreIcon = swapHref(doc, 'link[rel="apple-touch-icon"]', SNOWLINE_TOUCH_ICON)
 
   const title = doc.createElement('meta')
@@ -43,7 +53,7 @@ export function setGameAsHomeScreenApp(doc: Document = document): () => void {
   doc.head.append(title)
 
   return () => {
-    restoreManifest()
+    manifest.remove()
     restoreIcon()
     title.remove()
   }
