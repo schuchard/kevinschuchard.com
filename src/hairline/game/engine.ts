@@ -2,14 +2,12 @@
 // zoom between the page and the game. The zoom moves the page (a CSS
 // transform) and the canvas with one mapping, so the page rule and the drawn
 // ground stay on top of each other while the page fades out.
-import { FLOW, IDLE_LIMIT, RIDER_SIZE, type Ride, type RideStatus } from '../core/ride'
+import { FLOW, IDLE_LIMIT, type Ride, type RideStatus } from '../core/ride'
 import { advance, createSim, pose, press, startClock, type RiderPose, type Sim } from '../core/sim'
 import {
   finishRecording,
   ghostAt,
   playGhost,
-  keepGhost,
-  parseGhosts,
   record,
   startRecording,
   type Ghost,
@@ -17,22 +15,11 @@ import {
 import { courseFromCode, todaysCourse, type Course } from '../core/course'
 import { createTerrain } from '../core/terrain'
 import { createInput, holdForStep } from '../core/input'
-import {
-  LOOK,
-  drawScene,
-  riderCentre,
-  stepPops,
-  stepRings,
-  stepSparks,
-  stepStreaks,
-  type Pop,
-  type Ring,
-  type Spark,
-  type Streak,
-  type TrailPoint,
-  type View,
-} from './draw'
+import { drawScene, type View } from './draw'
+import { followZoom, framing, type Framing } from './camera'
+import { celebrate, createEffects, followRider, pulse, say, snow, stepEffects } from './effects'
 import { readPalette } from './palette'
+import { readGhost, readRecord, saveGhost, writeRecord } from './storage'
 import { createSound } from './sound'
 import { runProperties, type Records, type RideEnd } from '../core/stats'
 
@@ -112,23 +99,6 @@ const SINK = 0.26
 const GROW = 0.5
 /** How far the page zooms in. */
 const ZOOM = 2.6
-/** The rider's place on screen, from the left, when the screen is wide enough. */
-const RIDER_AT = 0.28
-/**
- * Never closer to the left than this. On a narrow screen the rider moves left
- * to show more of the course ahead: seeing the next valley coming matters more
- * than the snow behind.
- */
-const RIDER_AT_MIN = 0.15
-/** The course to show ahead of the rider, in world units, when it fits. */
-const AHEAD = 1000
-const TRAIL = 90
-const STORE = {
-  best: 'hairline:best',
-  bestJump: 'hairline:best-jump',
-  bestFlow: 'hairline:best-flow',
-  ghost: 'hairline:ghost',
-} as const
 /** A jump shorter than this is a hop: no label for a new best. */
 const NOTABLE_JUMP = 8
 
@@ -141,37 +111,6 @@ const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2
 const smooth = (a: number, b: number, t: number) => {
   const x = clamp((t - a) / (b - a), 0, 1)
   return x * x * (3 - 2 * x)
-}
-
-// Stats and the ghost live in this browser only. Storage can be missing or
-// full; then the game plays the same, it just forgets.
-function read(key: string): string | null {
-  try {
-    return window.localStorage.getItem(key)
-  } catch {
-    return null
-  }
-}
-
-function write(key: string, value: string) {
-  try {
-    window.localStorage.setItem(key, value)
-  } catch {
-    /* storage unavailable or full */
-  }
-}
-
-/** The kept ghosts, one per course, newest first. */
-function readGhosts(): Ghost[] {
-  try {
-    return parseGhosts(JSON.parse(read(STORE.ghost) ?? 'null'))
-  } catch {
-    return []
-  }
-}
-
-function readGhost(seed: number): Ghost | null {
-  return readGhosts().find((g) => g.seed === seed) ?? null
 }
 
 export function startEngine(o: EngineOptions): Engine {
@@ -187,30 +126,19 @@ export function startEngine(o: EngineOptions): Engine {
   let W = 0
   let H = 0
   let dpr = 1
-  /** The zoom with the rider near the ground. */
-  let S = 1
-  let base = 0
-  /** The rider's place on screen, from the left (see RIDER_AT). */
-  let riderAt = RIDER_AT
+  /** How the course fits the screen (see camera.ts). */
+  let fit: Framing = framing(1, 1)
   function resize() {
     W = window.innerWidth
     H = window.innerHeight
     dpr = Math.min(window.devicePixelRatio || 1, 2)
     o.canvas.width = Math.round(W * dpr)
     o.canvas.height = Math.round(H * dpr)
-    // Show about 1950 units of course on a wide screen (about two hills), fewer
-    // on a phone so the square is not tiny, and never more height than fits.
-    // Close in, like the reference: the hills take about half the screen
-    // height when the rider is on them. Phones show less course.
-    S = clamp(Math.min((H * 0.55) / 510, W / (W < 700 ? 1000 : 1400)), 0.3, 2)
-    base = Math.round(H * 0.62)
-    // Keep AHEAD units of course in view ahead of the rider where the screen
-    // allows it. On a phone in portrait that moves the rider to RIDER_AT_MIN.
-    riderAt = clamp((W - AHEAD * S) / W, RIDER_AT_MIN, RIDER_AT)
+    fit = framing(W, H)
   }
   resize()
   /** The zoom now: it pulls out when the rider flies high. */
-  let zoom = S
+  let zoom = fit.scale
   /**
    * The world height the camera centres on: the course's overall height under
    * the rider (smooth across whole runs, so it does not bob with each hill).
@@ -232,26 +160,19 @@ export function startEngine(o: EngineOptions): Engine {
   const runOf = (g: Ghost | null) => (g ? playGhost(g, createTerrain(g.seed)) : null)
   let ghostRun = runOf(ghost)
   let recording = startRecording(seed)
-  let trail: TrailPoint[] = []
-  let pops: Pop[] = []
-  /** Clean landings in a row, and perfect releases in a row. */
-  let sparks: Spark[] = []
-  let rings: Ring[] = []
-  let streaks: Streak[] = []
+  let fx = createEffects()
   /** The skier's pose: 0 standing, 1 tucked. Eases toward the button. */
   let tuck = 0
   /** The flying pose, 0 to 1: opens as a jump climbs, folds before the landing. */
   let fly = 0
   /** How strongly Flow shows, 0 to 1. Eases in and out. */
   let flowShow = 0
-  let snowClock = 0
-  let powderClock = 0
-  let best = Number(read(STORE.best)) || 0
-  let bestJump = Number(read(STORE.bestJump)) || 0
+  let best = readRecord('best')
+  let bestJump = readRecord('bestJump')
   let newBest = false
   let newBestJump = false
   /** The longest single Flow, in seconds, kept like the best jump. */
-  let bestFlow = Number(read(STORE.bestFlow)) || 0
+  let bestFlow = readRecord('bestFlow')
   /** Flow was on at the last step: its end is when a new best is checked. */
   let wasFlow = false
   /** The records when this ride started, to tell which ones it beat. */
@@ -333,16 +254,16 @@ export function startEngine(o: EngineOptions): Engine {
     if (metres > best) {
       best = metres
       newBest = true
-      write(STORE.best, String(best))
+      writeRecord('best', best)
     }
     const flowSeconds = ride.flow > 0 ? Math.round(ride.flowTime * 10) / 10 : 0
     if (flowSeconds > bestFlow) {
       bestFlow = flowSeconds
-      write(STORE.bestFlow, String(bestFlow))
+      writeRecord('bestFlow', bestFlow)
     }
     if (ride.distance > (ghost?.distance ?? 0) && recording.steps > 1) {
       ghost = finishRecording(recording, ride)
-      write(STORE.ghost, JSON.stringify(keepGhost(readGhosts(), ghost)))
+      saveGhost(ghost)
     }
     o.track?.(
       'hairline_run',
@@ -439,8 +360,8 @@ export function startEngine(o: EngineOptions): Engine {
     return {
       ax: drawn.x,
       ay: camBase,
-      sx: W * riderAt,
-      sy: base,
+      sx: W * fit.riderAt,
+      sy: fit.base,
       scale: zoom,
       rise,
       clipL: 0,
@@ -457,8 +378,8 @@ export function startEngine(o: EngineOptions): Engine {
     const S0 = zoom / ZOOM
     const scale = S0 * ZOOM ** e
     const m = scale / S0
-    const sx = lerp(ox, W * riderAt, e)
-    const sy = lerp(oy, base, e)
+    const sx = lerp(ox, W * fit.riderAt, e)
+    const sy = lerp(oy, fit.base, e)
     if (o.page && pageBox) {
       o.page.style.transformOrigin = `${ox - pageBox.left}px ${oy - pageBox.top}px`
       o.page.style.transform = `translate(${sx - ox}px, ${sy - oy}px) scale(${m})`
@@ -522,17 +443,13 @@ export function startEngine(o: EngineOptions): Engine {
         ghostRun = runOf(ghost)
         kept = false
         before = records()
-        trail = []
-        pops = []
-        sparks = []
-        rings = []
-        streaks = []
+        fx = createEffects()
         tuck = 0
         fly = 0
         newBest = false
         newBestJump = false
         wasFlow = false
-        zoom = S
+        zoom = fit.scale
         camBase = 0
       }
       const grow = smooth(0, 1, (phaseT - SINK) / GROW)
@@ -546,64 +463,6 @@ export function startEngine(o: EngineOptions): Engine {
   /** "Perfect", "Clean ×2": the word, with the chain once it is 2 or more. */
   const chained = (word: string) => (ride.chain > 1 ? `${word} ×${ride.chain}` : word)
 
-  /** A grain of snow thrown off the skis. `puff` throws it wider, for a landing. */
-  function snow(x: number, y: number, speed: number, puff = false) {
-    const r = ride.rider
-    const back = r.grounded ? -Math.cos(r.angle) : -1
-    sparks.push({
-      x,
-      y: y + 2,
-      vx: back * speed * (puff ? 0.1 : 0.25) + (Math.random() - 0.5) * (puff ? 260 : 80),
-      vy: 60 + Math.random() * (puff ? 260 : 160),
-      age: 0,
-      life: 0.35 + Math.random() * 0.35,
-      snow: true,
-    })
-  }
-
-  /** A soft puff of powder, kicked up behind the skis. */
-  function powder(x: number, y: number, speed: number) {
-    const r = ride.rider
-    sparks.push({
-      x: x + (Math.random() - 0.5) * 10,
-      y: y + 4,
-      vx: -Math.cos(r.angle) * speed * 0.12 + (Math.random() - 0.5) * 50,
-      vy: 30 + Math.random() * 90,
-      age: 0,
-      life: 0.6 + Math.random() * 0.5,
-      snow: true,
-      puff: true,
-    })
-  }
-
-  /** The reward for reaching Flow: rings bursting out and a shower of sparks. */
-  function celebrate() {
-    const c = riderCentre(ride.rider)
-    rings.push(
-      { x: c.x, y: c.y, age: 0, life: 0.8, delay: 0 },
-      { x: c.x, y: c.y, age: 0, life: 0.9, delay: 0.14 }
-    )
-    for (let i = 0; i < 36; i++) {
-      const a = (i / 36) * Math.PI * 2
-      const v = 160 + Math.random() * 260
-      sparks.push({
-        x: c.x,
-        y: c.y,
-        vx: Math.cos(a) * v + ride.rider.vx * 0.2,
-        vy: Math.sin(a) * v,
-        age: 0,
-        life: 0.5 + Math.random() * 0.5,
-      })
-    }
-  }
-
-  /** The pulse ring for the glow boost effect, at a good release or a clean landing. */
-  function pulse() {
-    if (Math.round(LOOK.boost) !== 1) return
-    const c = riderCentre(ride.rider)
-    rings.push({ x: c.x, y: c.y, age: 0, life: 0.45, delay: 0, reach: 45 })
-  }
-
   function handleEvents() {
     let flowStarted = false
     for (const ev of ride.events) {
@@ -616,38 +475,38 @@ export function startEngine(o: EngineOptions): Engine {
           sound.play(ev.thud ? { type: 'case' } : { type: 'land', jump: ev.jump })
           if (ev.clean) {
             sound.play({ type: 'clean' })
-            pulse()
+            pulse(fx, ride)
           }
           const r = ride.rider
-          for (let i = 0; i < (ev.clean ? 18 : 9); i++) snow(r.x, r.y, r.speed, true)
+          for (let i = 0; i < (ev.clean ? 18 : 9); i++) snow(fx, ride, r.x, r.y, r.speed, true)
         }
         // One word at a time: a new landing replaces the last one.
-        if (ev.clean) pops = [{ text: chained('Clean'), age: 0 }]
+        if (ev.clean) say(fx, chained('Clean'))
         const metres = Math.floor(ev.jump)
         if (metres > bestJump) {
           bestJump = metres
-          write(STORE.bestJump, String(bestJump))
+          writeRecord('bestJump', bestJump)
           if (metres >= NOTABLE_JUMP) {
             newBestJump = true
-            pops = [{ text: `Best jump ${metres} m`, age: 0 }]
+            say(fx, `Best jump ${metres} m`)
             sound.play({ type: 'best' })
           }
         }
       } else if (ev.type === 'release') {
         if (ev.grade === 'perfect') {
-          pops = [{ text: chained('Perfect'), age: 0 }]
+          say(fx, chained('Perfect'))
           sound.play({ type: 'perfect', chain: ride.chain })
-          pulse()
+          pulse(fx, ride)
         } else if (ev.grade === 'good') {
-          pops = [{ text: 'Good', age: 0 }]
+          say(fx, 'Good')
           sound.play({ type: 'good' })
-          pulse()
+          pulse(fx, ride)
         }
       }
     }
     if (flowStarted) {
-      pops = [{ text: 'Flow', age: 0, big: true }]
-      celebrate()
+      say(fx, 'Flow', true)
+      celebrate(fx, ride)
       sound.play({ type: 'flow' })
     }
     // A Flow just ended: a new longest Flow?
@@ -655,8 +514,8 @@ export function startEngine(o: EngineOptions): Engine {
       const seconds = Math.round(ride.flowTime * 10) / 10
       if (seconds > bestFlow) {
         bestFlow = seconds
-        write(STORE.bestFlow, String(bestFlow))
-        pops = [{ text: `Best flow ${seconds.toFixed(1)} s`, age: 0 }]
+        writeRecord('bestFlow', bestFlow)
+        say(fx, `Best flow ${seconds.toFixed(1)} s`)
         sound.play({ type: 'best' })
       }
     }
@@ -680,24 +539,17 @@ export function startEngine(o: EngineOptions): Engine {
     return high * landing
   }
 
-  /** Pull out when the rider flies high, so the ground stays in view. */
-  /**
-   * The camera holds still on the hills: the course is framed around the
-   * baseline, so there is nothing to chase. It pulls out only for a high jump,
-   * and eases back in slowly after.
-   */
+  /** The camera drifts down with the course, and pulls out for a high jump (see camera.ts). */
   function updateZoom(dt: number) {
     // Drift down with the course, gently: it trends downhill run by run.
     camBase += (ride.terrain.baseAt(ride.rider.x) - camBase) * Math.min(1, dt * 1.2)
-    // Keep the rider clear of the bar: on a phone it wraps to three lines.
-    const top = Math.max(16, o.measureSkyTop?.() ?? 0)
-    const room = base - Math.max(H * 0.12, top + 16)
-    const height = ride.rider.y - camBase + RIDER_SIZE * 2
-    const target = height * S > room ? room / height : S
-    const rate = target < zoom ? 3 : 0.9
-    zoom += (target - zoom) * Math.min(1, dt * rate)
-    // Never let the rider leave the top of the screen, whatever the easing.
-    if (height > 0) zoom = Math.min(zoom, (base - top) / height)
+    zoom = followZoom(zoom, {
+      height: ride.rider.y - camBase,
+      frame: fit,
+      H,
+      skyTop: o.measureSkyTop?.() ?? 0,
+      dt,
+    })
   }
 
   let hudKey = ''
@@ -767,48 +619,7 @@ export function startEngine(o: EngineOptions): Engine {
       // Left alone too long: the rider would ski on forever. Stop the ride.
       if (ride.status === 'riding' && ride.idle >= IDLE_LIMIT) endRide('idle')
       else if (ride.status === 'riding') stopped = false
-      if (ride.status === 'riding') {
-        const r = ride.rider
-        trail.push({ x: drawn.x, y: drawn.y, air: !r.grounded, boost: ride.boost > 0 })
-        if (trail.length > TRAIL) trail.shift()
-        // Snow off the ski tails: more when carving with the button held.
-        if (r.grounded && r.speed > 250) {
-          snowClock -= dt * (hold ? 70 : 25) * Math.min(1, r.speed / 900)
-          while (snowClock < 0) {
-            snowClock += 1
-            snow(
-              r.x - Math.cos(r.angle) * RIDER_SIZE * 0.75,
-              r.y - Math.sin(r.angle) * RIDER_SIZE * 0.75,
-              r.speed
-            )
-          }
-          // A powder plume behind the skis: soft puffs that rise, spread, and fade.
-          powderClock -= dt * (hold ? 30 : 16) * Math.min(1, r.speed / 700)
-          while (powderClock < 0) {
-            powderClock += 1
-            powder(
-              r.x - Math.cos(r.angle) * RIDER_SIZE * 0.9,
-              r.y - Math.sin(r.angle) * RIDER_SIZE * 0.9,
-              r.speed
-            )
-          }
-        }
-        if (ride.flow > 0) {
-          const c = riderCentre(ride.rider)
-          const vx = r.grounded ? r.speed * Math.cos(r.angle) : r.vx
-          const vy = r.grounded ? r.speed * Math.sin(r.angle) : r.vy
-          for (let i = 0; i < 3; i++) {
-            sparks.push({
-              x: c.x + (Math.random() - 0.5) * RIDER_SIZE * 0.6,
-              y: c.y + (Math.random() - 0.5) * RIDER_SIZE * 0.6,
-              vx: vx * 0.25 + (Math.random() - 0.5) * 90,
-              vy: vy * 0.25 + (Math.random() - 0.5) * 90,
-              age: 0,
-              life: 0.45 + Math.random() * 0.4,
-            })
-          }
-        }
-      }
+      if (ride.status === 'riding') followRider(fx, ride, drawn, hold, dt)
       updateZoom(dt)
     } else {
       // Out of play, keep what the button is, but a tap does not start a ride.
@@ -826,38 +637,22 @@ export function startEngine(o: EngineOptions): Engine {
       vy: ride.rider.grounded ? 0 : ride.rider.vy,
       height: ride.rider.y - ride.terrain.heightAt(ride.rider.x),
     })
-    pops = stepPops(pops, dt)
-    sparks = stepSparks(sparks, dt)
-    rings = stepRings(rings, dt)
+    stepEffects(fx, dt, ride.flow > 0 && phase === 'play', W, H)
     tuck += ((hold && ride.status === 'riding' ? 1 : 0) - tuck) * Math.min(1, dt * 12)
     const flyTo = flyTarget()
     fly += (flyTo - fly) * Math.min(1, dt * (flyTo > fly ? 9 : 10))
     flowShow += ((ride.flow > 0 ? 1 : 0) - flowShow) * Math.min(1, dt * 3)
-    // Speed streaks rush across the screen in Flow.
-    if (ride.flow > 0 && phase === 'play') {
-      const count = Math.random() < dt * 28 ? 1 : 0
-      for (let i = 0; i < count; i++) {
-        streaks.push({
-          x: W + Math.random() * 80,
-          y: H * (0.12 + Math.random() * 0.8),
-          len: 80 + Math.random() * 240,
-          speed: 1600 + Math.random() * 1600,
-        })
-      }
-    }
-    streaks = stepStreaks(streaks, dt)
-
     const v = view()
     ctx!.setTransform(dpr, 0, 0, dpr, 0, 0)
     ctx!.clearRect(0, 0, W, H)
     drawScene(ctx!, v, {
       ride,
       rider: drawn,
-      trail,
-      pops,
-      sparks,
-      rings,
-      streaks,
+      trail: fx.trail,
+      pops: fx.pops,
+      sparks: fx.sparks,
+      rings: fx.rings,
+      streaks: fx.streaks,
       ghost: ghostRun ? ghostAt(ghostRun, ride.time) : null,
       tuck,
       fly,
