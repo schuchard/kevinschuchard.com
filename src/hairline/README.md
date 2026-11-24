@@ -39,4 +39,6 @@ The CSS uses the host's tokens: `--fg`, `--fg-muted`, `--bg`, `--accent`, `--bor
 
 ## Versioning
 
-Every change to Hairline bumps `COURSE_VERSION` in `core/terrain.ts` by 1, in the same change. The version is part of every course code and seed: links from before a bump say the course has changed, and ghosts from the old version stop playing.
+A change to how the game plays raises `COURSE_VERSION` in `core/terrain.ts` by 1, in the same change. That is the hills, the physics, the release grading, or the physics clock. The version is part of every course code and seed: links from before a bump say the course has changed, and ghosts from the old version stop playing. A ghost is only presses, so it replays correctly only on the rules it was recorded on.
+
+`core/version.test.ts` enforces this. It pins a fingerprint of the rules (`core/fingerprint.ts`: the tuning, sample hills, and a 4-minute autopilot ride) to each version. When it fails, raise the version and add a line with the new fingerprint. Never edit an old line. A change to drawing, sound, the camera, or the overlay does not change the fingerprint, so it keeps the version, and players keep their ghosts.
