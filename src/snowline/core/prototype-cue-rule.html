@@ -1,0 +1,381 @@
+<!doctype html>
+<!-- PROTOTYPE, throwaway. Do not ship. Open this file in a browser. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Valley cue rule</title>
+    <style>
+      :root {
+        --bg: #fbfaf7;
+        --fg: #1c1c1c;
+        --muted: #6b6b6b;
+        --line: #e2dfd8;
+        --accent: #3b6ea8;
+        --soft: #eaf1f8;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #161616;
+          --fg: #ecebe8;
+          --muted: #9a9a9a;
+          --line: #2d2d2d;
+          --accent: #7fa8d8;
+          --soft: #1d2733;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        max-width: 46rem;
+        margin: 0 auto;
+        padding: 2rem 1rem 4rem;
+        background: var(--bg);
+        color: var(--fg);
+        font:
+          16px/1.5 system-ui,
+          -apple-system,
+          sans-serif;
+      }
+      h1 {
+        margin: 0 0 0.25rem;
+        font-size: 1.5rem;
+      }
+      h2 {
+        margin: 2rem 0 0.75rem;
+        font-size: 0.8rem;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      p {
+        margin: 0.25rem 0;
+      }
+      .lede {
+        color: var(--muted);
+      }
+      .state {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+        gap: 0.75rem;
+      }
+      .field {
+        padding: 0.75rem;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+      }
+      .field b {
+        display: block;
+        font-size: 1.4rem;
+      }
+      .field small {
+        color: var(--muted);
+      }
+      .field.changed {
+        border-color: var(--accent);
+        background: var(--soft);
+      }
+      .cue {
+        margin-top: 0.75rem;
+        padding: 1rem;
+        border-radius: 8px;
+        font-weight: 600;
+        border: 1px solid var(--line);
+      }
+      .cue.on {
+        background: var(--soft);
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .why {
+        color: var(--muted);
+        font-weight: 400;
+      }
+      button {
+        padding: 0.5rem 0.85rem;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: none;
+        color: var(--fg);
+        font: inherit;
+        cursor: pointer;
+      }
+      button:hover {
+        border-color: var(--accent);
+      }
+      button:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+      .tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.25rem;
+        border-bottom: 1px solid var(--line);
+      }
+      .tabs button {
+        border: 0;
+        border-bottom: 2px solid transparent;
+        border-radius: 0;
+      }
+      .tabs button[aria-selected='true'] {
+        border-bottom-color: var(--accent);
+        color: var(--accent);
+      }
+      .scenario {
+        padding: 1rem 0;
+      }
+      .steps {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+        margin-top: 0.75rem;
+      }
+      .steps button.done {
+        color: var(--muted);
+        text-decoration: line-through;
+      }
+      .steps button.next {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      label {
+        display: flex;
+        gap: 0.5rem;
+        align-items: baseline;
+      }
+      ol.log {
+        padding-left: 1.25rem;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+      ol.log li.on {
+        color: var(--accent);
+      }
+    </style>
+  </head>
+  <body>
+    <h1>When does the valley cue show?</h1>
+    <p class="lede">
+      The valley cue shows new players where to let go: at the bottom of the hill. It should help
+      people who need it and get out of the way of people who have learned it. Press the buttons to
+      play releases and see when the cue shows. The scenarios try the awkward cases.
+    </p>
+
+    <h2>Now</h2>
+    <div id="state" class="state"></div>
+    <div id="cue" class="cue"></div>
+
+    <h2>Play</h2>
+    <div class="row" id="free"></div>
+
+    <h2>Rule</h2>
+    <label
+      ><input type="checkbox" id="goodResets" /> A good release (close, not perfect) also ends a run
+      of misses</label
+    >
+    <p class="lede">
+      Learned after 3 perfect releases. Comes back after 5 misses in a row, until the next perfect.
+    </p>
+
+    <h2>Scenarios</h2>
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <div class="scenario" id="scenario"></div>
+
+    <h2>What happened</h2>
+    <ol class="log" id="log"></ol>
+
+    <script>
+      // ---------- The rule: a pure reducer. Lift this into the game. ----------
+      const RULE = { learnAfter: 3, comeBackAfter: 5 }
+
+      /** Kept in the browser: perfects ever. Kept while the game is open: the run of misses, and help. */
+      function initial() {
+        return { perfects: 0, missesInARow: 0, help: false }
+      }
+
+      /** Is the cue on? New players see it; so does anyone who has missed a lot just now. */
+      function cueOn(s) {
+        return s.perfects < RULE.learnAfter || s.help
+      }
+
+      function reduce(s, action, opts) {
+        switch (action) {
+          case 'perfect':
+            return { perfects: s.perfects + 1, missesInARow: 0, help: false }
+          case 'good':
+            return opts.goodResets ? { ...s, missesInARow: 0 } : s
+          case 'miss': {
+            const missesInARow = s.missesInARow + 1
+            return { ...s, missesInARow, help: s.help || missesInARow >= RULE.comeBackAfter }
+          }
+          case 'reopen':
+            // Closing the game forgets the run of misses; perfects stay in the browser.
+            return { ...s, missesInARow: 0, help: false }
+          case 'clear':
+            return initial()
+          case 'learned':
+            return { perfects: RULE.learnAfter, missesInARow: 0, help: false }
+        }
+        return s
+      }
+
+      // ---------- The page ----------
+      const ACTIONS = {
+        perfect: 'Perfect release',
+        good: 'Good release (close)',
+        miss: 'Missed release',
+        reopen: 'Close and open the game',
+        clear: 'New browser (nothing kept)',
+        learned: 'Start as a player who has learned it',
+      }
+
+      const SCENARIOS = [
+        {
+          name: 'A new player learns',
+          text: 'Someone plays for the first time. They miss a few, get close, then get it. Watch the cue go away after the third perfect release, and stay away.',
+          start: 'clear',
+          steps: ['miss', 'miss', 'good', 'perfect', 'miss', 'perfect', 'perfect', 'miss'],
+        },
+        {
+          name: 'Your phone, your kid',
+          text: 'You have learned it on your phone. Your kid picks it up and releases halfway up the climb every time. Watch when the cue comes back, and that one perfect release hides it again.',
+          start: 'learned',
+          steps: ['miss', 'miss', 'miss', 'miss', 'miss', 'miss', 'perfect', 'miss'],
+        },
+        {
+          name: 'Close but never perfect',
+          text: 'A learned player who now gets "Good" now and then, and misses in between, but never 5 in a row. Try it with the rule box on and off: with it on, the cue never comes back, even with no perfect releases at all. Is that right?',
+          start: 'learned',
+          steps: ['miss', 'miss', 'miss', 'good', 'miss', 'miss', 'miss', 'miss', 'good', 'miss'],
+        },
+        {
+          name: 'An off day',
+          text: 'A good player has a bad run: 4 misses, a perfect, 4 more misses. The cue should not come back for someone who still gets perfect releases.',
+          start: 'learned',
+          steps: ['miss', 'miss', 'miss', 'miss', 'perfect', 'miss', 'miss', 'miss', 'miss'],
+        },
+        {
+          name: 'Learning across days',
+          text: 'A slow learner gets one perfect release a day. Perfect releases are kept in the browser, so learning carries over. A run of misses does not: closing the game resets it.',
+          start: 'clear',
+          steps: [
+            'perfect',
+            'miss',
+            'reopen',
+            'miss',
+            'perfect',
+            'reopen',
+            'miss',
+            'miss',
+            'perfect',
+          ],
+        },
+      ]
+
+      let state = initial()
+      let before = state
+      let log = []
+      let tab = 0
+      let step = 0
+      const opts = () => ({ goodResets: document.getElementById('goodResets').checked })
+
+      function act(action) {
+        before = state
+        state = reduce(state, action, opts())
+        log.push({ text: ACTIONS[action], on: cueOn(state) })
+        render()
+      }
+
+      function startScenario(i) {
+        tab = i
+        step = 0
+        state = before = reduce(initial(), SCENARIOS[i].start, opts())
+        log = [{ text: 'Start: ' + ACTIONS[SCENARIOS[i].start], on: cueOn(state) }]
+        render()
+      }
+
+      function field(label, value, hint, changed) {
+        return `<div class="field${changed ? ' changed' : ''}"><small>${label}</small><b>${value}</b><small>${hint}</small></div>`
+      }
+
+      function render() {
+        document.getElementById('state').innerHTML =
+          field(
+            'Perfect releases, ever',
+            state.perfects,
+            `Learned at ${RULE.learnAfter} (kept in this browser)`,
+            state.perfects !== before.perfects
+          ) +
+          field(
+            'Misses in a row',
+            state.missesInARow,
+            `Help at ${RULE.comeBackAfter} (forgotten on close)`,
+            state.missesInARow !== before.missesInARow
+          ) +
+          field(
+            'Help mode',
+            state.help ? 'On' : 'Off',
+            'Until the next perfect release',
+            state.help !== before.help
+          )
+        const on = cueOn(state)
+        const why =
+          state.perfects < RULE.learnAfter
+            ? `still learning: ${RULE.learnAfter - state.perfects} perfect to go`
+            : state.help
+              ? `${RULE.comeBackAfter} misses in a row: help until the next perfect`
+              : 'learned, and not missing a lot'
+        const cue = document.getElementById('cue')
+        cue.className = 'cue' + (on ? ' on' : '')
+        cue.innerHTML = `Valley cue: ${on ? 'showing' : 'hidden'} <span class="why">· ${why}</span>`
+
+        document.getElementById('free').innerHTML = Object.entries(ACTIONS)
+          .map(([k, label]) => `<button data-act="${k}">${label}</button>`)
+          .join('')
+
+        document.getElementById('tabs').innerHTML = SCENARIOS.map(
+          (s, i) =>
+            `<button role="tab" aria-selected="${i === tab}" data-tab="${i}">${s.name}</button>`
+        ).join('')
+        const sc = SCENARIOS[tab]
+        document.getElementById('scenario').innerHTML =
+          `<p>${sc.text}</p><div class="steps">` +
+          sc.steps
+            .map(
+              (a, i) =>
+                `<button data-step="${i}" class="${i < step ? 'done' : i === step ? 'next' : ''}" ${i === step ? '' : 'disabled'}>${i + 1}. ${ACTIONS[a]}</button>`
+            )
+            .join('') +
+          `</div><p class="row" style="margin-top:.75rem"><button data-restart>Start this scenario again</button></p>`
+
+        document.getElementById('log').innerHTML = log
+          .map(
+            (l) =>
+              `<li class="${l.on ? 'on' : ''}">${l.text} → cue ${l.on ? 'showing' : 'hidden'}</li>`
+          )
+          .join('')
+      }
+
+      document.addEventListener('click', (e) => {
+        const b = e.target.closest('button')
+        if (!b) return
+        if (b.dataset.act) act(b.dataset.act)
+        if (b.dataset.tab) startScenario(Number(b.dataset.tab))
+        if (b.dataset.restart !== undefined) startScenario(tab)
+        if (b.dataset.step !== undefined && Number(b.dataset.step) === step) {
+          step++
+          act(SCENARIOS[tab].steps[step - 1])
+        }
+      })
+      document.getElementById('goodResets').addEventListener('change', () => startScenario(tab))
+      startScenario(0)
+    </script>
+  </body>
+</html>

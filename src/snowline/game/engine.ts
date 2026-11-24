@@ -28,6 +28,8 @@ import { drawScene, type View } from './draw'
 import { followZoom, framing, type Framing } from './camera'
 import { celebrate, createEffects, followRider, pulse, say, snow, stepEffects } from './effects'
 import { readPalette } from './palette'
+// PROTOTYPE, throwaway: the teaching cue variants (dev server only).
+import { drawTeach, onRelease } from './prototype-teach'
 import { readGhost, readRecord, saveGhost, writeRecord } from './storage'
 import { createSound } from './sound'
 import { runProperties, type Records, type RideEnd } from '../core/stats'
@@ -502,6 +504,9 @@ export function startEngine(o: EngineOptions): Engine {
           }
         }
       } else if (ev.type === 'release') {
+        // PROTOTYPE: a word for a miss, in the variant's style.
+        const word = onRelease(ride, ev.grade)
+        if (word) say(fx, word)
         if (ev.grade === 'perfect') {
           say(fx, chained('Perfect'))
           sound.play({ type: 'perfect', chain: ride.chain })
@@ -680,6 +685,8 @@ export function startEngine(o: EngineOptions): Engine {
       flow: flowShow,
       palette,
     })
+    // PROTOTYPE: the teaching cue, over the scene.
+    drawTeach(ctx!, v, ride, drawn, palette, dt)
     hud()
   }
 
