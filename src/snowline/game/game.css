@@ -259,7 +259,20 @@
   .sl-stats .sl-distance {
     min-width: 4.5em;
   }
+  /* Nothing moves while you ride: a stat with no value yet keeps its slot,
+     and a value never breaks between its number and its unit. */
+  .sl-stat:has(> b:empty) {
+    display: flex;
+    visibility: hidden;
+  }
+  .sl-stat b {
+    white-space: nowrap;
+  }
+  /* The Flow progress has a line of its own, always there. With all four
+     stats, a phone has no room for it on their line. */
   .sl-stats span.sl-flow {
+    flex-basis: 100%;
+    order: 1;
     min-height: 1.35em;
   }
   .sl-theme,
