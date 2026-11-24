@@ -6,6 +6,16 @@ import type { GhostPose } from '../core/ghost'
 import { RELEASE, RIDER_SIZE, releaseValley, type Ride } from '../core/ride'
 import type { RiderPose } from '../core/sim'
 import type { Terrain } from '../core/terrain'
+import {
+  SKIER_SCALE,
+  drawSkier,
+  riderCentre,
+  silhouette,
+  skierPixels,
+  skierRotation,
+  type Ink,
+  type SkierColors,
+} from './skier'
 
 export type Palette = { fg: string; muted: string; accent: string; bg: string }
 
@@ -71,17 +81,17 @@ function drawSparks(ctx: CanvasRenderingContext2D, v: View, sparks: Spark[], pal
   for (const p of sparks) {
     const t = p.age / p.life
     if (p.puff) {
-      ctx.fillStyle = palette.muted
-      ctx.globalAlpha = v.riderAlpha * 0.22 * (1 - t) * Math.min(1, t * 8)
-      ctx.beginPath()
-      ctx.arc(
-        screenX(v, p.x),
-        screenY(v, p.y),
-        lerp(3, 16, t) * Math.max(0.6, v.scale),
-        0,
-        Math.PI * 2
+      // A soft cloud that grows and thins: no hard edge, so puffs that
+      // overlap blend into one plume instead of a stack of discs.
+      const r = lerp(6, 28, 1 - (1 - t) ** 2) * Math.max(0.6, v.scale)
+      ctx.globalAlpha = v.riderAlpha * 0.75 * (1 - t) * Math.min(1, t * 6)
+      ctx.drawImage(
+        glowImage(palette.muted),
+        screenX(v, p.x) - r,
+        screenY(v, p.y) - r,
+        r * 2,
+        r * 2
       )
-      ctx.fill()
       continue
     }
     const size = p.snow ? Math.max(1.5, 3.5 * (1 - t)) : Math.max(2, 8 * v.scale * (1 - t))
@@ -94,10 +104,11 @@ function drawSparks(ctx: CanvasRenderingContext2D, v: View, sparks: Spark[], pal
 
 // ---------- Flow: ring bursts and speed streaks ----------
 
-/** A ring that bursts out from where Flow began. */
+/**
+ * A ring that bursts out from the skier. It moves with the skier: a ring left
+ * where it started stays behind on the ground as the camera follows the ride.
+ */
 export type Ring = {
-  x: number
-  y: number
   age: number
   life: number
   delay: number
@@ -110,7 +121,17 @@ export function stepRings(rings: Ring[], dt: number): Ring[] {
   return rings.filter((r) => r.age < r.delay + r.life)
 }
 
-function drawRings(ctx: CanvasRenderingContext2D, v: View, rings: Ring[], palette: Palette) {
+function drawRings(
+  ctx: CanvasRenderingContext2D,
+  v: View,
+  rings: Ring[],
+  at: RiderPose,
+  palette: Palette
+) {
+  if (!rings.length) return
+  const c = riderCentre(at)
+  const x = screenX(v, c.x)
+  const y = screenY(v, c.y)
   ctx.save()
   ctx.strokeStyle = palette.accent
   for (const r of rings) {
@@ -120,7 +141,7 @@ function drawRings(ctx: CanvasRenderingContext2D, v: View, rings: Ring[], palett
     ctx.globalAlpha = v.riderAlpha * (1 - t)
     ctx.lineWidth = lerp(3, 0.5, t)
     ctx.beginPath()
-    ctx.arc(screenX(v, r.x), screenY(v, r.y), 12 + eased * (r.reach ?? 150), 0, Math.PI * 2)
+    ctx.arc(x, y, 12 + eased * (r.reach ?? 150), 0, Math.PI * 2)
     ctx.stroke()
   }
   ctx.restore()
@@ -158,7 +179,72 @@ function drawStreaks(
   ctx.restore()
 }
 
+// ---------- Snow in Flow ----------
+
+/** A snowflake rushing past in Flow, in screen pixels. `z` is depth: over 1 is in front of the skier. */
+export type Flake = { x: number; y: number; z: number }
+
+/** Short streaks along the way the snow moves: the speed of Flow. */
+function drawFlakes(
+  ctx: CanvasRenderingContext2D,
+  flakes: Flake[],
+  palette: Palette,
+  alpha: number,
+  front: boolean
+) {
+  if (alpha <= 0.01 || !flakes.length) return
+  ctx.save()
+  ctx.strokeStyle = palette.muted
+  ctx.lineCap = 'round'
+  for (const f of flakes) {
+    if (f.z > 1 !== front) continue
+    const len = 3 + 10 * f.z
+    ctx.globalAlpha = alpha * (0.2 + 0.25 * f.z)
+    ctx.lineWidth = 1 + 1.2 * f.z
+    ctx.beginPath()
+    ctx.moveTo(f.x, f.y)
+    ctx.lineTo(f.x + len, f.y - len * 0.18)
+    ctx.stroke()
+  }
+  ctx.restore()
+}
+
 // ---------- Ground ----------
+
+/**
+ * A shadow on the ground under the skier in the air, smaller and fainter the
+ * higher it flies: it shows how high a jump is, and where it comes down.
+ */
+function drawAirShadow(
+  ctx: CanvasRenderingContext2D,
+  v: View,
+  ride: Ride,
+  at: RiderPose,
+  palette: Palette
+) {
+  if (ride.status !== 'riding' || ride.rider.grounded || v.riderAlpha <= 0.01) return
+  const ground = ride.terrain.heightAt(at.x)
+  const height = at.y - ground
+  if (height <= 4) return
+  const k = Math.min(1, Math.max(0, 1 - height / 700))
+  const S = RIDER_SIZE * SKIER_SCALE * v.scale
+  // Along the slope under the skier, as it is drawn on screen.
+  const t = ride.terrain
+  const slope = Math.atan2(
+    screenY(v, t.heightAt(at.x + 5)) - screenY(v, t.heightAt(at.x - 5)),
+    screenX(v, at.x + 5) - screenX(v, at.x - 5)
+  )
+  // A soft light in the ink colour, squashed flat: it fades at every edge,
+  // so it reads as a shadow, not a bar.
+  const rx = S * (0.5 + 0.3 * k)
+  const ry = 3 + 4 * k
+  ctx.save()
+  ctx.translate(screenX(v, at.x), screenY(v, ground))
+  ctx.rotate(slope)
+  ctx.globalAlpha = v.riderAlpha * (0.45 + 0.55 * k) * Math.min(1, (height - 4) / 20)
+  ctx.drawImage(glowImage(palette.fg), -rx, -ry, rx * 2, ry * 2)
+  ctx.restore()
+}
 
 function drawTerrain(ctx: CanvasRenderingContext2D, v: View, terrain: Terrain, palette: Palette) {
   ctx.strokeStyle = palette.fg
@@ -178,16 +264,7 @@ function drawTerrain(ctx: CanvasRenderingContext2D, v: View, terrain: Terrain, p
 
 // ---------- The skier ----------
 
-/** About the middle of the skier, which stands on the ground (or flies) at the rider's point. */
-export function riderCentre(r: RiderPose): { x: number; y: number } {
-  const half = RIDER_SIZE / 2
-  return { x: r.x - Math.sin(r.angle) * half, y: r.y + Math.cos(r.angle) * half }
-}
-
-type Pt = [number, number]
-
-/** The skier is drawn larger than the physics size, so the figure reads clearly. */
-const SKIER_SCALE = 1.5
+export { riderCentre }
 
 /** Live look settings, so the dev tuning panel can switch them mid-ride. */
 export const LOOK = {
@@ -195,125 +272,40 @@ export const LOOK = {
   boost: 1,
 }
 
-/** The skier's colours. One colour for all of them gives a silhouette (the ghost). */
-type SkierColors = {
-  /** Pants, boots, gloves, skis or board, poles, goggles. */
-  ink: string
-  /** The jacket or suit, and the helmet or hat. */
-  jacket: string
-  helmet: string
-  /** Glints and the race bib: the page colour. */
-  lens: string
-  /** The scarf that streams in the wind. */
-  scarf: string
-}
-
-const silhouette = (c: string): SkierColors => ({
-  ink: c,
-  jacket: c,
-  helmet: c,
-  lens: 'transparent',
-  scarf: c,
-})
-
-/** Drawing tools in the skier's local units: x forward, y up, boots on the ground at 0. */
-type Pen = {
-  /**
-   * A joint between its standing and tucked positions, and then toward its
-   * position in flight (when given) as the skier flies.
-   */
-  at: (stand: Pt, tuck: Pt, fly?: Pt) => Pt
-  /** How far into the flying pose, 0 on the ground to 1 high in a jump. */
-  flying: number
-  line: (pts: Pt[], width: number, color: string, alpha?: number) => void
-  dot: (pt: Pt, r: number, color: string) => void
-  /** An oval, `rx` along x and `ry` along y. */
-  oval: (pt: Pt, rx: number, ry: number, color: string) => void
-  /** Goggles across the front of a round (or oval) head, kept inside it. */
-  goggles: (head: Pt, r: number, colors: SkierColors, ry?: number) => void
-  /** The scarf, streaming back from `neck` with speed. */
-  streamer: (neck: Pt, color: string) => void
-}
-
-/**
- * The skis: one long line with an upturned tip. In
- * flight they slide forward under the boots, like a ski jumper's, so the
- * tips reach past the head.
- */
-function skis(pen: Pen, colors: SkierColors) {
-  const ahead = 0.3 * pen.flying
-  const pts: Pt[] = [
-    [-0.78 + ahead, 0.035],
-    [0.7 + ahead, 0.035],
-    [0.85 + ahead, 0.14],
-  ]
-  pen.line(pts, 0.06, colors.ink)
-}
-
-/** The pole from the hand to its tip, with a basket near the tip. */
-function pole(pen: Pen, hand: Pt, tip: Pt, colors: SkierColors) {
-  pen.line([hand, tip], 0.03, colors.ink)
-  const dx = hand[0] - tip[0]
-  const dy = hand[1] - tip[1]
-  const l = Math.hypot(dx, dy) || 1
-  const b: Pt = [tip[0] + (dx / l) * 0.08, tip[1] + (dy / l) * 0.08]
-  pen.line(
-    [
-      [b[0] - (dy / l) * 0.05, b[1] + (dx / l) * 0.05],
-      [b[0] + (dy / l) * 0.05, b[1] - (dx / l) * 0.05],
-    ],
-    0.025,
-    colors.ink
-  )
-}
-
-/**
- * The skier, a racer: a sleek blue suit, an oval race helmet with goggles, a scarf,
- * a race bib, and poles tucked back in a deep egg tuck.
- */
-function skier(pen: Pen, c: SkierColors) {
-  // In flight: legs straight, the body laid forward over the skis, arms back
-  // along the sides, poles trailing.
-  const knee = pen.at([0.2, 0.42], [0.36, 0.27], [0.29, 0.18])
-  const hip = pen.at([-0.03, 0.68], [-0.12, 0.38], [0.55, 0.25])
-  const shoulder = pen.at([0.17, 0.98], [0.36, 0.56], [0.88, 0.35])
-  const head = pen.at([0.27, 1.17], [0.58, 0.64], [1.06, 0.42])
-  const neck = pen.at([0.21, 1.06], [0.47, 0.6], [0.97, 0.38])
-  const elbow = pen.at([0.34, 0.78], [0.44, 0.4], [0.64, 0.36])
-  const hand = pen.at([0.5, 0.74], [0.62, 0.48], [0.34, 0.33])
-  const tip = pen.at([-0.36, 0.04], [-0.62, 0.5], [-0.48, 0.2])
-  const ankle: Pt = [0.02, 0.1]
-  pen.streamer(neck, c.scarf)
-  pole(pen, hand, tip, c)
-  pen.line(
-    [[ankle[0] - 0.08, ankle[1]], [knee[0] - 0.07, knee[1] + 0.02], hip],
-    0.14,
-    c.jacket,
-    0.7
-  )
-  skis(pen, c)
-  pen.line(
-    [
-      [ankle[0] - 0.1, 0.09],
-      [ankle[0] + 0.12, 0.09],
-    ],
-    0.11,
-    c.ink
-  )
-  pen.line([ankle, knee, hip], 0.15, c.jacket)
-  pen.line([hip, shoulder], 0.27, c.jacket)
-  // The race bib: a pale patch on the suit.
-  const mid = (t: number): Pt => [
-    hip[0] + (shoulder[0] - hip[0]) * t,
-    hip[1] + (shoulder[1] - hip[1]) * t,
-  ]
-  pen.line([mid(0.38), mid(0.66)], 0.13, c.lens)
-  pen.line([shoulder, elbow, hand], 0.1, c.jacket)
-  pen.dot(hand, 0.055, c.ink)
-  // A race helmet, longer than it is tall, over a chin, with goggles.
-  pen.dot([head[0] + 0.06, head[1] - 0.09], 0.06, c.jacket)
-  pen.oval(head, 0.16, 0.125, c.helmet)
-  pen.goggles(head, 0.16, c, 0.125)
+/** The skier figure (skier.ts) drawn with Canvas 2D. */
+function canvasInk(ctx: CanvasRenderingContext2D): Ink {
+  return {
+    line(pts, width, color, alpha) {
+      ctx.globalAlpha = alpha
+      ctx.strokeStyle = color
+      ctx.lineWidth = width
+      ctx.beginPath()
+      pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)))
+      ctx.stroke()
+    },
+    dot([x, y], r, color, alpha) {
+      ctx.globalAlpha = alpha
+      ctx.fillStyle = color
+      ctx.beginPath()
+      ctx.arc(x, y, r, 0, Math.PI * 2)
+      ctx.fill()
+    },
+    oval([x, y], rx, ry, color, alpha) {
+      ctx.globalAlpha = alpha
+      ctx.fillStyle = color
+      ctx.beginPath()
+      ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2)
+      ctx.fill()
+    },
+    shape(pts, color, alpha) {
+      ctx.globalAlpha = alpha
+      ctx.fillStyle = color
+      ctx.beginPath()
+      pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)))
+      ctx.closePath()
+      ctx.fill()
+    },
+  }
 }
 
 /**
@@ -335,81 +327,17 @@ function drawSkierAt(
   fly = 0
 ) {
   if (alpha <= 0.01) return
-  const S = RIDER_SIZE * SKIER_SCALE * v.scale
-  const p = ([lx, ly]: Pt): [number, number] => [lx * S, -ly * S]
-  const pen: Pen = {
-    at(a, b, f) {
-      const x = lerp(a[0], b[0], tuck)
-      const y = lerp(a[1], b[1], tuck)
-      return f ? [lerp(x, f[0], fly), lerp(y, f[1], fly)] : [x, y]
-    },
-    flying: fly,
-    line(pts, width, color, a = 1) {
-      ctx.globalAlpha = alpha * a
-      ctx.strokeStyle = color
-      ctx.lineWidth = Math.max(1, width * S)
-      ctx.beginPath()
-      pts.forEach((pt, i) => (i ? ctx.lineTo(...p(pt)) : ctx.moveTo(...p(pt))))
-      ctx.stroke()
-      ctx.globalAlpha = alpha
-    },
-    dot(pt, r, color) {
-      ctx.fillStyle = color
-      ctx.beginPath()
-      ctx.arc(...p(pt), r * S, 0, Math.PI * 2)
-      ctx.fill()
-    },
-    oval(pt, rx, ry, color) {
-      ctx.fillStyle = color
-      ctx.beginPath()
-      ctx.ellipse(...p(pt), rx * S, ry * S, 0, 0, Math.PI * 2)
-      ctx.fill()
-    },
-    goggles(head, r, c, ry = r) {
-      // Kept inside the head's outline: a band that sticks out reads as a beak.
-      const [hx, hy] = p(head)
-      ctx.save()
-      ctx.beginPath()
-      ctx.ellipse(hx, hy, r * S, ry * S, 0, 0, Math.PI * 2)
-      ctx.clip()
-      ctx.fillStyle = c.ink
-      // The strap round the back, then the goggles across the front.
-      ctx.fillRect(hx - r * S, hy - 0.012 * S, r * S, 0.03 * S)
-      ctx.fillRect(hx - 0.01 * S, hy - 0.04 * S, (r + 0.02) * S, 0.085 * S)
-      ctx.fillStyle = c.lens
-      ctx.fillRect(hx + (r - 0.075) * S, hy - 0.025 * S, 0.035 * S, 0.025 * S)
-      ctx.restore()
-    },
-    streamer(neck, color) {
-      if (wind <= 0.05) return
-      const wave = Math.sin(time * 14) * 0.05 * wind
-      const wave2 = Math.sin(time * 14 - 1.3) * 0.08 * wind
-      const len = 0.4 + 0.45 * wind
-      pen.line(
-        [
-          neck,
-          [neck[0] - len * 0.5, neck[1] + 0.07 + wave],
-          [neck[0] - len, neck[1] + 0.06 + wave2],
-        ],
-        0.06,
-        color
-      )
-    },
-  }
   ctx.save()
-  ctx.globalAlpha = alpha
   ctx.translate(screenX(v, x), screenY(v, y))
-  // In flight the skis ride tips up against the line of flight, as a ski
-  // jumper's do; less while diving. Drawing only: landings grade the real angle.
-  ctx.rotate(-(angle + fly * (FLY_PITCH - 0.2 * tuck)))
+  ctx.rotate(skierRotation(angle, tuck, fly))
   ctx.lineCap = 'round'
   ctx.lineJoin = 'round'
-  skier(pen, colors)
+  drawSkier(canvasInk(ctx), skierPixels(v.scale), colors, { tuck, fly, wind, time, alpha })
   ctx.restore()
 }
 
 /** The skier in the page's colours. */
-const skierColors = (palette: Palette): SkierColors => ({
+export const skierColors = (palette: Palette): SkierColors => ({
   ink: palette.fg,
   jacket: palette.accent,
   helmet: palette.accent,
@@ -444,9 +372,6 @@ export function drawSkierPreview(
   }
   drawSkierAt(ctx, v, 0, 0, 0, 0.25, skierColors(palette), 1)
 }
-
-/** How far the skis pitch tips up in full flight, in radians. */
-const FLY_PITCH = 0.32
 
 function drawRider(
   ctx: CanvasRenderingContext2D,
@@ -604,6 +529,49 @@ function drawTrail(
  * with LOOK.boost 1, a soft round glow; the pulse ring is a Ring the engine
  * adds at the moment of the boost.
  */
+/** A CSS colour as [r, g, b]. The page tokens are oklch(): the browser paints one pixel, and we read it. */
+function rgbOf(css: string): [number, number, number] {
+  const c = document.createElement('canvas')
+  c.width = 1
+  c.height = 1
+  const ctx = c.getContext('2d', { willReadFrequently: true })
+  if (!ctx) return [94, 129, 172]
+  ctx.fillStyle = css
+  ctx.fillRect(0, 0, 1, 1)
+  const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data
+  return [r, g, b]
+}
+
+/**
+ * A soft round light in `css`, drawn once for each colour. The gradient
+ * fades to the same colour at no opacity: a fade to "transparent" passes
+ * through grey on the way.
+ */
+const glows = new Map<string, HTMLCanvasElement>()
+function glowImage(css: string): HTMLCanvasElement {
+  const known = glows.get(css)
+  if (known) return known
+  const size = 128
+  const c = document.createElement('canvas')
+  c.width = size
+  c.height = size
+  const ctx = c.getContext('2d')
+  if (ctx) {
+    const [r, g, b] = rgbOf(css)
+    const half = size / 2
+    const gradient = ctx.createRadialGradient(half, half, 0, half, half, half)
+    // Eased, so the light has no visible edge.
+    for (let i = 0; i <= 8; i++) {
+      const t = i / 8
+      gradient.addColorStop(t, `rgba(${r},${g},${b},${(0.42 * (1 - t) ** 2).toFixed(3)})`)
+    }
+    ctx.fillStyle = gradient
+    ctx.fillRect(0, 0, size, size)
+  }
+  glows.set(css, c)
+  return c
+}
+
 function drawBoost(
   ctx: CanvasRenderingContext2D,
   v: View,
@@ -619,16 +587,10 @@ function drawBoost(
     const S = RIDER_SIZE * SKIER_SCALE * v.scale
     const x = screenX(v, c.x)
     const y = screenY(v, c.y) - S * 0.15
-    // Stacked faint circles, not a gradient: a gradient to "transparent"
-    // passes through grey on the way.
+    const r = S * 1.1
     ctx.save()
-    ctx.fillStyle = palette.accent
-    ctx.globalAlpha = v.riderAlpha * 0.09 * fade
-    for (let k = 0; k < 5; k++) {
-      ctx.beginPath()
-      ctx.arc(x, y, S * (0.3 + 0.16 * k), 0, Math.PI * 2)
-      ctx.fill()
-    }
+    ctx.globalAlpha = v.riderAlpha * fade
+    ctx.drawImage(glowImage(palette.accent), x - r, y - r, r * 2, r * 2)
     ctx.restore()
   }
 }
@@ -708,44 +670,49 @@ function drawCue(ctx: CanvasRenderingContext2D, v: View, ride: Ride, palette: Pa
 
 // ---------- The scene ----------
 
-export function drawScene(
-  ctx: CanvasRenderingContext2D,
-  v: View,
-  scene: {
-    ride: Ride
-    /** Where to draw the rider: part-way between the last two physics steps. */
-    rider: RiderPose
-    trail: TrailPoint[]
-    pops: Pop[]
-    sparks: Spark[]
-    rings: Ring[]
-    streaks: Streak[]
-    ghost: GhostPose | null
-    /** 0 standing, 1 tucked: eased toward the button. */
-    tuck: number
-    /** 0 on the ground, 1 in full flight: follows the arc of a jump. */
-    fly?: number
-    /** 0 to 1: how strongly Flow shows (eases in and out). */
-    flow: number
-    palette: Palette
-    /** Show the valley cue: the mark in the snow where to let go. */
-    cue?: boolean
-  }
-) {
+/** Everything a renderer draws in one frame. */
+export type Scene = {
+  ride: Ride
+  /** Where to draw the rider: part-way between the last two physics steps. */
+  rider: RiderPose
+  trail: TrailPoint[]
+  pops: Pop[]
+  sparks: Spark[]
+  rings: Ring[]
+  streaks: Streak[]
+  /** Snow rushing past in Flow. */
+  flakes: Flake[]
+  ghost: GhostPose | null
+  /** 0 standing, 1 tucked: eased toward the button. */
+  tuck: number
+  /** 0 on the ground, 1 in full flight: follows the arc of a jump. */
+  fly?: number
+  /** 0 to 1: how strongly Flow shows (eases in and out). */
+  flow: number
+  palette: Palette
+  /** Show the valley cue: the mark in the snow where to let go. */
+  cue?: boolean
+}
+
+export function drawScene(ctx: CanvasRenderingContext2D, v: View, scene: Scene) {
   const { ride, palette } = scene
   drawStreaks(ctx, scene.streaks, palette, v.riderAlpha * Math.max(scene.flow, 0.4))
+  const snowAlpha = v.riderAlpha * scene.flow
+  drawFlakes(ctx, scene.flakes, palette, snowAlpha, false)
   ctx.save()
   ctx.beginPath()
   ctx.rect(v.clipL, 0, v.clipR - v.clipL, ctx.canvas.height)
   ctx.clip()
   drawTerrain(ctx, v, ride.terrain, palette)
   ctx.restore()
+  drawAirShadow(ctx, v, ride, scene.rider, palette)
   drawTrail(ctx, v, scene.trail, palette, scene.flow)
   if (scene.ghost) drawGhost(ctx, v, scene.ghost, palette)
-  drawRings(ctx, v, scene.rings, palette)
+  drawRings(ctx, v, scene.rings, scene.rider, palette)
   drawSparks(ctx, v, scene.sparks, palette)
   if (scene.cue) drawCue(ctx, v, ride, palette)
   drawBoost(ctx, v, ride, scene.rider, palette)
   drawRider(ctx, v, ride, scene.rider, scene.tuck, scene.fly ?? 0, palette)
+  drawFlakes(ctx, scene.flakes, palette, snowAlpha, true)
   drawPops(ctx, v, scene.rider, scene.pops, palette)
 }

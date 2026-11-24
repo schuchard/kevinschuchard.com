@@ -27,7 +27,17 @@ import { createInput, holdForStep } from '../core/input'
 import { afterRelease, cueOn, releaseWord, startCue } from '../core/cue'
 import { drawScene, type View } from './draw'
 import { followZoom, framing, type Framing } from './camera'
-import { celebrate, createEffects, followRider, pulse, say, snow, stepEffects } from './effects'
+import {
+  celebrate,
+  createEffects,
+  followRider,
+  pulse,
+  say,
+  shake,
+  shakeOffset,
+  snow,
+  stepEffects,
+} from './effects'
 import { readPalette } from './palette'
 import { readGhost, readRecord, saveGhost, writeRecord } from './storage'
 import { createSound } from './sound'
@@ -361,6 +371,20 @@ export function startEngine(o: EngineOptions): Engine {
   window.addEventListener('keydown', onKeyDown)
   window.addEventListener('keyup', onKeyUp)
   window.addEventListener('blur', onBlur)
+
+  // ---------- The mouse pointer ----------
+  // With a mouse, the pointer hides when a ride starts, and shows again when
+  // the mouse moves. A touch screen has no pointer to hide.
+  const root = o.canvas.parentElement
+  const mouse = window.matchMedia('(pointer: fine)').matches
+  function hidePointer(hide: boolean) {
+    root?.classList.toggle('is-pointer-hidden', hide)
+  }
+  function onMouseMove(e: PointerEvent) {
+    // Moves of 0: the browser checking what is under a still pointer.
+    if (e.pointerType === 'mouse' && (e.movementX || e.movementY)) hidePointer(false)
+  }
+  window.addEventListener('pointermove', onMouseMove)
   window.addEventListener('resize', resize)
   window.addEventListener('pagehide', onPageHide)
   o.canvas.addEventListener('pointerdown', onPointerDown)
@@ -373,11 +397,12 @@ export function startEngine(o: EngineOptions): Engine {
 
   // ---------- Views ----------
   function playView(rise: number): View {
+    const [jx, jy] = shakeOffset(fx, performance.now() / 1000)
     return {
       ax: drawn.x,
       ay: camBase,
-      sx: W * fit.riderAt,
-      sy: fit.base,
+      sx: W * fit.riderAt + jx,
+      sy: fit.base + jy,
       scale: zoom,
       rise,
       clipL: 0,
@@ -489,9 +514,11 @@ export function startEngine(o: EngineOptions): Engine {
       } else if (ev.type === 'land') {
         if (ev.jump > 3) {
           sound.play(ev.thud ? { type: 'case' } : { type: 'land', jump: ev.jump })
+          // The camera feels the landing: a hard one most, a long clean one a little.
+          if (!o.reducedMotion) shake(fx, ev.thud ? 0.9 : Math.min(0.6, ev.jump / 60))
           if (ev.clean) {
             sound.play({ type: 'clean' })
-            pulse(fx, ride)
+            pulse(fx)
           }
           const r = ride.rider
           for (let i = 0; i < (ev.clean ? 18 : 9); i++) snow(fx, ride, r.x, r.y, r.speed, true)
@@ -517,17 +544,18 @@ export function startEngine(o: EngineOptions): Engine {
         if (ev.grade === 'perfect') {
           say(fx, chained('Perfect'))
           sound.play({ type: 'perfect', chain: ride.chain })
-          pulse(fx, ride)
+          pulse(fx)
         } else if (ev.grade === 'good') {
           say(fx, word ?? 'Good')
           sound.play({ type: 'good' })
-          pulse(fx, ride)
+          pulse(fx)
         }
       }
     }
     if (flowStarted) {
       say(fx, 'Flow', true)
       celebrate(fx, ride)
+      if (!o.reducedMotion) shake(fx, 0.5)
       sound.play({ type: 'flow' })
     }
     // A Flow just ended: a new longest Flow?
@@ -631,6 +659,8 @@ export function startEngine(o: EngineOptions): Engine {
   let raf = 0
   /** The last frame was in play: the physics clock is running. */
   let playing = false
+  /** The ride's status at the last frame, to see a ride start. */
+  let lastStatus: RideStatus = 'ready'
   function frame(now: number) {
     raf = requestAnimationFrame(frame)
     const dt = clamp((now - last) / 1000, 0, 0.05)
@@ -647,6 +677,8 @@ export function startEngine(o: EngineOptions): Engine {
         handleEvents()
       })
       hold = ride.held
+      if (mouse && ride.status === 'riding' && lastStatus === 'ready') hidePointer(true)
+      lastStatus = ride.status
       drawn = pose(sim)
       // Left alone too long: the rider would ski on forever. Stop the ride.
       if (ride.status === 'riding' && ride.idle >= IDLE_LIMIT) endRide('idle')
@@ -656,6 +688,7 @@ export function startEngine(o: EngineOptions): Engine {
     } else {
       // Out of play, keep what the button is, but a tap does not start a ride.
       playing = false
+      lastStatus = ride.status
       hold = holdForStep(input, now, 0)
       drawn = pose(sim)
     }
@@ -686,6 +719,8 @@ export function startEngine(o: EngineOptions): Engine {
       sparks: fx.sparks,
       rings: fx.rings,
       streaks: fx.streaks,
+      // Falling snow in Flow; none with reduced motion.
+      flakes: o.reducedMotion ? [] : fx.flakes,
       // At the same moment as the drawn rider: part-way into the last step.
       ghost: ghostRun ? ghostAt(ghostRun, Math.max(0, ride.time - (1 - sim.alpha) * STEP)) : null,
       tuck,
@@ -742,6 +777,8 @@ export function startEngine(o: EngineOptions): Engine {
       window.removeEventListener('keydown', onKeyDown)
       window.removeEventListener('keyup', onKeyUp)
       window.removeEventListener('blur', onBlur)
+      window.removeEventListener('pointermove', onMouseMove)
+      hidePointer(false)
       window.removeEventListener('resize', resize)
       window.removeEventListener('pagehide', onPageHide)
       themeWatch.disconnect()
