@@ -13,6 +13,7 @@ import {
   type Pop,
   type Ring,
   type Spark,
+  type Flake,
   type Streak,
   type TrailPoint,
 } from './draw'
@@ -26,13 +27,27 @@ export type Effects = {
   sparks: Spark[]
   rings: Ring[]
   streaks: Streak[]
+  /** Snow that rushes past in Flow, in screen pixels. */
+  flakes: Flake[]
   /** Counters that give out snow and powder at a rate. */
   snowClock: number
   powderClock: number
+  /** How hard the camera shakes, 0 to 1. Fades fast. */
+  shake: number
 }
 
 export function createEffects(): Effects {
-  return { trail: [], pops: [], sparks: [], rings: [], streaks: [], snowClock: 0, powderClock: 0 }
+  return {
+    trail: [],
+    pops: [],
+    sparks: [],
+    rings: [],
+    streaks: [],
+    flakes: [],
+    snowClock: 0,
+    powderClock: 0,
+    shake: 0,
+  }
 }
 
 /** One word over the rider at a time: a new one replaces the last. */
@@ -72,10 +87,7 @@ function powder(fx: Effects, ride: Ride, x: number, y: number, speed: number) {
 /** The reward for reaching Flow: rings bursting out and a shower of sparks. */
 export function celebrate(fx: Effects, ride: Ride) {
   const c = riderCentre(ride.rider)
-  fx.rings.push(
-    { x: c.x, y: c.y, age: 0, life: 0.8, delay: 0 },
-    { x: c.x, y: c.y, age: 0, life: 0.9, delay: 0.14 }
-  )
+  fx.rings.push({ age: 0, life: 0.8, delay: 0 }, { age: 0, life: 0.9, delay: 0.14 })
   for (let i = 0; i < 36; i++) {
     const a = (i / 36) * Math.PI * 2
     const v = 160 + Math.random() * 260
@@ -91,10 +103,9 @@ export function celebrate(fx: Effects, ride: Ride) {
 }
 
 /** The pulse ring for the glow boost effect, at a good release or a clean landing. */
-export function pulse(fx: Effects, ride: Ride) {
+export function pulse(fx: Effects) {
   if (Math.round(LOOK.boost) !== 1) return
-  const c = riderCentre(ride.rider)
-  fx.rings.push({ x: c.x, y: c.y, age: 0, life: 0.45, delay: 0, reach: 45 })
+  fx.rings.push({ age: 0, life: 0.45, delay: 0, reach: 45 })
 }
 
 /** The effects that follow a riding rider each frame: the trail, snow, and Flow sparks. */
@@ -122,7 +133,9 @@ export function followRider(
       )
     }
     // A powder plume behind the skis: soft puffs that rise, spread, and fade.
-    fx.powderClock -= dt * (hold ? 30 : 16) * Math.min(1, r.speed / 700)
+    // More puffs the faster the skier goes, so they stay close enough to
+    // blend into one plume: at a fixed rate they spread out with speed.
+    fx.powderClock -= dt * (hold ? 30 : 16) * Math.min(3, r.speed / 700)
     while (fx.powderClock < 0) {
       fx.powderClock += 1
       powder(
@@ -152,8 +165,22 @@ export function followRider(
   }
 }
 
+/** Shakes the camera: `amount` 0 to 1. A stronger shake replaces a weaker one. */
+export function shake(fx: Effects, amount: number): void {
+  fx.shake = Math.max(fx.shake, Math.min(1, amount))
+}
+
+/** The camera offset for the shake now, in screen pixels. `time` is in seconds. */
+export function shakeOffset(fx: Effects, time: number): [number, number] {
+  if (fx.shake <= 0.001) return [0, 0]
+  // Squared, so a small shake is very small. Mostly up and down, like a landing.
+  const a = fx.shake * fx.shake * 9
+  return [Math.sin(time * 71) * a * 0.45, Math.sin(time * 53 + 1.7) * a]
+}
+
 /** Ages every effect by dt, and sends speed streaks across a W by H screen in Flow. */
 export function stepEffects(fx: Effects, dt: number, flow: boolean, W: number, H: number): void {
+  fx.shake *= Math.exp(-dt * 7)
   fx.pops = stepPops(fx.pops, dt)
   fx.sparks = stepSparks(fx.sparks, dt)
   fx.rings = stepRings(fx.rings, dt)
@@ -169,4 +196,34 @@ export function stepEffects(fx: Effects, dt: number, flow: boolean, W: number, H
     }
   }
   fx.streaks = stepStreaks(fx.streaks, dt)
+  stepFlakes(fx, dt, flow, W, H)
+}
+
+/**
+ * Snow in Flow: it fills in when Flow starts, rushes past, and stops coming
+ * when Flow ends. The flakes on screen then blow out on their own.
+ */
+function stepFlakes(fx: Effects, dt: number, flow: boolean, W: number, H: number) {
+  const want = flow ? Math.round(Math.min(50, Math.max(16, (W * H) / 30000))) : 0
+  while (fx.flakes.length < want) {
+    // The first ones start anywhere on screen; later ones come in from the right.
+    const anywhere = fx.flakes.length < want / 2
+    fx.flakes.push({
+      x: anywhere ? Math.random() * W : W + Math.random() * 60,
+      y: Math.random() * H,
+      z: 0.3 + Math.random() * 1.1,
+    })
+  }
+  for (const f of fx.flakes) {
+    f.x -= (250 + 450 * f.z) * dt
+    f.y += (60 + 50 * f.z) * dt
+  }
+  fx.flakes = fx.flakes.filter((f) => {
+    if (f.x > -20 && f.y < H + 20) return true
+    if (!flow) return false
+    // Back in from the right while Flow lasts.
+    f.x = W + Math.random() * 60
+    f.y = Math.random() * H * 0.9
+    return true
+  })
 }

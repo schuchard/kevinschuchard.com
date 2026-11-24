@@ -28,6 +28,10 @@
   background: var(--bg);
   opacity: 0;
 }
+.hl.is-pointer-hidden,
+.hl.is-pointer-hidden * {
+  cursor: none !important;
+}
 .hl.is-reduced .sl-backdrop {
   transition: opacity 0.15s;
 }
