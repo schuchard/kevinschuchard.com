@@ -13,6 +13,7 @@ import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import { getRouteApi, useNavigate, useRouter } from '@tanstack/react-router'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { connectAnalytics, track } from './analytics'
+import { setGameAsHomeScreenApp } from './home-screen'
 
 const load = () => import('../game/SnowLineGame')
 const loadPreview = () => import('../game/preview')
@@ -53,6 +54,9 @@ export function SnowLine() {
   useEffect(() => {
     if (isOpen) connectAnalytics()
   }, [isOpen])
+
+  // The game is open: Add to Home Screen saves the game, not the home page.
+  useEffect(() => (isOpen ? setGameAsHomeScreenApp() : undefined), [isOpen])
 
   // Arrived at /play-snowline (a link or a reload goes through /?play=true): show
   // /play-snowline in the address bar, so analytics count the visit as the game.
