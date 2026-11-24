@@ -4,6 +4,7 @@
 // the colour: a ring burst, sparks, speed streaks, and a blue trail.
 import type { GhostPose } from '../core/ghost'
 import { RIDER_SIZE, type Ride } from '../core/ride'
+import type { RiderPose } from '../core/sim'
 import type { Terrain } from '../core/terrain'
 
 export type Palette = { fg: string; muted: string; accent: string; bg: string }
@@ -178,8 +179,7 @@ function drawTerrain(ctx: CanvasRenderingContext2D, v: View, terrain: Terrain, p
 // ---------- The skier ----------
 
 /** About the middle of the skier, which stands on the ground (or flies) at the rider's point. */
-export function riderCentre(ride: Ride): { x: number; y: number } {
-  const r = ride.rider
+export function riderCentre(r: RiderPose): { x: number; y: number } {
   const half = RIDER_SIZE / 2
   return { x: r.x - Math.sin(r.angle) * half, y: r.y + Math.cos(r.angle) * half }
 }
@@ -452,6 +452,7 @@ function drawRider(
   ctx: CanvasRenderingContext2D,
   v: View,
   ride: Ride,
+  at: RiderPose,
   tuck: number,
   fly: number,
   palette: Palette
@@ -461,9 +462,9 @@ function drawRider(
   drawSkierAt(
     ctx,
     v,
-    r.x,
-    r.y,
-    r.angle,
+    at.x,
+    at.y,
+    at.angle,
     tuck,
     skierColors(palette),
     v.riderAlpha,
@@ -603,12 +604,18 @@ function drawTrail(
  * with LOOK.boost 1, a soft round glow; the pulse ring is a Ring the engine
  * adds at the moment of the boost.
  */
-function drawBoost(ctx: CanvasRenderingContext2D, v: View, ride: Ride, palette: Palette) {
+function drawBoost(
+  ctx: CanvasRenderingContext2D,
+  v: View,
+  ride: Ride,
+  at: RiderPose,
+  palette: Palette
+) {
   if (ride.boost <= 0 || ride.status !== 'riding' || v.riderAlpha <= 0.01) return
   const fade = Math.min(1, ride.boost / 0.4)
   if (Math.round(LOOK.boost) === 1) {
     // A glow: a soft round blue light behind the body, fading at the edge.
-    const c = riderCentre(ride)
+    const c = riderCentre(at)
     const S = RIDER_SIZE * SKIER_SCALE * v.scale
     const x = screenX(v, c.x)
     const y = screenY(v, c.y) - S * 0.15
@@ -643,12 +650,12 @@ export function stepPops(pops: Pop[], dt: number): Pop[] {
 function drawPops(
   ctx: CanvasRenderingContext2D,
   v: View,
-  ride: Ride,
+  at: RiderPose,
   pops: Pop[],
   palette: Palette
 ) {
-  const x = screenX(v, ride.rider.x)
-  const y = screenY(v, ride.rider.y) - RIDER_SIZE * SKIER_SCALE * v.scale * 1.4 - 10
+  const x = screenX(v, at.x)
+  const y = screenY(v, at.y) - RIDER_SIZE * SKIER_SCALE * v.scale * 1.4 - 10
   ctx.save()
   ctx.textAlign = 'center'
   ctx.textBaseline = 'bottom'
@@ -675,6 +682,8 @@ export function drawScene(
   v: View,
   scene: {
     ride: Ride
+    /** Where to draw the rider: part-way between the last two physics steps. */
+    rider: RiderPose
     trail: TrailPoint[]
     pops: Pop[]
     sparks: Spark[]
@@ -702,7 +711,7 @@ export function drawScene(
   if (scene.ghost) drawGhost(ctx, v, scene.ghost, palette)
   drawRings(ctx, v, scene.rings, palette)
   drawSparks(ctx, v, scene.sparks, palette)
-  drawBoost(ctx, v, ride, palette)
-  drawRider(ctx, v, ride, scene.tuck, scene.fly ?? 0, palette)
-  drawPops(ctx, v, ride, scene.pops, palette)
+  drawBoost(ctx, v, ride, scene.rider, palette)
+  drawRider(ctx, v, ride, scene.rider, scene.tuck, scene.fly ?? 0, palette)
+  drawPops(ctx, v, scene.rider, scene.pops, palette)
 }

@@ -1,8 +1,10 @@
-// A short set of physics sliders for Snow Line, shown only in the dev server.
+// A short set of physics sliders for Snow Line, shown only in the dev server on
+// localhost when this browser asks for them (see SnowLineGame), behind a gear
+// button (closed at first, so the game is in view).
 // Each slider writes straight into the live settings, so a change applies
 // mid-ride. Changes persist in this browser; "Copy changes" puts the changed
 // values on the clipboard so they can be made the defaults in code.
-import { useState, type CSSProperties } from 'react'
+import { useState, type CSSProperties, type PointerEvent } from 'react'
 import { FLOW, PHYSICS, RELEASE } from '../core/ride'
 import { LOOK } from './draw'
 import { SOUND } from './sound'
@@ -193,7 +195,7 @@ const show = (n: number, step: number) =>
   step >= 1 ? String(Math.round(n)) : String(+n.toFixed(3))
 
 export function TunePanel() {
-  const [open, setOpen] = useState(true)
+  const [open, setOpen] = useState(false)
   const [values, setValues] = useState<Record<string, number>>(() =>
     Object.fromEntries(SLIDERS.map((s) => [s.id, s.get()]))
   )
@@ -220,67 +222,80 @@ export function TunePanel() {
     })
   }
 
+  /** After a click, hand the keys back to the game: Space must not press a button. */
+  const giveBackKeys = (e: PointerEvent<HTMLElement>) => {
+    if (e.target instanceof HTMLElement) e.target.closest('button')?.blur()
+  }
+
   return (
-    <aside className="sl-tune" aria-label="Physics tuning">
-      {/* After a click, hand the keys back to the game: Space must not press a button. */}
-      <div
-        className="sl-tune-head"
-        onPointerUp={(e) => {
-          if (e.target instanceof HTMLButtonElement) e.target.blur()
-        }}
+    <>
+      <button
+        type="button"
+        className="sl-tune-gear"
+        aria-label={open ? 'Hide tuning' : 'Show tuning'}
+        aria-expanded={open}
+        aria-controls="sl-tune"
+        title="Tuning (dev only)"
+        onClick={() => setOpen(!open)}
+        onPointerUp={giveBackKeys}
       >
-        <button type="button" onClick={() => setOpen(!open)} aria-expanded={open}>
-          Tune {open ? '−' : '+'}
-        </button>
-        {open && (
-          <>
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <path
+            fill="currentColor"
+            d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.4-2.5 1a7.4 7.4 0 0 0-1.7-1L14.9 3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.4L6.4 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.4 2.5-1a7.4 7.4 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.4zM12.9 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"
+            transform="translate(-0.9 0)"
+          />
+        </svg>
+      </button>
+      {open && (
+        <aside id="sl-tune" className="sl-tune" aria-label="Physics tuning">
+          <div className="sl-tune-head" onPointerUp={giveBackKeys}>
             <button type="button" onClick={copy}>
               {copied ? 'Copied' : `Copy changes (${Object.keys(changed).length})`}
             </button>
             <button type="button" onClick={reset}>
               Reset
             </button>
-          </>
-        )}
-      </div>
-      {open &&
-        SLIDERS.map((s) => {
-          const v = values[s.id]
-          const def = DEFAULTS[s.id]
-          const changedNow = isChanged(s.id, v)
-          // Where the default sits on the track, as a share of its width.
-          const at = (def - s.min) / (s.max - s.min)
-          return (
-            <label key={s.id} className={changedNow ? 'is-changed' : undefined}>
-              <span>
-                {s.label}
-                <output>
-                  {show(v, s.step)}
-                  {changedNow && (
-                    <em>
-                      {' '}
-                      (default {show(def, s.step)}, {difference(v, def)})
-                    </em>
-                  )}
-                </output>
-              </span>
-              <span className="sl-tune-track" style={{ '--at': at } as CSSProperties}>
-                <input
-                  type="range"
-                  min={s.min}
-                  max={s.max}
-                  step={s.step}
-                  value={v}
-                  onChange={(e) => set(s, Number(e.currentTarget.value))}
-                  // After a drag, hand the keys back to the game.
-                  onPointerUp={(e) => e.currentTarget.blur()}
-                />
-                <i aria-hidden="true" title={`Default: ${show(def, s.step)}`} />
-              </span>
-              <small>{s.hint}</small>
-            </label>
-          )
-        })}
-    </aside>
+          </div>
+          {SLIDERS.map((s) => {
+            const v = values[s.id]
+            const def = DEFAULTS[s.id]
+            const changedNow = isChanged(s.id, v)
+            // Where the default sits on the track, as a share of its width.
+            const at = (def - s.min) / (s.max - s.min)
+            return (
+              <label key={s.id} className={changedNow ? 'is-changed' : undefined}>
+                <span>
+                  {s.label}
+                  <output>
+                    {show(v, s.step)}
+                    {changedNow && (
+                      <em>
+                        {' '}
+                        (default {show(def, s.step)}, {difference(v, def)})
+                      </em>
+                    )}
+                  </output>
+                </span>
+                <span className="sl-tune-track" style={{ '--at': at } as CSSProperties}>
+                  <input
+                    type="range"
+                    min={s.min}
+                    max={s.max}
+                    step={s.step}
+                    value={v}
+                    onChange={(e) => set(s, Number(e.currentTarget.value))}
+                    // After a drag, hand the keys back to the game.
+                    onPointerUp={(e) => e.currentTarget.blur()}
+                  />
+                  <i aria-hidden="true" title={`Default: ${show(def, s.step)}`} />
+                </span>
+                <small>{s.hint}</small>
+              </label>
+            )
+          })}
+        </aside>
+      )}
+    </>
   )
 }

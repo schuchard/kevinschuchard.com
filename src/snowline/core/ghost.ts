@@ -1,18 +1,23 @@
-// The ghost in Snow Line: a recording of your farthest ride on today's course,
-// played back as a faint square in later rides. A ghost only makes sense on
-// the course it was recorded on, so the course is the same all day (the seed
-// comes from the date) and a ghost keeps its seed. Pure, so tests can drive it.
-
-/** Samples per second. Playback interpolates between them. */
-export const GHOST_RATE = 20
+// The ghost in Snow Line: your farthest ride on a course, played back as a
+// faint skier in later rides. A ghost keeps only the presses: the physics
+// runs on a fixed clock (see sim.ts), so the same presses on the same course
+// replay the same ride, step for step. A ghost only makes sense on the course
+// it was recorded on, so it keeps its seed. Pure, so tests can drive it.
+import { STEP } from './sim'
+import { createRide, stepRide, type Ride } from './ride'
+import type { Terrain } from './terrain'
 
 export type Ghost = {
   seed: number
   /** How far the ride went, in metres. */
   distance: number
-  x: number[]
-  y: number[]
-  angle: number[]
+  /**
+   * The steps where the button changed, counted from the first step of the
+   * ride. The first is 0, the press that started it; then up, down, up...
+   */
+  presses: number[]
+  /** How many steps the ride lasted. */
+  steps: number
 }
 
 export type GhostPose = { x: number; y: number; angle: number; done: boolean }
@@ -33,64 +38,114 @@ export function courseSeed(date: Date, version = 0): number {
   return h >>> 0
 }
 
-export type Recorder = Ghost
+export type Recorder = { seed: number; presses: number[]; steps: number; held: boolean }
 
 export function startRecording(seed: number): Recorder {
-  return { seed, distance: 0, x: [], y: [], angle: [] }
+  return { seed, presses: [], steps: 0, held: false }
 }
 
-/** Adds a sample for every sample time up to `time` (seconds since the ride started). */
-export function record(
-  rec: Recorder,
-  time: number,
-  pose: { x: number; y: number; angle: number },
-  distance: number
-) {
-  rec.distance = distance
-  // The next sample time comes from the count, so rounding does not add up.
-  while (rec.x.length / GHOST_RATE <= time + 1e-9) {
-    rec.x.push(Math.round(pose.x * 10) / 10)
-    rec.y.push(Math.round(pose.y * 10) / 10)
-    rec.angle.push(Math.round(pose.angle * 1000) / 1000)
+/** Notes a step of the ride: call after every step. Steps before the ride starts are not kept. */
+export function record(rec: Recorder, ride: Ride): void {
+  if (ride.status !== 'riding') return
+  if (ride.held !== rec.held || rec.steps === 0) {
+    rec.presses.push(rec.steps)
+    rec.held = ride.held
   }
+  rec.steps++
 }
 
-/** The recording, ready to keep. */
-export function finishRecording(rec: Recorder): Ghost {
-  return { seed: rec.seed, distance: rec.distance, x: rec.x, y: rec.y, angle: rec.angle }
-}
-
-/** Where the ghost is `time` seconds into its ride. After its ride ended, it stays at the end. */
-export function ghostAt(ghost: Ghost, time: number): GhostPose | null {
-  const n = ghost.x.length
-  if (n === 0) return null
-  const at = Math.max(0, time) * GHOST_RATE
-  if (at >= n - 1) {
-    return { x: ghost.x[n - 1], y: ghost.y[n - 1], angle: ghost.angle[n - 1], done: true }
-  }
-  const i = Math.floor(at)
-  const t = at - i
-  // Turn the short way round between two angles.
-  let turn = ghost.angle[i + 1] - ghost.angle[i]
-  turn -= Math.PI * 2 * Math.round(turn / (Math.PI * 2))
+/** The recording, ready to keep, with the distance the ride reached. */
+export function finishRecording(rec: Recorder, ride: Ride): Ghost {
   return {
-    x: ghost.x[i] + (ghost.x[i + 1] - ghost.x[i]) * t,
-    y: ghost.y[i] + (ghost.y[i + 1] - ghost.y[i]) * t,
-    angle: ghost.angle[i] + turn * t,
-    done: false,
+    seed: rec.seed,
+    distance: ride.distance,
+    presses: [...rec.presses],
+    steps: rec.steps,
   }
 }
 
-/** Checks a ghost read back from storage. Anything malformed is no ghost. */
+/** A ghost playing: its own ride, stepped forward as time goes on. */
+export type GhostRun = {
+  ghost: Ghost
+  terrain: Terrain
+  ride: Ride
+  /** Steps run, and the next press to apply. */
+  steps: number
+  next: number
+  held: boolean
+  /** The rider before the last step, to draw between steps. */
+  before: { x: number; y: number; angle: number }
+}
+
+export function playGhost(ghost: Ghost, terrain: Terrain): GhostRun {
+  const ride = createRide(terrain)
+  const r = ride.rider
+  return {
+    ghost,
+    terrain,
+    ride,
+    steps: 0,
+    next: 0,
+    held: false,
+    before: { x: r.x, y: r.y, angle: r.angle },
+  }
+}
+
+function stepGhost(run: GhostRun) {
+  const { presses } = run.ghost
+  while (run.next < presses.length && presses[run.next] <= run.steps) {
+    run.held = run.next % 2 === 0
+    run.next++
+  }
+  const r = run.ride.rider
+  run.before = { x: r.x, y: r.y, angle: r.angle }
+  stepRide(run.ride, { hold: run.held }, STEP)
+  run.steps++
+}
+
+/**
+ * Where the ghost is `time` seconds into its ride, between steps. After its
+ * ride ended, it stays at the end. Going back in time (a new ride) starts it over.
+ */
+export function ghostAt(run: GhostRun, time: number): GhostPose | null {
+  const { ghost } = run
+  if (ghost.steps === 0) return null
+  // Ride time is added up step by step in floats: snap a time within a hair
+  // of a whole step onto that step.
+  let at = Math.max(0, time) / STEP
+  if (Math.abs(at - Math.round(at)) < 1e-6) at = Math.round(at)
+  const done = at >= ghost.steps
+  if (done) at = ghost.steps
+  // Between step n and step n + 1: run n + 1 steps, and draw part-way back.
+  const target = Math.min(Math.floor(at) + 1, ghost.steps)
+  if (target < run.steps) Object.assign(run, playGhost(ghost, run.terrain))
+  while (run.steps < target) stepGhost(run)
+  const a = run.before
+  const b = run.ride.rider
+  const t = done ? 1 : at - (run.steps - 1)
+  let turn = b.angle - a.angle
+  turn -= Math.PI * 2 * Math.round(turn / (Math.PI * 2))
+  return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, angle: a.angle + turn * t, done }
+}
+
+/**
+ * Checks a ghost read back from storage. Anything malformed is no ghost, and
+ * so is the old format, which kept positions instead of presses.
+ */
 export function parseGhost(value: unknown): Ghost | null {
   if (!value || typeof value !== 'object') return null
   const g = value as Record<string, unknown>
-  const numbers = (a: unknown): a is number[] =>
-    Array.isArray(a) && a.every((n) => typeof n === 'number' && Number.isFinite(n))
   if (typeof g.seed !== 'number' || typeof g.distance !== 'number') return null
-  if (!numbers(g.x) || !numbers(g.y) || !numbers(g.angle)) return null
-  if (g.x.length !== g.y.length || g.x.length !== g.angle.length) return null
-  return { seed: g.seed, distance: g.distance, x: g.x, y: g.y, angle: g.angle }
+  if (typeof g.steps !== 'number' || !Number.isInteger(g.steps) || g.steps < 0) return null
+  const steps = g.steps
+  const presses = g.presses
+  if (!Array.isArray(presses)) return null
+  const inOrder = presses.every(
+    (p, i) =>
+      Number.isInteger(p) && p >= 0 && p <= steps && (i === 0 || p > (presses[i - 1] as number))
+  )
+  if (!inOrder) return null
+  return { seed: g.seed, distance: g.distance, presses: presses as number[], steps }
 }
 
 /** How many courses keep a ghost: today's, and a few shared ones. */
