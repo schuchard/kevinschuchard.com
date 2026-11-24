@@ -118,7 +118,9 @@
   color: var(--fg-muted);
 }
 /* The distance changes every frame: a fixed slot, as wide as "99.9 km", so
-   the stats after it hold still. The Flow progress changes too; it goes last. */
+   the stats after it hold still. The Flow progress changes too; it goes last,
+   in a slot as wide as "Flow 99.9 s" and its bar, so the controls after it
+   hold still when Flow starts. */
 .sl-stats .sl-distance {
   min-width: 3.9em;
 }
@@ -126,6 +128,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  min-width: 10.5rem;
   color: var(--accent);
   font-weight: 700;
 }
@@ -145,7 +148,7 @@
 }
 /* In Flow: the time left, as a bar that runs down. */
 .sl-flow b {
-  width: 3rem;
+  width: 4.5rem;
   height: 3px;
   margin-left: 0.4rem;
   background: var(--accent);
@@ -225,7 +228,16 @@
 }
 /* Narrow: three short rows in place of a wrapped line. The name and Close,
    then the stats as small labels over their values, then the controls. The
-   one line needs about 75rem with the gutters, and more in Flow. */
+   one line needs about 80rem with the gutters, with all stats and Flow, once
+   the band below takes the key hints out. */
+@media (min-width: 80rem) and (max-width: 85.99rem) {
+  .sl-bar {
+    column-gap: 1.25rem;
+  }
+  .sl-bar kbd {
+    display: none;
+  }
+}
 @media (max-width: 79.99rem) {
   .sl-bar {
     gap: 0.5rem 1rem;
@@ -259,7 +271,20 @@
   .sl-stats .sl-distance {
     min-width: 4.5em;
   }
+  /* Nothing moves while you ride: a stat with no value yet keeps its slot,
+     and a value never breaks between its number and its unit. */
+  .sl-stat:has(> b:empty) {
+    display: flex;
+    visibility: hidden;
+  }
+  .sl-stat b {
+    white-space: nowrap;
+  }
+  /* The Flow progress has a line of its own, always there. With all four
+     stats, a phone has no room for it on their line. */
   .sl-stats span.sl-flow {
+    flex-basis: 100%;
+    order: 1;
     min-height: 1.35em;
   }
   .sl-theme,
