@@ -22,6 +22,7 @@ import {
 } from '../core/ghost'
 import { courseFromCode, todaysCourse, type Course } from '../core/course'
 import { createTerrain } from '../core/terrain'
+import { createInput, holdForStep, pushEdge } from '../core/input'
 import {
   LOOK,
   drawScene,
@@ -118,8 +119,16 @@ const SINK = 0.26
 const GROW = 0.5
 /** How far the page zooms in. */
 const ZOOM = 2.6
-/** The rider's place on screen, from the left. */
+/** The rider's place on screen, from the left, when the screen is wide enough. */
 const RIDER_AT = 0.28
+/**
+ * Never closer to the left than this. On a narrow screen the rider moves left
+ * to show more of the course ahead: seeing the next valley coming matters more
+ * than the snow behind.
+ */
+const RIDER_AT_MIN = 0.15
+/** The course to show ahead of the rider, in world units, when it fits. */
+const AHEAD = 1000
 const TRAIL = 90
 const STORE = {
   best: 'hairline:best',
@@ -188,6 +197,8 @@ export function startEngine(o: EngineOptions): Engine {
   /** The zoom with the rider near the ground. */
   let S = 1
   let base = 0
+  /** The rider's place on screen, from the left (see RIDER_AT). */
+  let riderAt = RIDER_AT
   function resize() {
     W = window.innerWidth
     H = window.innerHeight
@@ -198,8 +209,11 @@ export function startEngine(o: EngineOptions): Engine {
     // on a phone so the square is not tiny, and never more height than fits.
     // Close in, like the reference: the hills take about half the screen
     // height when the rider is on them. Phones show less course.
-    S = clamp(Math.min((H * 0.55) / 510, W / (W < 700 ? 900 : 1400)), 0.3, 2)
+    S = clamp(Math.min((H * 0.55) / 510, W / (W < 700 ? 1000 : 1400)), 0.3, 2)
     base = Math.round(H * 0.62)
+    // Keep AHEAD units of course in view ahead of the rider where the screen
+    // allows it. On a phone in portrait that moves the rider to RIDER_AT_MIN.
+    riderAt = clamp((W - AHEAD * S) / W, RIDER_AT_MIN, RIDER_AT)
   }
   resize()
   /** The zoom now: it pulls out when the rider flies high. */
@@ -285,9 +299,26 @@ export function startEngine(o: EngineOptions): Engine {
   // ---------- Input: one button ----------
   const keys = new Set<string>()
   let pointers = 0
-  // A tap can go down and up between two frames. Count it for one frame.
-  let tapped = false
-  const held = () => tapped || HOLD.some((c) => keys.has(c)) || pointers > 0
+  const down = () => HOLD.some((c) => keys.has(c)) || pointers > 0
+  // Each press and release goes on a timeline with the time it happened, so a
+  // release is graded where the rider was then, not at the next frame.
+  const input = createInput()
+  /** The button for the visuals (tuck, snow, sound): the last step's. */
+  let hold = false
+  /**
+   * When an event happened, on the same clock as the frame time. A browser
+   * with an old-style timestamp (or none) gets the time now.
+   */
+  function eventTime(e: Event): number {
+    const now = performance.now()
+    const t = e.timeStamp
+    return t > 0 && t <= now && now - t < 1000 ? t : now
+  }
+  /** Runs a change to the keys or pointers, and puts any change of the button on the timeline. */
+  function change(t: number, apply: () => void) {
+    apply()
+    pushEdge(input, t, down())
+  }
   /**
    * Keeps what this ride earned: the best run, the longest Flow if it ends in
    * Flow, and the ghost if it went farther than the last one. Then reports the
@@ -357,22 +388,20 @@ export function startEngine(o: EngineOptions): Engine {
     if (e.target instanceof HTMLInputElement) return
     if (e.metaKey || e.ctrlKey || e.altKey) return
     if (GAME_KEYS.has(e.code)) e.preventDefault()
-    if (HOLD.includes(e.code)) tapped = true
     if (!e.repeat) {
       if (e.code === 'KeyR') restart()
       else if (e.code === 'KeyM') o.onSoundKey()
     }
-    keys.add(e.code)
+    change(eventTime(e), () => keys.add(e.code))
   }
   function onKeyUp(e: KeyboardEvent) {
-    keys.delete(e.code)
+    change(eventTime(e), () => keys.delete(e.code))
   }
   function onPointerDown(e: PointerEvent) {
     sound.unlock()
     if (e.button !== 0) return
     o.canvas.setPointerCapture(e.pointerId)
-    pointers++
-    tapped = true
+    change(eventTime(e), () => pointers++)
   }
   // A touch on the canvas is a game input, not a page gesture: stop the long
   // press callout (copy, look up), the text loupe, and double-tap zoom on iOS.
@@ -383,12 +412,14 @@ export function startEngine(o: EngineOptions): Engine {
   function onNoDefault(e: Event) {
     e.preventDefault()
   }
-  function onPointerUp() {
-    pointers = Math.max(0, pointers - 1)
+  function onPointerUp(e: PointerEvent) {
+    change(eventTime(e), () => (pointers = Math.max(0, pointers - 1)))
   }
   function onBlur() {
-    keys.clear()
-    pointers = 0
+    change(performance.now(), () => {
+      keys.clear()
+      pointers = 0
+    })
   }
   window.addEventListener('keydown', onKeyDown)
   window.addEventListener('keyup', onKeyUp)
@@ -408,7 +439,7 @@ export function startEngine(o: EngineOptions): Engine {
     return {
       ax: ride.rider.x,
       ay: camBase,
-      sx: W * RIDER_AT,
+      sx: W * riderAt,
       sy: base,
       scale: zoom,
       rise,
@@ -426,7 +457,7 @@ export function startEngine(o: EngineOptions): Engine {
     const S0 = zoom / ZOOM
     const scale = S0 * ZOOM ** e
     const m = scale / S0
-    const sx = lerp(ox, W * RIDER_AT, e)
+    const sx = lerp(ox, W * riderAt, e)
     const sy = lerp(oy, base, e)
     if (o.page && pageBox) {
       o.page.style.transformOrigin = `${ox - pageBox.left}px ${oy - pageBox.top}px`
@@ -716,14 +747,17 @@ export function startEngine(o: EngineOptions): Engine {
     last = now
     phaseT += dt
 
-    const hold = held()
-    tapped = false
     if (phase === 'play') {
       // Split this frame's time into equal steps no longer than STEP. A fixed
       // step with a carry-over gives some frames one step and some two, which
       // shows as stutter, worst on 120 Hz screens.
       const steps = Math.max(1, Math.ceil(dt / STEP))
+      // The steps cover the time from the last frame to this one, so each
+      // takes the presses and releases that happened nearest its start.
+      const stepMs = (dt * 1000) / steps
+      const from = now - dt * 1000
       for (let i = 0; i < steps; i++) {
+        hold = holdForStep(input, from + i * stepMs, stepMs)
         stepRide(ride, { hold }, dt / steps)
         if (ride.status === 'riding') {
           record(recording, ride.time, ride.rider, ride.distance)
@@ -776,6 +810,8 @@ export function startEngine(o: EngineOptions): Engine {
         }
       }
       updateZoom(dt)
+    } else {
+      hold = holdForStep(input, now, 0)
     }
     // Continuous sounds follow the ride; silent outside play (zooming, resetting).
     sound.update({

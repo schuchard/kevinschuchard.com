@@ -4,11 +4,11 @@ The small game in the rule above the Timeline. It is its own domain, so it can m
 
 ## Layers
 
-| Folder   | What it is                                                                                                                                                                                                             | It can import                                             |
-| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| `core/`  | The rules: physics (`ride.ts`), hills (`terrain.ts`), courses and their codes (`course.ts`, `course-code.ts`), ghosts (`ghost.ts`), stats for analytics (`stats.ts`), the sound map (`sound-map.ts`). Pure and tested. | Only other `core/` modules.                               |
-| `game/`  | The browser game: the loop and camera (`engine.ts`), drawing (`draw.ts`), sound (`sound.ts`), the overlay (`HairlineGame.tsx`, `game.css`), and the dev tuning panel (`TunePanel.tsx`).                                | `core/`, React, and its own files. Nothing from the site. |
-| `embed/` | The link to this site: the trigger on the rule (`Hairline.tsx`, `trigger.css`), the address (`search.ts`), and the PostHog adapter (`analytics.ts`).                                                                   | Anything. It is the only layer that knows the site.       |
+| Folder   | What it is                                                                                                                                                                                                                                                    | It can import                                             |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| `core/`  | The rules: physics (`ride.ts`), hills (`terrain.ts`), courses and their codes (`course.ts`, `course-code.ts`), ghosts (`ghost.ts`), the button as a timeline (`input.ts`), stats for analytics (`stats.ts`), the sound map (`sound-map.ts`). Pure and tested. | Only other `core/` modules.                               |
+| `game/`  | The browser game: the loop and camera (`engine.ts`), drawing (`draw.ts`), sound (`sound.ts`), the overlay (`HairlineGame.tsx`, `game.css`), and the dev tuning panel (`TunePanel.tsx`).                                                                       | `core/`, React, and its own files. Nothing from the site. |
+| `embed/` | The link to this site: the trigger on the rule (`Hairline.tsx`, `trigger.css`), the address (`search.ts`), and the PostHog adapter (`analytics.ts`).                                                                                                          | Anything. It is the only layer that knows the site.       |
 
 `index.ts` is the public entry. The site imports only from `@/hairline`. ESLint enforces these rules (`eslint.config.js`).
 
