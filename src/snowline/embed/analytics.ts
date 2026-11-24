@@ -1,4 +1,4 @@
-// Hairline's product events on this site, sent through the PostHog instance
+// Snow Line's product events on this site, sent through the PostHog instance
 // that the site's Analytics component starts. The game only calls the `track`
 // it is given; this adapter is the site's. When analytics is off (no project
 // key, Do Not Track, or not loaded yet), nothing is sent.

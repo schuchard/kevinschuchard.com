@@ -1,4 +1,4 @@
-// The rider in Hairline: one button, and gravity you control. Holding the
+// The rider in Snow Line: one button, and gravity you control. Holding the
 // button makes gravity much stronger. On a downhill that is free speed. On an
 // uphill it costs speed, so you let go: the climb costs little, and the lip
 // throws you into the air. Speed keeps building with good timing, so the ride

@@ -32,12 +32,12 @@ export default tseslint.config(
       '@typescript-eslint/consistent-type-imports': 'error',
     },
   },
-  // Hairline is its own domain in src/hairline, kept ready to move into its
+  // Snow Line is its own domain in src/snowline, kept ready to move into its
   // own app. core is pure; game is the browser game and knows nothing of the
   // site; embed is the only part that knows the site. The site enters only
-  // through '@/hairline'.
+  // through '@/snowline'.
   {
-    files: ['src/hairline/core/**'],
+    files: ['src/snowline/core/**'],
     rules: {
       'no-restricted-imports': [
         'error',
@@ -45,7 +45,7 @@ export default tseslint.config(
           patterns: [
             {
               group: ['@/*', '@content/*', '../*', 'react', 'react-dom', '@tanstack/*'],
-              message: 'Hairline core is pure: it imports only other core modules.',
+              message: 'Snow Line core is pure: it imports only other core modules.',
             },
           ],
         },
@@ -53,7 +53,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ['src/hairline/game/**'],
+    files: ['src/snowline/game/**'],
     rules: {
       'no-restricted-imports': [
         'error',
@@ -62,7 +62,7 @@ export default tseslint.config(
             {
               group: ['@/*', '@content/*', '../embed/*', '@tanstack/*', 'posthog-js'],
               message:
-                'The Hairline game knows nothing of the site: it imports core, React, and its own files. The embed passes in what it needs.',
+                'The Snow Line game knows nothing of the site: it imports core, React, and its own files. The embed passes in what it needs.',
             },
           ],
         },
@@ -71,15 +71,15 @@ export default tseslint.config(
   },
   {
     files: ['src/**'],
-    ignores: ['src/hairline/**', 'src/routeTree.gen.ts'],
+    ignores: ['src/snowline/**', 'src/routeTree.gen.ts'],
     rules: {
       'no-restricted-imports': [
         'error',
         {
           patterns: [
             {
-              group: ['@/hairline/*', '**/hairline/*'],
-              message: "The site uses Hairline only through '@/hairline'.",
+              group: ['@/snowline/*', '**/snowline/*'],
+              message: "The site uses Snow Line only through '@/snowline'.",
             },
           ],
         },

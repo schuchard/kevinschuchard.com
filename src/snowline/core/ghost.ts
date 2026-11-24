@@ -1,4 +1,4 @@
-// The ghost in Hairline: a recording of your farthest ride on today's course,
+// The ghost in Snow Line: a recording of your farthest ride on today's course,
 // played back as a faint square in later rides. A ghost only makes sense on
 // the course it was recorded on, so the course is the same all day (the seed
 // comes from the date) and a ghost keeps its seed. Pure, so tests can drive it.

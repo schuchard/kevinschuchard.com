@@ -7,8 +7,8 @@ export function Hero() {
   return (
     <section className="sg-grid sg-hero">
       <h1>{site.name}</h1>
-      {/* The photo is a second way into Hairline, the game in the rule below. */}
-      <Avatar sizes={HERO_AVATAR_SIZES} data-hairline-trigger />
+      {/* The photo is a second way into Snow Line, the game in the rule below. */}
+      <Avatar sizes={HERO_AVATAR_SIZES} data-snowline-trigger />
       <div className="sg-hero-text">
         <p className="sg-intro">
           I lead engineering teams and shape how they work: the platforms they build on, the
