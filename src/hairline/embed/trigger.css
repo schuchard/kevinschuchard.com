@@ -1,0 +1,89 @@
+/*
+ * The way into Hairline: the rule above the Timeline is the button. Part of the
+ * page, so it loads with the site's CSS (app.css imports it). The game's own
+ * styles are in ../game/game.css and load with the game.
+ */
+/* The anchor sits on the rule with no height. The button is a band over the
+   rule and the empty space above it (the hero's bottom padding): on hover a
+   blue line grows from the pointer, "Ride the line" shows, and the skier
+   stands on the rule under the pointer. The photo (data-hairline-trigger)
+   does the same: the embed sets `is-hot` on the anchor for both. */
+.hl-anchor {
+  position: relative;
+  height: 0;
+  /* As tall as the hero's bottom padding (.sg-hero in site.css). */
+  --hl-reach: clamp(2.5rem, 4vw, 3rem);
+}
+.hl-trigger {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(-1 * var(--hl-reach));
+  z-index: 1;
+  height: calc(var(--hl-reach) + 9px);
+  cursor: pointer;
+}
+.hl-trigger:focus-visible {
+  outline: none;
+}
+.hl-trigger::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: var(--hl-reach);
+  height: 1px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: var(--hl-x, 50%) 0;
+  transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+/* The hint and the skier fade in and out gently. The skier drops onto the
+   rule from above as it fades in, and fades out where it stands: it goes back
+   up only once it is out of sight. */
+.hl-hint,
+.hl-skier {
+  opacity: 0;
+  transition:
+    opacity 0.6s ease,
+    transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+  pointer-events: none;
+}
+.hl-hint {
+  position: absolute;
+  right: 0;
+  bottom: 14px;
+  color: var(--fg-muted);
+  font-size: 0.8125rem;
+}
+/* The skier, standing on the rule under the pointer. */
+.hl-skier {
+  position: absolute;
+  bottom: 0;
+  left: var(--hl-x, 50%);
+  z-index: 1;
+  width: 54px;
+  height: 34px;
+  transform: translate(-50%, -8px);
+  transition:
+    opacity 0.6s ease,
+    transform 0s linear 0.6s;
+}
+/* One switch for all of it: `is-hot`, set by the embed on hover (the rule,
+   the band, or the photo) and on Tab focus, and cleared on leave and blur. */
+.hl-anchor.is-hot .hl-trigger::before {
+  transform: scaleX(1);
+}
+.hl-anchor.is-hot :is(.hl-hint, .hl-skier) {
+  opacity: 1;
+}
+.hl-anchor.is-hot .hl-skier {
+  transform: translate(-50%, 0);
+  /* While it shows, it trails the pointer: each move eases it toward the new
+     place, so it glides and settles instead of sticking to the cursor. */
+  transition:
+    opacity 0.6s ease,
+    transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1),
+    left 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+[data-hairline-trigger] {
+  cursor: pointer;
+}

@@ -58,7 +58,10 @@ export function llmsTxt({ posts, projects, talks, work }: LlmsInput) {
     '',
     '## Projects',
     '',
-    ...projects.map((p) => `- [${p.title}](${p.href}): ${p.description}`),
+    // A Project on this site has a path for its `href`: make it absolute.
+    ...projects.map(
+      (p) => `- [${p.title}](${p.href.startsWith('/') ? url(p.href) : p.href}): ${p.description}`
+    ),
     '',
     '## Talks',
     '',

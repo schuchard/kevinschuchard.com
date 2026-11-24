@@ -9,7 +9,7 @@ import {
   type TimelineKind,
   type TimelineView,
 } from '@/lib/timeline'
-import { ExternalLink } from './ExternalLink'
+import { SiteLink } from './SiteLink'
 
 const home = getRouteApi('/')
 
@@ -26,7 +26,7 @@ function EntryTitle({ entry }: { entry: TimelineEntry }) {
       </Link>
     )
   }
-  if (entry.href) return <ExternalLink href={entry.href}>{entry.title}</ExternalLink>
+  if (entry.href) return <SiteLink href={entry.href}>{entry.title}</SiteLink>
   return <>{entry.title}</>
 }
 

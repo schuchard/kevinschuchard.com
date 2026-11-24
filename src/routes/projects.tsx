@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { projects } from '@content/projects'
-import { ExternalLink } from '@/components/ExternalLink'
+import { SiteLink } from '@/components/SiteLink'
 import { PageHead, Section } from '@/components/Page'
 import { shortDate } from '@/lib/date'
 import { seo } from '@/lib/seo'
@@ -21,7 +21,7 @@ function Projects() {
               <time dateTime={p.created}>{shortDate(`${p.created}-01`, 'month')}</time>
               <div>
                 <h3>
-                  <ExternalLink href={p.href}>{p.title}</ExternalLink>
+                  <SiteLink href={p.href}>{p.title}</SiteLink>
                 </h3>
                 <p>{p.description}</p>
               </div>

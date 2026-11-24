@@ -15,6 +15,7 @@ import { Route as EventsRouteImport } from './routes/events'
 import { Route as FeedDotxmlRouteImport } from './routes/feed[.]xml'
 import { Route as LlmsFullDottxtRouteImport } from './routes/llms-full[.]txt'
 import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
+import { Route as PlayHairlineRouteImport } from './routes/play-hairline'
 import { Route as ProjectsRouteImport } from './routes/projects'
 import { Route as RssDotxmlRouteImport } from './routes/rss[.]xml'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
@@ -55,6 +56,11 @@ const LlmsFullDottxtRoute = LlmsFullDottxtRouteImport.update({
 const LlmsDottxtRoute = LlmsDottxtRouteImport.update({
   id: '/llms.txt',
   path: '/llms.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlayHairlineRoute = PlayHairlineRouteImport.update({
+  id: '/play-hairline',
+  path: '/play-hairline',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProjectsRoute = ProjectsRouteImport.update({
@@ -120,6 +126,7 @@ export interface FileRoutesByFullPath {
   '/feed.xml': typeof FeedDotxmlRoute
   '/llms-full.txt': typeof LlmsFullDottxtRoute
   '/llms.txt': typeof LlmsDottxtRoute
+  '/play-hairline': typeof PlayHairlineRoute
   '/projects': typeof ProjectsRoute
   '/rss.xml': typeof RssDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -139,6 +146,7 @@ export interface FileRoutesByTo {
   '/feed.xml': typeof FeedDotxmlRoute
   '/llms-full.txt': typeof LlmsFullDottxtRoute
   '/llms.txt': typeof LlmsDottxtRoute
+  '/play-hairline': typeof PlayHairlineRoute
   '/projects': typeof ProjectsRoute
   '/rss.xml': typeof RssDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -159,6 +167,7 @@ export interface FileRoutesById {
   '/feed.xml': typeof FeedDotxmlRoute
   '/llms-full.txt': typeof LlmsFullDottxtRoute
   '/llms.txt': typeof LlmsDottxtRoute
+  '/play-hairline': typeof PlayHairlineRoute
   '/projects': typeof ProjectsRoute
   '/rss.xml': typeof RssDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -180,6 +189,7 @@ export interface FileRouteTypes {
     | '/feed.xml'
     | '/llms-full.txt'
     | '/llms.txt'
+    | '/play-hairline'
     | '/projects'
     | '/rss.xml'
     | '/sitemap.xml'
@@ -199,6 +209,7 @@ export interface FileRouteTypes {
     | '/feed.xml'
     | '/llms-full.txt'
     | '/llms.txt'
+    | '/play-hairline'
     | '/projects'
     | '/rss.xml'
     | '/sitemap.xml'
@@ -218,6 +229,7 @@ export interface FileRouteTypes {
     | '/feed.xml'
     | '/llms-full.txt'
     | '/llms.txt'
+    | '/play-hairline'
     | '/projects'
     | '/rss.xml'
     | '/sitemap.xml'
@@ -238,6 +250,7 @@ export interface RootRouteChildren {
   FeedDotxmlRoute: typeof FeedDotxmlRoute
   LlmsFullDottxtRoute: typeof LlmsFullDottxtRoute
   LlmsDottxtRoute: typeof LlmsDottxtRoute
+  PlayHairlineRoute: typeof PlayHairlineRoute
   ProjectsRoute: typeof ProjectsRoute
   RssDotxmlRoute: typeof RssDotxmlRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
@@ -293,6 +306,13 @@ declare module '@tanstack/react-router' {
       path: '/llms.txt'
       fullPath: '/llms.txt'
       preLoaderRoute: typeof LlmsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/play-hairline': {
+      id: '/play-hairline'
+      path: '/play-hairline'
+      fullPath: '/play-hairline'
+      preLoaderRoute: typeof PlayHairlineRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/projects': {
@@ -382,6 +402,7 @@ const rootRouteChildren: RootRouteChildren = {
   FeedDotxmlRoute: FeedDotxmlRoute,
   LlmsFullDottxtRoute: LlmsFullDottxtRoute,
   LlmsDottxtRoute: LlmsDottxtRoute,
+  PlayHairlineRoute: PlayHairlineRoute,
   ProjectsRoute: ProjectsRoute,
   RssDotxmlRoute: RssDotxmlRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
