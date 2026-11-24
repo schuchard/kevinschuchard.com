@@ -6,6 +6,8 @@ import { useState, type CSSProperties } from 'react'
 import { FLOW, PHYSICS, RELEASE } from '../core/ride'
 import { LOOK } from './draw'
 import { SOUND } from './sound'
+// The panel's styles load with the panel, so production never has them.
+import './tune.css'
 
 type Settings = Record<string, number>
 const P = PHYSICS as unknown as Settings
