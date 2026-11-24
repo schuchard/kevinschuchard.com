@@ -51,11 +51,6 @@ const TunePanel =
     ? lazy(() => import('./TunePanel').then((m) => ({ default: m.TunePanel })))
     : null
 
-// PROTOTYPE, throwaway: the bar that switches the teaching cue variants. Dev server only.
-const PrototypeSwitcher = import.meta.env.DEV
-  ? lazy(() => import('./PrototypeSwitcher').then((m) => ({ default: m.PrototypeSwitcher })))
-  : null
-
 /** The status line: a lead, an optional note under it, and the two controls. */
 type Message = { lead: string; note?: string; steps?: boolean }
 
@@ -99,7 +94,7 @@ function showMessage(el: HTMLElement, m: Message | null, touch: boolean) {
     hold,
     part('span', '', 'on the way down'),
     part('b', '', 'Let go'),
-    part('span', '', 'on the way up')
+    part('span', '', 'at the bottom')
   )
   el.append(steps)
 }
@@ -401,11 +396,6 @@ export default function SnowLineGame({
         </button>
       </div>
       <p ref={message} className="sl-msg" aria-live="polite" />
-      {PrototypeSwitcher && (
-        <Suspense fallback={null}>
-          <PrototypeSwitcher />
-        </Suspense>
-      )}
       {TunePanel && (
         <Suspense fallback={null}>
           <TunePanel />

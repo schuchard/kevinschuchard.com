@@ -135,7 +135,11 @@ export type RideEvent =
   | { type: 'launch' }
   /** jump: the distance covered in the air, in metres. */
   | { type: 'land'; clean: boolean; thud: boolean; jump: number }
-  | { type: 'release'; grade: ReleaseGrade }
+  /**
+   * off: how far from the bottom of the valley the release was, in seconds.
+   * Below 0 is early (before the bottom), above 0 is late.
+   */
+  | { type: 'release'; grade: ReleaseGrade; off: number }
   | { type: 'flow' }
 
 export type Rider = {
@@ -399,6 +403,16 @@ function stepAir(ride: Ride, dt: number) {
  * release (on a crest, or with too short a hold): no grade.
  */
 export function gradeRelease(ride: Ride): ReleaseGrade | null {
+  return timeRelease(ride)?.grade ?? null
+}
+
+/**
+ * The valley a release here belongs to: the one just ahead on a downhill, or
+ * the one just behind on a climb. Null on a crest, or where the drop is a bump.
+ */
+export function releaseValley(
+  ride: Ride
+): { crest: { x: number; y: number }; valley: { x: number; y: number } } | null {
   const { terrain, rider: r } = ride
   const pts = terrain.points
   const i = terrain.indexAt(r.x)
@@ -416,18 +430,28 @@ export function gradeRelease(ride: Ride): ReleaseGrade | null {
     return null
   }
   if (crest.y - valley.y < RELEASE.minDrop) return null
+  return { crest, valley }
+}
+
+/** The grade of a release here, and how far from the bottom it is in seconds (below 0: early). */
+function timeRelease(ride: Ride): { grade: ReleaseGrade; off: number } | null {
+  const r = ride.rider
+  const found = releaseValley(ride)
+  if (!found) return null
+  const { crest, valley } = found
   const downhill = valley.x - crest.x
   const covered = (valley.x - Math.max(ride.holdFrom, crest.x)) / downhill
   if (covered < RELEASE.cover) return null
-  const off = Math.abs(r.x - valley.x) / Math.max(r.speed, 1)
-  if (off <= RELEASE.perfect) return 'perfect'
-  if (off <= RELEASE.good) return 'good'
-  return 'miss'
+  const off = (r.x - valley.x) / Math.max(r.speed, 1)
+  const away = Math.abs(off)
+  const grade = away <= RELEASE.perfect ? 'perfect' : away <= RELEASE.good ? 'good' : 'miss'
+  return { grade, off }
 }
 
 function release(ride: Ride) {
-  const grade = gradeRelease(ride)
-  if (!grade) return
+  const timing = timeRelease(ride)
+  if (!timing) return
+  const { grade, off } = timing
   const r = ride.rider
   if (grade === 'perfect') {
     r.speed = Math.min(topSpeed(ride), r.speed * RELEASE.perfectBoost)
@@ -441,7 +465,7 @@ function release(ride: Ride) {
   } else {
     broken(ride)
   }
-  ride.events.push({ type: 'release', grade })
+  ride.events.push({ type: 'release', grade, off })
 }
 
 /** Moves the ride forward by dt seconds. Mutates the ride, for speed in the game loop. */
