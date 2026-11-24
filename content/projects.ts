@@ -15,7 +15,7 @@ const unsorted: Project[] = [
   {
     title: 'Snow Line',
     description:
-      'A one-button skiing game in the line above the Timeline on the home page. Hold on the way down, let go on the way up. A new course every day.',
+      'A one-button skiing game. Hold on the way down, let go on the way up. A new course every day.',
     href: '/play-snowline',
     tech: ['React 19', 'Canvas', 'Web Audio', 'TypeScript'],
     created: '2026-11',
