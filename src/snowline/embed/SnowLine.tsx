@@ -78,7 +78,7 @@ export function SnowLine() {
 
   // ---------- The hint ----------
   // Hovering the rule (and the band above it) or the photo turns the rule
-  // blue from the pointer, shows "Ride the line", and stands the skier on the
+  // blue from the pointer, shows "Play Snow Line", and stands the skier on the
   // rule under the pointer. A class on the anchor, not React state: it
   // changes with every pointer move.
   const showHint = useCallback(
@@ -182,7 +182,7 @@ export function SnowLine() {
         ref={trigger}
         type="button"
         className="sl-trigger"
-        aria-label="Ride the line, a small game"
+        aria-label="Play Snow Line, a small game"
         onPointerEnter={(e) => {
           if (e.pointerType === 'mouse') showHint(e.clientX)
         }}
@@ -208,7 +208,7 @@ export function SnowLine() {
         }}
       >
         <span className="sl-hint" aria-hidden="true">
-          Ride the line
+          Play Snow Line
         </span>
       </button>
       <canvas ref={skier} className="sl-skier" aria-hidden="true" />
