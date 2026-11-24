@@ -1,4 +1,4 @@
-// Sound for Hairline: all synthesized with the Web Audio API, no files. Off
+// Sound for Snow Line: all synthesized with the Web Audio API, no files. Off
 // until the player turns it on (browsers only start audio after a click or a
 // key, and the toggle is that click).
 //

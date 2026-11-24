@@ -22,7 +22,7 @@ export function avatarPreload(sizes: string) {
   }
 }
 
-/** Extra attributes (such as `data-hairline-trigger`) go on the `<picture>`. */
+/** Extra attributes (such as `data-snowline-trigger`) go on the `<picture>`. */
 export function Avatar({
   sizes,
   ...rest

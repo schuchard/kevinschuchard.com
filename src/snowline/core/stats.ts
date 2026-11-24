@@ -1,4 +1,4 @@
-// Stats for Hairline: how a distance reads in the bar, and what one ride
+// Stats for Snow Line: how a distance reads in the bar, and what one ride
 // reports to analytics. Pure, so tests can pin it.
 import type { Ride } from './ride'
 
@@ -22,7 +22,7 @@ export type Records = { distance: number; jump: number; flow: number }
 export type RideEnd = 'restart' | 'close' | 'leave' | 'idle'
 
 /**
- * The properties of the `hairline_run` event, sent once when a ride ends.
+ * The properties of the `snowline_run` event, sent once when a ride ends.
  * Totals across all players (distance skied, runs) are sums of these in
  * PostHog; records are maxima.
  */
@@ -63,7 +63,7 @@ export function runProperties(
 /**
  * The text that goes with a shared course link: your records, then an
  * invitation to ride the course. Records at 0 are left out.
- * "My Hairline stats: best run 25.3 km, longest jump 96 m, longest flow 7.4 s. Ride the Nov 23 course:"
+ * "My Snow Line stats: best run 25.3 km, longest jump 96 m, longest flow 7.4 s. Ride the Nov 23 course:"
  */
 export function shareMessage(records: Records, courseLabel: string): string {
   const parts: string[] = []
@@ -72,6 +72,6 @@ export function shareMessage(records: Records, courseLabel: string): string {
   if (records.flow > 0) parts.push(`longest flow ${records.flow.toFixed(1)} s`)
   const invite = `Ride the ${courseLabel} course:`
   return parts.length
-    ? `My Hairline stats: ${parts.join(', ')}. ${invite}`
-    : `${invite.slice(0, -1)} on Hairline:`
+    ? `My Snow Line stats: ${parts.join(', ')}. ${invite}`
+    : `${invite.slice(0, -1)} on Snow Line:`
 }

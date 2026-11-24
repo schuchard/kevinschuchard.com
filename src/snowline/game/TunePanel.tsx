@@ -1,4 +1,4 @@
-// A short set of physics sliders for Hairline, shown only in the dev server.
+// A short set of physics sliders for Snow Line, shown only in the dev server.
 // Each slider writes straight into the live settings, so a change applies
 // mid-ride. Changes persist in this browser; "Copy changes" puts the changed
 // values on the clipboard so they can be made the defaults in code.
@@ -147,7 +147,7 @@ const SLIDERS: Slider[] = [
   },
 ]
 
-const STORE = 'hairline:tune2'
+const STORE = 'snowline:tune2'
 /** The values in code, captured before any saved changes are applied. */
 const DEFAULTS: Record<string, number> = Object.fromEntries(SLIDERS.map((s) => [s.id, s.get()]))
 
@@ -219,10 +219,10 @@ export function TunePanel() {
   }
 
   return (
-    <aside className="hl-tune" aria-label="Physics tuning">
+    <aside className="sl-tune" aria-label="Physics tuning">
       {/* After a click, hand the keys back to the game: Space must not press a button. */}
       <div
-        className="hl-tune-head"
+        className="sl-tune-head"
         onPointerUp={(e) => {
           if (e.target instanceof HTMLButtonElement) e.target.blur()
         }}
@@ -262,7 +262,7 @@ export function TunePanel() {
                   )}
                 </output>
               </span>
-              <span className="hl-tune-track" style={{ '--at': at } as CSSProperties}>
+              <span className="sl-tune-track" style={{ '--at': at } as CSSProperties}>
                 <input
                   type="range"
                   min={s.min}

@@ -1,0 +1,42 @@
+# Snow Line
+
+The small game in the rule above the Timeline. It was called Hairline until course version 8: `/play-hairline` redirects here, and saved bests under `hairline:` keys still load. It is its own domain, so it can move into its own app later. Everything it needs is in this folder.
+
+## Layers
+
+| Folder   | What it is                                                                                                                                                                                                             | It can import                                             |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| `core/`  | The rules: physics (`ride.ts`), hills (`terrain.ts`), courses and their codes (`course.ts`, `course-code.ts`), ghosts (`ghost.ts`), stats for analytics (`stats.ts`), the sound map (`sound-map.ts`). Pure and tested. | Only other `core/` modules.                               |
+| `game/`  | The browser game: the loop and camera (`engine.ts`), drawing (`draw.ts`), sound (`sound.ts`), the overlay (`SnowLineGame.tsx`, `game.css`), and the dev tuning panel (`TunePanel.tsx`).                                | `core/`, React, and its own files. Nothing from the site. |
+| `embed/` | The link to this site: the trigger on the rule (`Snow Line.tsx`, `trigger.css`), the address (`search.ts`), and the PostHog adapter (`analytics.ts`).                                                                  | Anything. It is the only layer that knows the site.       |
+
+`index.ts` is the public entry. The site imports only from `@/snowline`. ESLint enforces these rules (`eslint.config.js`).
+
+## Lazy loading
+
+- The home page loads only the embed: the trigger and its CSS (imported by `src/styles/app.css`). The trigger is the rule and the empty band above it. Any element with `data-snowline-trigger` (the hero photo) is a second way in: hover shows the same hint, a click opens the game.
+- Hover loads `game/preview.ts` (the skier for the hint) and starts loading the game.
+- `game/` loads on hover, focus, or click of the rule (`import('../game/SnowLineGame')`). `game.css` loads with it.
+
+## What the game gets from its host
+
+`SnowLineGame` takes these props, so it does not reach into the page:
+
+- `anchor`: the element on the rule where the zoom starts.
+- `page`: the element that zooms with the rule, or `null`.
+- `themeToggle`: an element for the bar, or nothing.
+- `track(event, props, leaving)`: sends product events, or nothing.
+- `course`: a course code from a link, or nothing for today's course.
+- `exit` and `onClosed`: the host asks the game to close, and the game reports when it has closed.
+
+The CSS uses the host's tokens: `--fg`, `--fg-muted`, `--bg`, `--accent`, `--border`, `--font-sans`. The game reads the `dark` class on `<html>` to update its colours.
+
+## Moving it into its own app
+
+1. Copy `core/` and `game/`.
+2. Write a new host in place of `embed/`: a full-screen page that renders `SnowLineGame` with `page={null}`, and defines the CSS tokens.
+3. Keep `COURSE_VERSION` and the course code format, so links and ghosts carry over.
+
+## Versioning
+
+Every change to Snow Line bumps `COURSE_VERSION` in `core/terrain.ts` by 1, in the same change. The version is part of every course code and seed: links from before a bump say the course has changed, and ghosts from the old version stop playing.

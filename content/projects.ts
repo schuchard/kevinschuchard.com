@@ -1,7 +1,7 @@
 export type Project = {
   title: string
   description: string
-  /** The project's site, or a path ("/play-hairline") for a page on this site. */
+  /** The project's site, or a path ("/play-snowline") for a page on this site. */
   href: string
   repo?: string
   tech: string[]
@@ -13,10 +13,10 @@ export type Project = {
 
 const unsorted: Project[] = [
   {
-    title: 'Hairline',
+    title: 'Snow Line',
     description:
       'A one-button skiing game hidden in the line above the Timeline on the home page. Hold on the way down, let go on the way up. A new course every day.',
-    href: '/play-hairline',
+    href: '/play-snowline',
     tech: ['React 19', 'Canvas', 'Web Audio', 'TypeScript'],
     created: '2026-11',
   },

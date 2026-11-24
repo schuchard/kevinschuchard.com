@@ -1,11 +1,11 @@
-// The way into Hairline, the game hidden in the rule above the Timeline. The
+// The way into Snow Line, the game hidden in the rule above the Timeline. The
 // rule is the button: hover it and it turns blue from the pointer outward.
 // The game code loads only on hover, focus, or click.
 //
-// The open game has its own address, /play-hairline, so analytics count it as a page
+// The open game has its own address, /play-snowline, so analytics count it as a page
 // with its own time on page. Opening it is not a navigation: the router sets
-// `play` on the home page and masks the URL as /play-hairline. Back closes the game.
-// A shared course adds `course` ("6-2026-11-23"): /play-hairline?course=… .
+// `play` on the home page and masks the URL as /play-snowline. Back closes the game.
+// A shared course adds `course` ("6-2026-11-23"): /play-snowline?course=… .
 //
 // This is the embed: the one place that knows the site (its router, page
 // wrapper, theme toggle, and analytics) and hands them to the game.
@@ -14,14 +14,14 @@ import { getRouteApi, useNavigate, useRouter } from '@tanstack/react-router'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { connectAnalytics, track } from './analytics'
 
-const load = () => import('../game/HairlineGame')
+const load = () => import('../game/SnowLineGame')
 const loadPreview = () => import('../game/preview')
 /** Other ways in, elsewhere on the page: hover shows the hint, a click opens the game. */
-const MORE_TRIGGERS = '[data-hairline-trigger]'
-const HairlineGame = lazy(load)
+const MORE_TRIGGERS = '[data-snowline-trigger]'
+const SnowLineGame = lazy(load)
 const home = getRouteApi('/')
 
-export function Hairline() {
+export function SnowLine() {
   const search = home.useSearch()
   const navigate = useNavigate()
   const router = useRouter()
@@ -34,13 +34,13 @@ export function Hairline() {
   const [opened, setOpened] = useState<{ originX: number } | null>(null)
   /** Closed, and waiting for the address to drop `play`. */
   const [dismissed, setDismissed] = useState(false)
-  /** We added the /play-hairline history entry, so closing can go back to the page before it. */
+  /** We added the /play-snowline history entry, so closing can go back to the page before it. */
   const pushed = useRef(false)
 
-  // Open from a click, or on arrival at /play-hairline (a link or a reload): then the
+  // Open from a click, or on arrival at /play-snowline (a link or a reload): then the
   // zoom starts from the middle of the rule.
   // Once the address has dropped `play`, the game can open from it again (a
-  // later link to /play-hairline in the same visit).
+  // later link to /play-snowline in the same visit).
   const [playBefore, setPlayBefore] = useState(search.play)
   if (playBefore !== search.play) {
     setPlayBefore(search.play)
@@ -54,20 +54,20 @@ export function Hairline() {
     if (isOpen) connectAnalytics()
   }, [isOpen])
 
-  // Arrived at /play-hairline (a link or a reload goes through /?play=true): show
-  // /play-hairline in the address bar, so analytics count the visit as the game.
+  // Arrived at /play-snowline (a link or a reload goes through /?play=true): show
+  // /play-snowline in the address bar, so analytics count the visit as the game.
   useEffect(() => {
-    if (search.play && window.location.pathname !== '/play-hairline') {
+    if (search.play && window.location.pathname !== '/play-snowline') {
       void navigate({
         to: '/',
         search: (prev) => prev,
         // A shared course stays in the address, so it can be shared again.
-        mask: { to: '/play-hairline', search: { course: search.course } },
+        mask: { to: '/play-snowline', search: { course: search.course } },
         replace: true,
         resetScroll: false,
         // The real location does not change, and the router skips a
         // navigation to the same place. New history state makes it apply.
-        state: (prev) => ({ ...prev, hairline: true }),
+        state: (prev) => ({ ...prev, snowLine: true }),
       })
     }
   }, [search.play, search.course, navigate])
@@ -82,7 +82,7 @@ export function Hairline() {
       if (!anchor) return
       const r = anchor.getBoundingClientRect()
       const x = Math.min(r.width - 24, Math.max(24, clientX - r.left))
-      anchor.style.setProperty('--hl-x', `${x}px`)
+      anchor.style.setProperty('--sl-x', `${x}px`)
       if (anchor.classList.contains('is-hot')) return
       // The skier trails the pointer only while the hint shows. Its first
       // place is set before that starts, so it does not glide in from the
@@ -100,7 +100,7 @@ export function Hairline() {
   const hideHint = useCallback(() => {
     if (!anchor) return
     // Fade out where it stands: stop the glide at its current place.
-    if (skier.current) anchor.style.setProperty('--hl-x', getComputedStyle(skier.current).left)
+    if (skier.current) anchor.style.setProperty('--sl-x', getComputedStyle(skier.current).left)
     anchor.classList.remove('is-hot')
   }, [anchor])
 
@@ -114,7 +114,7 @@ export function Hairline() {
       to: '/',
       // The rule always opens today's course.
       search: ({ course: _course, ...prev }) => ({ ...prev, play: true }),
-      mask: { to: '/play-hairline' },
+      mask: { to: '/play-snowline' },
       resetScroll: false,
     })
   }
@@ -173,11 +173,11 @@ export function Hairline() {
   }, [anchor, showHint, hideHint])
 
   return (
-    <div ref={setAnchor} className="hl-anchor">
+    <div ref={setAnchor} className="sl-anchor">
       <button
         ref={trigger}
         type="button"
-        className="hl-trigger"
+        className="sl-trigger"
         aria-label="Ride the line, a small game"
         onPointerEnter={(e) => {
           if (e.pointerType === 'mouse') showHint(e.clientX)
@@ -203,14 +203,14 @@ export function Hairline() {
           openGame(e.detail > 0 ? e.clientX : r.left + r.width / 2)
         }}
       >
-        <span className="hl-hint" aria-hidden="true">
+        <span className="sl-hint" aria-hidden="true">
           Ride the line
         </span>
       </button>
-      <canvas ref={skier} className="hl-skier" aria-hidden="true" />
+      <canvas ref={skier} className="sl-skier" aria-hidden="true" />
       {game && anchor && (
         <Suspense fallback={null}>
-          <HairlineGame
+          <SnowLineGame
             anchor={anchor}
             // The site's page wrapper zooms in with the rule.
             page={anchor.closest<HTMLElement>('.sg')}

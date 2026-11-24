@@ -1,4 +1,4 @@
-// The Hairline overlay: the canvas, a bar in the style of the site header, and
+// The Snow Line overlay: the canvas, a bar in the style of the site header, and
 // a status line. Loaded only when someone opens the game. The HUD text is set
 // straight on the elements by the game loop, so React does not render per frame.
 import { Suspense, lazy, useEffect, useRef, useState, type ReactNode } from 'react'
@@ -8,12 +8,14 @@ import { startEngine, type Engine, type Hud, type Track } from './engine'
 import './game.css'
 import { formatDistance, shareMessage, type Records } from '../core/stats'
 
-const SOUND_KEY = 'hairline:sound'
+const SOUND_KEY = 'snowline:sound'
 
 /** Sound is off unless this browser turned it on before. */
 function readSoundOn(): boolean {
   try {
-    return window.localStorage.getItem(SOUND_KEY) === 'on'
+    const store = window.localStorage
+    // 'hairline:sound' is the key from before the rename.
+    return (store.getItem(SOUND_KEY) ?? store.getItem('hairline:sound')) === 'on'
   } catch {
     return false
   }
@@ -63,11 +65,11 @@ function showMessage(el: HTMLElement, m: Message | null, touch: boolean) {
   }
   el.replaceChildren()
   if (!m) return
-  el.append(part('span', 'hl-msg-lead', m.lead))
-  if (m.note) el.append(part('span', 'hl-msg-note', m.note))
+  el.append(part('span', 'sl-msg-lead', m.lead))
+  if (m.note) el.append(part('span', 'sl-msg-note', m.note))
   if (!m.steps) return
   // Two rows, the action on the left and when on the right.
-  const steps = part('span', 'hl-msg-steps')
+  const steps = part('span', 'sl-msg-steps')
   // A key to hold on a keyboard; on a touch screen, the screen itself.
   const hold = part('b', '', touch ? 'Touch and hold' : 'Hold')
   if (!touch) hold.append(' ', part('kbd', '', 'Space'))
@@ -82,9 +84,9 @@ function showMessage(el: HTMLElement, m: Message | null, touch: boolean) {
 
 /** The address of a course, to share. */
 const courseLink = (code: string) =>
-  `${window.location.origin}/play-hairline?course=${encodeURIComponent(code)}`
+  `${window.location.origin}/play-snowline?course=${encodeURIComponent(code)}`
 
-export default function HairlineGame({
+export default function SnowLineGame({
   anchor,
   page,
   originX,
@@ -252,7 +254,7 @@ export default function HairlineGame({
     try {
       // A phone has a share sheet; elsewhere, copy the message and the link.
       if (touch && navigator.share) {
-        await navigator.share({ title: 'Hairline', text, url })
+        await navigator.share({ title: 'Snow Line', text, url })
         return
       }
       await navigator.clipboard.writeText(`${text} ${url}`)
@@ -280,22 +282,22 @@ export default function HairlineGame({
       className="hl"
       role="dialog"
       aria-modal="true"
-      aria-label="Hairline, a small game"
+      aria-label="Snow Line, a small game"
       tabIndex={-1}
       data-phase="intro"
     >
-      <div ref={backdrop} className="hl-backdrop" />
-      <canvas ref={canvas} className="hl-canvas" aria-hidden="true" />
-      <div ref={bar} className="hl-bar">
-        <p className="hl-title">
+      <div ref={backdrop} className="sl-backdrop" />
+      <canvas ref={canvas} className="sl-canvas" aria-hidden="true" />
+      <div ref={bar} className="sl-bar">
+        <p className="sl-title">
           <span aria-hidden="true" />
-          Hairline
-          <span ref={courseLabel} className="hl-course" />
+          Snow Line
+          <span ref={courseLabel} className="sl-course" />
         </p>
         {/* A click copies your stats and a link to this course. */}
         <button
           type="button"
-          className="hl-stats"
+          className="sl-stats"
           title="Copy your stats and a link to this course"
           aria-label="Copy your stats and a link to this course"
           data-shared={shared?.from === 'stats' ? shared.result : undefined}
@@ -305,19 +307,19 @@ export default function HairlineGame({
             e.currentTarget.blur()
           }}
         >
-          <span ref={distance} className="hl-distance">
+          <span ref={distance} className="sl-distance">
             0 m
           </span>
           <span ref={best} />
           <span ref={bestJump} />
           <span ref={bestFlow} />
           {/* Last: its width changes as Flow builds and runs. */}
-          <span ref={flow} className="hl-flow" aria-hidden="true" />
+          <span ref={flow} className="sl-flow" aria-hidden="true" />
         </button>
         {/* The host's theme toggle. After a click, hand the keys back to
             the game: Space must not press it again. */}
         <span
-          className="hl-theme"
+          className="sl-theme"
           onPointerUp={(e) => {
             if (e.target instanceof HTMLElement) e.target.blur()
           }}
@@ -326,7 +328,7 @@ export default function HairlineGame({
         </span>
         <button
           type="button"
-          className="hl-share"
+          className="sl-share"
           title="Copy your stats and a link to this course"
           onClick={(e) => {
             void share('share')
@@ -342,7 +344,7 @@ export default function HairlineGame({
         </button>
         <button
           type="button"
-          className="hl-sound"
+          className="sl-sound"
           aria-pressed={soundOn}
           onClick={(e) => {
             toggleSound.current()
@@ -354,7 +356,7 @@ export default function HairlineGame({
         </button>
         <button
           type="button"
-          className="hl-restart"
+          className="sl-restart"
           onClick={(e) => {
             restart.current()
             // Hand the keys back to the game.
@@ -363,11 +365,11 @@ export default function HairlineGame({
         >
           Start over <kbd>R</kbd>
         </button>
-        <button type="button" className="hl-close" onClick={() => close.current()}>
+        <button type="button" className="sl-close" onClick={() => close.current()}>
           Close <kbd>Esc</kbd>
         </button>
       </div>
-      <p ref={message} className="hl-msg" aria-live="polite" />
+      <p ref={message} className="sl-msg" aria-live="polite" />
       {TunePanel && (
         <Suspense fallback={null}>
           <TunePanel />

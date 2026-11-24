@@ -5,8 +5,8 @@
  *
  * Class prefixes: `sg-` the grid and shared parts, `rc-` the row lists (the
  * Timeline and the lists on the other pages), `sp-` a post, `sa-` the About page,
- * `hl-` Hairline, the game in the rule above the Timeline (its styles are in
- * src/hairline: the trigger in embed/trigger.css, the game in game/game.css).
+ * `sl-` Snow Line, the game in the rule above the Timeline (its styles are in
+ * src/snowline: the trigger in embed/trigger.css, the game in game/game.css).
  * The colour tokens are in app.css.
  */
 .sg {

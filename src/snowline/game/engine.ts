@@ -1,4 +1,4 @@
-// The Hairline game loop: input, a fixed physics step, the camera, and the
+// The Snow Line game loop: input, a fixed physics step, the camera, and the
 // zoom between the page and the game. The zoom moves the page (a CSS
 // transform) and the canvas with one mapping, so the page rule and the drawn
 // ground stay on top of each other while the page fades out.
@@ -122,10 +122,10 @@ const ZOOM = 2.6
 const RIDER_AT = 0.28
 const TRAIL = 90
 const STORE = {
-  best: 'hairline:best',
-  bestJump: 'hairline:best-jump',
-  bestFlow: 'hairline:best-flow',
-  ghost: 'hairline:ghost',
+  best: 'snowline:best',
+  bestJump: 'snowline:best-jump',
+  bestFlow: 'snowline:best-flow',
+  ghost: 'snowline:ghost',
 } as const
 /** A jump shorter than this is a hop: no label for a new best. */
 const NOTABLE_JUMP = 8
@@ -143,9 +143,11 @@ const smooth = (a: number, b: number, t: number) => {
 
 // Stats and the ghost live in this browser only. Storage can be missing or
 // full; then the game plays the same, it just forgets.
+// Keys from before the rename (hairline:) still count until the next write.
 function read(key: string): string | null {
   try {
-    return window.localStorage.getItem(key)
+    const store = window.localStorage
+    return store.getItem(key) ?? store.getItem(key.replace(/^snowline:/, 'hairline:'))
   } catch {
     return null
   }
@@ -174,7 +176,7 @@ function readGhost(seed: number): Ghost | null {
 
 export function startEngine(o: EngineOptions): Engine {
   const ctx = o.canvas.getContext('2d')
-  if (!ctx) throw new Error('Hairline needs a 2D canvas')
+  if (!ctx) throw new Error('Snow Line needs a 2D canvas')
   let palette = readPalette()
   // The theme can change mid-game (the toggle in the bar): read the colours again.
   const themeWatch = new MutationObserver(() => {
@@ -314,7 +316,7 @@ export function startEngine(o: EngineOptions): Engine {
       write(STORE.ghost, JSON.stringify(keepGhost(readGhosts(), ghost)))
     }
     o.track?.(
-      'hairline_run',
+      'snowline_run',
       runProperties(ride, {
         before,
         after: records(),

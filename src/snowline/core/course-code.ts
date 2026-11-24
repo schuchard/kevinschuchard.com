@@ -1,4 +1,4 @@
-// The shape of a Hairline course code, "6-2026-11-23": the generator version
+// The shape of a Snow Line course code, "6-2026-11-23": the generator version
 // and the date. On its own, with no imports, so the routes can check the
 // address without loading the game. `courseFromCode` in ./course reads it.
 

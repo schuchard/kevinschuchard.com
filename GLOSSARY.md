@@ -44,6 +44,6 @@ _Avoid_: Job, position
 The home page list of every Role, Project, Post, and Talk, newest first. A Talk given at several events is one Timeline entry.
 _Avoid_: Record, feed, activity
 
-**Hairline**:
-The small game hidden in the rule above the Timeline. Clicking the rule zooms into it, and the rule becomes the ground of the course. Its own domain in `src/hairline/` (see its README).
+**Snow Line**:
+The small game hidden in the rule above the Timeline. Clicking the rule zooms into it, and the rule becomes the ground of the course. Its own domain in `src/snowline/` (see its README).
 _Avoid_: Easter egg (as its name), mini-game

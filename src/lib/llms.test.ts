@@ -33,14 +33,14 @@ describe('llms.txt', () => {
 
   it('makes a Project on this site an absolute link', () => {
     const project = {
-      title: 'Hairline',
+      title: 'Snow Line',
       description: 'A game',
-      href: '/play-hairline',
+      href: '/play-snowline',
       tech: [],
       created: '2026-11',
     }
     expect(llmsTxt({ posts, projects: [project], talks: [], work })).toContain(
-      '- [Hairline](https://www.kevinschuchard.com/play-hairline): A game'
+      '- [Snow Line](https://www.kevinschuchard.com/play-snowline): A game'
     )
   })
 

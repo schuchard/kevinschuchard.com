@@ -1,4 +1,4 @@
-// Courses in Hairline: one a day, and a shareable code for each. The code is
+// Courses in Snow Line: one a day, and a shareable code for each. The code is
 // the generator version and the date, "6-2026-11-23". The hills come from the
 // generator in code, so a change to it changes every course: a code from an
 // older version still loads that date, but says the hills have changed. Pure,

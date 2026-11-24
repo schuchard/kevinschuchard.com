@@ -1,4 +1,4 @@
-// The ground for Hairline, the game hidden in the rule above the home page
+// The ground for Snow Line, the game hidden in the rule above the home page
 // Timeline. It starts on that rule (y = 0) and trends downhill, in runs of a
 // few kinds: rolling hills (the core rhythm), bumpy descents, long descents,
 // and big jumps. World units are CSS pixels at a zoom of 1, and y points up.
@@ -60,7 +60,7 @@ export const HILLS = {
   firstValley: 90,
 }
 /** Change this when the course generator changes, so old ghosts are dropped. */
-export const COURSE_VERSION = 7
+export const COURSE_VERSION = 8
 /** Hills grow from small to full size over this distance after the run-up. */
 const RAMP_UP = 40_000
 const LOOKAHEAD = 4_000
