@@ -7,6 +7,7 @@ import { advance, createSim, pose, press, startClock, type RiderPose, type Sim }
 import {
   finishRecording,
   ghostAt,
+  playGhost,
   keepGhost,
   parseGhosts,
   record,
@@ -227,6 +228,9 @@ export function startEngine(o: EngineOptions): Engine {
   /** Where the rider is drawn this frame: part-way between the last two steps. */
   let drawn: RiderPose = pose(sim)
   let ghost = readGhost(seed)
+  /** The ghost playing: it replays its presses on its own copy of the course. */
+  const runOf = (g: Ghost | null) => (g ? playGhost(g, createTerrain(g.seed)) : null)
+  let ghostRun = runOf(ghost)
   let recording = startRecording(seed)
   let trail: TrailPoint[] = []
   let pops: Pop[] = []
@@ -336,8 +340,8 @@ export function startEngine(o: EngineOptions): Engine {
       bestFlow = flowSeconds
       write(STORE.bestFlow, String(bestFlow))
     }
-    if (ride.distance > (ghost?.distance ?? 0) && recording.x.length > 1) {
-      ghost = finishRecording(recording)
+    if (ride.distance > (ghost?.distance ?? 0) && recording.steps > 1) {
+      ghost = finishRecording(recording, ride)
       write(STORE.ghost, JSON.stringify(keepGhost(readGhosts(), ghost)))
     }
     o.track?.(
@@ -514,6 +518,8 @@ export function startEngine(o: EngineOptions): Engine {
         ride = sim.ride
         drawn = pose(sim)
         recording = startRecording(seed)
+        // The new best (or the day's ghost) plays from the start.
+        ghostRun = runOf(ghost)
         kept = false
         before = records()
         trail = []
@@ -753,7 +759,7 @@ export function startEngine(o: EngineOptions): Engine {
       if (!playing) startClock(sim, now)
       playing = true
       advance(sim, now, () => {
-        if (ride.status === 'riding') record(recording, ride.time, ride.rider, ride.distance)
+        record(recording, ride)
         handleEvents()
       })
       hold = ride.held
@@ -852,7 +858,7 @@ export function startEngine(o: EngineOptions): Engine {
       sparks,
       rings,
       streaks,
-      ghost: ghost ? ghostAt(ghost, ride.time) : null,
+      ghost: ghostRun ? ghostAt(ghostRun, ride.time) : null,
       tuck,
       fly,
       flow: flowShow,

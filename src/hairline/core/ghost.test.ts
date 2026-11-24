@@ -1,16 +1,18 @@
 import { describe, expect, it } from 'vitest'
 import {
   GHOSTS_KEPT,
-  GHOST_RATE,
   courseSeed,
   finishRecording,
   ghostAt,
   keepGhost,
   parseGhost,
   parseGhosts,
+  playGhost,
   record,
   startRecording,
 } from './ghost'
+import { STEP, advance, createSim, press } from './sim'
+import { createTerrain } from './terrain'
 
 describe('courseSeed', () => {
   it('is the same all day and changes the next day', () => {
@@ -23,65 +25,85 @@ describe('courseSeed', () => {
   })
 })
 
-describe('recording and playback', () => {
-  /** A ride along y = 0 at 100 units/s, recorded every frame for `seconds`. */
-  function ride(seconds: number) {
-    const rec = startRecording(7)
-    for (let frame = 0; frame <= seconds * 60; frame++) {
-      const t = frame / 60
-      record(rec, t, { x: 100 * t, y: 0, angle: 0 }, (100 * t) / 10)
+describe('a ghost replays your ride from its presses', () => {
+  /** A ride on course 42 with a few holds, recorded, and where the rider was at some times. */
+  function rideAndRecord() {
+    const sim = createSim(createTerrain(42), 0)
+    const rec = startRecording(42)
+    const seen: { time: number; x: number; y: number }[] = []
+    const presses: [number, boolean][] = [
+      [100, true],
+      [1350, false],
+      [1700, true],
+      [2900, false],
+      [3300, true],
+      [4500, false],
+    ]
+    for (let now = 0; now <= 6000; now += 1000 / 60) {
+      while (presses.length && presses[0][0] <= now) press(sim, ...presses.shift()!)
+      advance(sim, now, (ride) => {
+        record(rec, ride)
+        if (ride.status === 'riding' && Math.round(ride.time / STEP) % 90 === 0) {
+          seen.push({ time: ride.time, x: ride.rider.x, y: ride.rider.y })
+        }
+      })
     }
-    return finishRecording(rec)
+    return { ghost: finishRecording(rec, sim.ride), seen, end: { ...sim.ride.rider } }
   }
 
-  it('samples at a fixed rate whatever the frame rate', () => {
-    const g = ride(2)
-    expect(g.x.length).toBe(2 * GHOST_RATE + 1)
-    expect(g.seed).toBe(7)
-    expect(g.distance).toBeCloseTo(20)
+  it('is where the ride was at the same time', () => {
+    const { ghost, seen } = rideAndRecord()
+    const run = playGhost(ghost, createTerrain(42))
+    expect(seen.length).toBeGreaterThan(5)
+    for (const s of seen) {
+      const p = ghostAt(run, s.time)!
+      expect(p.x).toBeCloseTo(s.x, 6)
+      expect(p.y).toBeCloseTo(s.y, 6)
+      expect(p.done).toBe(false)
+    }
   })
 
-  it('plays back between samples', () => {
-    const g = ride(2)
-    const p = ghostAt(g, 1.025)!
-    expect(p.x).toBeCloseTo(102.5, 0)
-    expect(p.done).toBe(false)
-  })
-
-  it('stays at the end after its ride ended', () => {
-    const g = ride(2)
-    const p = ghostAt(g, 30)!
-    expect(p.x).toBeCloseTo(200, 0)
+  it('stays where the ride ended, after its ride ended', () => {
+    const { ghost, end } = rideAndRecord()
+    const run = playGhost(ghost, createTerrain(42))
+    const p = ghostAt(run, 60)!
     expect(p.done).toBe(true)
+    expect(p.x).toBeCloseTo(end.x, 6)
+    expect(p.y).toBeCloseTo(end.y, 6)
   })
 
-  it('turns the short way round', () => {
-    const g = { seed: 1, distance: 0, x: [0, 0], y: [0, 0], angle: [3, -3] }
-    const p = ghostAt(g, 0.5 / GHOST_RATE)!
-    expect(Math.abs(p.angle)).toBeGreaterThan(3)
-  })
-
-  it('has nothing to play with no samples', () => {
-    expect(ghostAt({ seed: 1, distance: 0, x: [], y: [], angle: [] }, 1)).toBeNull()
+  it('starts over when time goes back, for a new ride', () => {
+    const { ghost, seen } = rideAndRecord()
+    const run = playGhost(ghost, createTerrain(42))
+    ghostAt(run, 5)
+    const p = ghostAt(run, seen[1].time)!
+    expect(p.x).toBeCloseTo(seen[1].x, 6)
   })
 })
 
 describe('parseGhost', () => {
   it('reads back what was stored', () => {
-    const g = { seed: 3, distance: 12, x: [1, 2], y: [0, 1], angle: [0, 0.1] }
+    const g = { seed: 3, distance: 12, presses: [0, 40, 95], steps: 300 }
     expect(parseGhost(JSON.parse(JSON.stringify(g)))).toEqual(g)
   })
 
   it('refuses anything malformed', () => {
     expect(parseGhost(null)).toBeNull()
-    expect(parseGhost({ seed: 3, distance: 1, x: [1], y: [], angle: [] })).toBeNull()
-    expect(parseGhost({ seed: '3', distance: 1, x: [], y: [], angle: [] })).toBeNull()
-    expect(parseGhost({ seed: 3, distance: 1, x: ['a'], y: [1], angle: [1] })).toBeNull()
+    expect(parseGhost({ seed: '3', distance: 1, presses: [0], steps: 9 })).toBeNull()
+    expect(parseGhost({ seed: 3, distance: 1, presses: ['a'], steps: 9 })).toBeNull()
+    // Presses must go forward in time and stay inside the ride.
+    expect(parseGhost({ seed: 3, distance: 1, presses: [0, 50, 20], steps: 90 })).toBeNull()
+    expect(parseGhost({ seed: 3, distance: 1, presses: [0, 500], steps: 90 })).toBeNull()
+    expect(parseGhost({ seed: 3, distance: 1, presses: [0.5], steps: 90 })).toBeNull()
+  })
+
+  it('drops a ghost in the old format, which kept positions', () => {
+    expect(parseGhost({ seed: 3, distance: 12, x: [1, 2], y: [0, 1], angle: [0, 0.1] })).toBeNull()
   })
 })
 
 describe('ghosts per course', () => {
-  const g = (seed: number, distance = 10) => ({ seed, distance, x: [0], y: [0], angle: [0] })
+  const g = (seed: number, distance = 10) => ({ seed, distance, presses: [0], steps: 10 })
 
   it('reads the older single-ghost format, and drops anything malformed', () => {
     expect(parseGhosts(g(1))).toEqual([g(1)])
