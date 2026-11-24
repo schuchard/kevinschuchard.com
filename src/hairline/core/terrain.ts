@@ -60,7 +60,7 @@ export const HILLS = {
   firstValley: 90,
 }
 /** Change this when the course generator changes, so old ghosts are dropped. */
-export const COURSE_VERSION = 6
+export const COURSE_VERSION = 7
 /** Hills grow from small to full size over this distance after the run-up. */
 const RAMP_UP = 40_000
 const LOOKAHEAD = 4_000

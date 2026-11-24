@@ -119,6 +119,7 @@ export default function HairlineGame({
   const bestFlow = useRef<HTMLSpanElement>(null)
   const flow = useRef<HTMLSpanElement>(null)
   const message = useRef<HTMLParagraphElement>(null)
+  const bar = useRef<HTMLDivElement>(null)
   const courseLabel = useRef<HTMLSpanElement>(null)
   /** The code of the course on screen, for Share. */
   const courseCode = useRef('')
@@ -166,6 +167,7 @@ export default function HairlineGame({
         const r = anchor.getBoundingClientRect()
         return { left: r.left, right: r.right, y: r.top }
       },
+      measureSkyTop: () => bar.current?.getBoundingClientRect().bottom ?? 0,
       originX:
         originX ??
         (() => {
@@ -284,7 +286,7 @@ export default function HairlineGame({
     >
       <div ref={backdrop} className="hl-backdrop" />
       <canvas ref={canvas} className="hl-canvas" aria-hidden="true" />
-      <div className="hl-bar">
+      <div ref={bar} className="hl-bar">
         <p className="hl-title">
           <span aria-hidden="true" />
           Hairline

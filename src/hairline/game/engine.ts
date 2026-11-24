@@ -82,6 +82,11 @@ export type EngineOptions = {
   page: HTMLElement | null
   /** Where the rule is on screen now. */
   measureLine: () => LineRect
+  /**
+   * The screen y where open sky starts: the bottom of the bar over the game.
+   * The camera keeps the rider below it. None: the top of the screen.
+   */
+  measureSkyTop?: () => number
   /** The screen x where the zoom starts: the point that was clicked. */
   originX: number
   reducedMotion: boolean
@@ -369,6 +374,15 @@ export function startEngine(o: EngineOptions): Engine {
     pointers++
     tapped = true
   }
+  // A touch on the canvas is a game input, not a page gesture: stop the long
+  // press callout (copy, look up), the text loupe, and double-tap zoom on iOS.
+  // Pointer events still fire. Only the canvas, so the bar buttons still click.
+  function onTouchStart(e: TouchEvent) {
+    e.preventDefault()
+  }
+  function onNoDefault(e: Event) {
+    e.preventDefault()
+  }
   function onPointerUp() {
     pointers = Math.max(0, pointers - 1)
   }
@@ -384,6 +398,10 @@ export function startEngine(o: EngineOptions): Engine {
   o.canvas.addEventListener('pointerdown', onPointerDown)
   o.canvas.addEventListener('pointerup', onPointerUp)
   o.canvas.addEventListener('pointercancel', onPointerUp)
+  o.canvas.addEventListener('touchstart', onTouchStart, { passive: false })
+  o.canvas.addEventListener('contextmenu', onNoDefault)
+  document.addEventListener('selectstart', onNoDefault)
+  window.getSelection()?.removeAllRanges()
 
   // ---------- Views ----------
   function playView(rise: number): View {
@@ -636,13 +654,15 @@ export function startEngine(o: EngineOptions): Engine {
   function updateZoom(dt: number) {
     // Drift down with the course, gently: it trends downhill run by run.
     camBase += (ride.terrain.baseAt(ride.rider.x) - camBase) * Math.min(1, dt * 1.2)
-    const room = base - H * 0.12
+    // Keep the rider clear of the bar: on a phone it wraps to three lines.
+    const top = Math.max(16, o.measureSkyTop?.() ?? 0)
+    const room = base - Math.max(H * 0.12, top + 16)
     const height = ride.rider.y - camBase + RIDER_SIZE * 2
     const target = height * S > room ? room / height : S
     const rate = target < zoom ? 3 : 0.9
     zoom += (target - zoom) * Math.min(1, dt * rate)
     // Never let the rider leave the top of the screen, whatever the easing.
-    if (height > 0) zoom = Math.min(zoom, (base - 16) / height)
+    if (height > 0) zoom = Math.min(zoom, (base - top) / height)
   }
 
   let hudKey = ''
@@ -859,6 +879,9 @@ export function startEngine(o: EngineOptions): Engine {
       o.canvas.removeEventListener('pointerdown', onPointerDown)
       o.canvas.removeEventListener('pointerup', onPointerUp)
       o.canvas.removeEventListener('pointercancel', onPointerUp)
+      o.canvas.removeEventListener('touchstart', onTouchStart)
+      o.canvas.removeEventListener('contextmenu', onNoDefault)
+      document.removeEventListener('selectstart', onNoDefault)
       clearPage()
       unclip()
     },
