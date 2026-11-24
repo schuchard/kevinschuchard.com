@@ -208,13 +208,43 @@
   color: var(--fg-muted);
   font-family: inherit;
 }
-/* The physics sliders, in the dev server only: a strip across the top, in
-   the sky, so it never hides the ground ahead. */
+/* The physics sliders, in the dev server on localhost only. A gear in the
+   bottom corner opens them, closed at first. Open, they cover the sky and
+   scroll, so they fit a phone screen too. */
+.hl-tune-gear {
+  position: absolute;
+  right: var(--hl-gutter);
+  bottom: calc(var(--hl-gutter) + env(safe-area-inset-bottom));
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--bg);
+  color: var(--fg-muted);
+  cursor: pointer;
+  pointer-events: auto;
+}
+/* Keep the message clear of the gear. */
+.hl:has(.hl-tune-gear) .hl-msg {
+  max-width: min(34rem, 100% - 2 * var(--hl-gutter) - 3rem);
+}
+.hl-tune-gear:hover,
+.hl-tune-gear[aria-expanded='true'] {
+  color: var(--accent);
+}
 .hl-tune {
   position: absolute;
   top: 3.25rem;
   right: var(--hl-gutter);
   left: var(--hl-gutter);
+  z-index: 1;
+  max-height: calc(100% - 3.25rem - var(--hl-gutter) * 2 - 3rem);
+  overflow-y: auto;
+  padding-bottom: 0.6rem;
+  background: var(--bg);
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
   gap: 0.25rem 1.5rem;

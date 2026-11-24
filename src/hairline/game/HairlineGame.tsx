@@ -27,10 +27,13 @@ function writeSoundOn(on: boolean) {
   }
 }
 
-// The physics sliders, in the dev server only: the production build drops them.
+// The physics sliders, in the dev server on localhost only: the production
+// build drops them, and a phone on the network sees the game as players do.
 const TunePanel = import.meta.env.DEV
   ? lazy(() => import('./TunePanel').then((m) => ({ default: m.TunePanel })))
   : null
+const onLocalhost = () =>
+  typeof window !== 'undefined' && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
 
 /** The status line: a lead, an optional note under it, and the two controls. */
 type Message = { lead: string; note?: string; steps?: boolean }
@@ -368,7 +371,7 @@ export default function HairlineGame({
         </button>
       </div>
       <p ref={message} className="hl-msg" aria-live="polite" />
-      {TunePanel && (
+      {TunePanel && onLocalhost() && (
         <Suspense fallback={null}>
           <TunePanel />
         </Suspense>
