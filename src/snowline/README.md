@@ -14,7 +14,9 @@ The small game in the rule above the Timeline. It was called Hairline until cour
 
 ## Home screen
 
-iOS Add to Home Screen saves the manifest's `start_url`, not the address in the bar. While the game is open, the embed points the page's manifest link at `public/static/snowline/manifest.webmanifest` (start_url `/play-snowline`, standalone) and sets the home screen name, so the icon opens the game. Closing the game puts the site's manifest back. It is not a full PWA: no service worker, no offline play.
+iOS Add to Home Screen saves the manifest's `start_url`, not the address in the bar, and takes its icon from `apple-touch-icon`. While the game is open, the embed (`embed/home-screen.ts`) points the page's manifest and touch icon links at `public/static/snowline/` and sets the home screen name, so the saved icon opens the game. Closing the game puts the site's links back. A saved icon keeps what it copied when it was saved: a new icon reaches a phone only when the icon is added again. It is not a full PWA: no service worker, no offline play.
+
+The icon is the ground line and the skier in flight, white on the site's accent blue. `icon.svg` and `icon-maskable.svg` (the art scaled into the safe circle) are the sources; the PNGs are rendered from them with resvg at 180, 192, 512, and 512 maskable. The skier is drawn by `game/skier.ts`, so a big change to the figure is a reason to redraw the icon.
 
 ## Lazy loading
 

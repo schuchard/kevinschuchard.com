@@ -6,23 +6,23 @@
   "start_url": "/play-snowline",
   "scope": "/",
   "display": "standalone",
-  "theme_color": "#ffffff",
-  "background_color": "#ffffff",
+  "theme_color": "#416593",
+  "background_color": "#416593",
   "icons": [
     {
-      "src": "/static/favicons/icon-192.png",
+      "src": "/static/snowline/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/static/favicons/icon-512.png",
+      "src": "/static/snowline/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/static/favicons/icon-maskable-512.png",
+      "src": "/static/snowline/icon-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
