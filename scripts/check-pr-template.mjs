@@ -5,19 +5,15 @@
 // `github.event.pull_request.body`). The check is structural: every section
 // heading the template defines must be present, and the prose sections must
 // actually be filled in — the template's `<!-- guidance -->` comments don't
-// count as content. The "Changelog" section only has to exist here; whether an
-// entry was really added is enforced separately by the Changelog workflow
-// (which diffs CHANGELOG.md and honours the `skip-changelog` label).
+// count as content.
 //
 // Run locally against a file with:  PR_BODY="$(cat body.md)" node scripts/check-pr-template.mjs
 
 // Section headings from the template, in order. Keep in sync with
 // .github/PULL_REQUEST_TEMPLATE.md.
-const REQUIRED_SECTIONS = ['What', 'Why', 'Testing', 'Reviewer Notes', 'Merge Impact', 'Changelog']
+const REQUIRED_SECTIONS = ['What', 'Why', 'Testing', 'Reviewer Notes', 'Merge Impact']
 
-// Sections that must contain author-written content, not just the heading. The
-// Changelog section is intentionally excluded — its real requirement lives in
-// the Changelog workflow — so we only assert its heading is present.
+// Sections that must contain author-written content, not just the heading.
 const SECTIONS_REQUIRING_CONTENT = new Set([
   'What',
   'Why',
