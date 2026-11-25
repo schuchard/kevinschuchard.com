@@ -19,3 +19,5 @@ dist
 *.log
 .idea
 .vercel
+.claude/settings.local.json
+.claude/worktrees/

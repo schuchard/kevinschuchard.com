@@ -12,6 +12,7 @@ export default tseslint.config(
       '.nitro/**',
       '.vercel/**',
       '.content-collections/**',
+      '.claude/worktrees/**',
       'node_modules/**',
       'src/routeTree.gen.ts',
       // The Snow Line video: captures, renders, and builds of the rig.
