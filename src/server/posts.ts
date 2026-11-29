@@ -25,7 +25,7 @@ export const listPosts = createServerFn({ method: 'GET' }).handler(async () =>
 export type PostPage = Omit<Post, 'body'>
 
 export const getPost = createServerFn({ method: 'GET' })
-  .inputValidator((slug: string) => slug)
+  .validator((slug: string) => slug)
   .handler(async ({ data: slug }) => {
     const result = catalog.post(slug)
     if (!result) return null
@@ -39,7 +39,7 @@ export const listTags = createServerFn({ method: 'GET' }).handler(async (): Prom
 
 /** A Tag with its Posts, or null when no Published Post uses it. */
 export const getTag = createServerFn({ method: 'GET' })
-  .inputValidator((slug: string) => slug)
+  .validator((slug: string) => slug)
   .handler(async ({ data: slug }) => {
     const result = catalog.tagged(slug)
     return result ? { tag: result.tag, posts: result.posts.map(summarize) } : null
