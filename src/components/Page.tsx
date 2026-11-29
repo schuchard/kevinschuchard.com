@@ -60,7 +60,7 @@ export function PostRows({ posts }: { posts: PostSummary[] }) {
             </h3>
             {post.summary && <p className="rc-clamp">{post.summary}</p>}
           </div>
-          <span className="sg-meta">{post.readingTime.replace(' read', '')}</span>
+          <span className="sg-meta rc-kind">{post.readingTime.replace(' read', '')}</span>
         </li>
       ))}
     </ol>

@@ -45,7 +45,7 @@ function Speaking() {
         </ol>
       </Section>
       <Section id="sg-talks" title="Talks">
-        <ol className="sg-rows rc-list">
+        <ol className="sg-rows rc-list rc-talks">
           {sorted.map((t) => {
             const { topic, event, place } = describeTalk(t)
             // Recordings, slides, and code. The event's own page adds little.
@@ -65,8 +65,9 @@ function Speaking() {
                     </ul>
                   )}
                 </div>
-                <span className="sg-meta">
-                  <span>{event}</span>
+                {/* Narrow screens: the event sits on the date's line, the place under the topic. */}
+                <span className="sg-meta rc-split">
+                  <span className="rc-kind">{event}</span>
                   {place && <span>{place}</span>}
                 </span>
               </li>

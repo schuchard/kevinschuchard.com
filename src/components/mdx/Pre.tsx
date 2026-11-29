@@ -16,7 +16,7 @@ export function Pre({ children, ...props }: ComponentProps<'pre'>) {
   }
 
   return (
-    <div className="group relative">
+    <div className="sp-code">
       <pre ref={ref} {...props}>
         {children}
       </pre>
@@ -24,7 +24,7 @@ export function Pre({ children, ...props }: ComponentProps<'pre'>) {
         type="button"
         onClick={copy}
         aria-label={copied ? 'Copied' : 'Copy code'}
-        className="absolute top-2 right-2 rounded-md border border-border bg-bg px-2 py-1 text-xs text-fg-muted opacity-0 transition-opacity group-hover:opacity-100 hover:text-fg focus:opacity-100"
+        className="sp-copy"
       >
         {copied ? 'Copied' : 'Copy'}
       </button>
