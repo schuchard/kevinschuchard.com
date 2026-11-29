@@ -25,7 +25,7 @@ function TagsIndex() {
                   </Link>
                 </h3>
               </div>
-              <span className="sg-meta">{t.count}</span>
+              <span className="sg-meta rc-kind">{t.count}</span>
             </li>
           ))}
         </ol>

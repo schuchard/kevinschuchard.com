@@ -15,7 +15,7 @@ function Projects() {
     <main id="main" className="sg-wrap">
       <PageHead title="Projects" intro="Products, open source, and experiments." />
       <Section id="sg-projects" title="Projects">
-        <ol className="sg-rows rc-list">
+        <ol className="sg-rows rc-list rc-named">
           {projects.map((p) => (
             <li key={p.title}>
               <time dateTime={p.created}>{shortDate(`${p.created}-01`, 'month')}</time>

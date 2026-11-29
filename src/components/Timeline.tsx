@@ -37,8 +37,9 @@ export function Timeline({ entries }: { entries: TimelineEntry[] }) {
   const show = entries.some((e) => e.kind === search.show) ? search.show : undefined
   const visible = timelineView(entries, show)
 
-  const options: { view: TimelineView | undefined; label: string; n: number }[] = [
-    { view: undefined, label: 'Everything', n: entries.length },
+  // `short` is the label on a narrow screen, where the five options share one line.
+  const options: { view: TimelineView | undefined; label: string; short?: string; n: number }[] = [
+    { view: undefined, label: 'Everything', short: 'All', n: entries.length },
     ...TIMELINE_KINDS.map((k) => ({
       view: k.key,
       label: k.label,
@@ -47,10 +48,14 @@ export function Timeline({ entries }: { entries: TimelineEntry[] }) {
   ]
 
   return (
-    <section className="sg-grid sg-section rc-section" aria-labelledby="rc-title">
+    <section className="sg-grid sg-section rc-section rc-timeline" aria-labelledby="rc-title">
       <div className="sg-label">
         <h2 id="rc-title">Timeline</h2>
-        <div className="rc-filter" role="group" aria-label="Choose what the timeline shows">
+        <div
+          className="rc-filter rc-kinds"
+          role="group"
+          aria-label="Choose what the timeline shows"
+        >
           {options.map((o) => (
             <button
               key={o.label}
@@ -65,7 +70,17 @@ export function Timeline({ entries }: { entries: TimelineEntry[] }) {
                 })
               }
             >
-              {o.label}
+              {/* `data-label` keeps the width of the bold, pressed label. */}
+              <span className="rc-name" data-label={o.short ?? o.label}>
+                {o.short ? (
+                  <>
+                    <span className="rc-long">{o.label}</span>
+                    <span className="rc-short">{o.short}</span>
+                  </>
+                ) : (
+                  o.label
+                )}
+              </span>
               <i>{o.n}</i>
             </button>
           ))}
@@ -84,8 +99,9 @@ export function Timeline({ entries }: { entries: TimelineEntry[] }) {
               </h3>
               {e.summary && <p>{e.summary}</p>}
             </div>
-            <span className="sg-meta">
-              <span>{e.label ?? KIND_NAME[e.kind]}</span>
+            {/* Narrow screens: the kind sits on the date's line, the detail under the title. */}
+            <span className="sg-meta rc-split">
+              <span className="rc-kind">{e.label ?? KIND_NAME[e.kind]}</span>
               {e.detail && <span>{e.detail}</span>}
             </span>
           </li>

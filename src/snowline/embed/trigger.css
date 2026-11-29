@@ -87,3 +87,27 @@
 [data-snowline-trigger] {
   cursor: pointer;
 }
+/* A touch screen has no hover, so the label always shows, at the right end of
+   the rule. Only the label opens the game: a tap on the empty band above the
+   rule does nothing. */
+@media (hover: none) {
+  .sl-trigger {
+    inset-inline-start: auto;
+    display: flex;
+    align-items: flex-end;
+    padding: 0 0 14px 1.5rem;
+  }
+  .sl-trigger::before {
+    content: none;
+  }
+  .sl-hint {
+    position: static;
+    color: var(--fg);
+    font-size: 0.9375rem;
+    text-decoration: underline;
+    text-decoration-color: var(--border);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+    opacity: 1;
+  }
+}
