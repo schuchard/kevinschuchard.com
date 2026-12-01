@@ -94,7 +94,6 @@
   align-items: center;
   gap: 0 1.25rem;
   text-align: left;
-  font-variant-numeric: tabular-nums;
   cursor: pointer;
   pointer-events: auto;
 }
@@ -230,13 +229,12 @@
   animation: none;
 }
 /* In Flow: how long it has run, in the page weight. A fixed slot, as wide
-   as "99.9 s", with digits of one width, so the bar after it holds still as
-   the time counts. */
+   as "99.9 s", so the bar after it holds still as the time counts. (Not
+   tabular figures: in Mona Sans they bring a slashed zero.) */
 .sl-flow span {
   flex: none;
   min-width: 3.6em;
   font-weight: 400;
-  font-variant-numeric: tabular-nums;
 }
 /* In Flow: the time left, as a bar that runs down. The same slanted bar as
    the progress before it, as long as all its sections, solid. */
@@ -324,6 +322,13 @@
   display: flex;
   flex-direction: column;
   min-width: 12rem;
+  /* A short window (a phone on its side) can't fit the menu with Help open:
+     it scrolls, below the bar (up to about 5rem) and above the bottom. The
+     overlay turns off touch scrolling, so the menu turns it back on. */
+  max-height: calc(100dvh - 7rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
   padding: 0.35rem 0;
   border: 1px solid var(--border);
   border-top: 3px solid var(--fg);
