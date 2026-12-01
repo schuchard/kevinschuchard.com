@@ -1,0 +1,103 @@
+{
+  "shots": {
+    "viewport": [1280, 720],
+    "scale": 1.5,
+    "seconds": 4.4,
+    "shotsOnly": true,
+    "storage": {
+      "snowline:best": "1864",
+      "snowline:best-jump": "302",
+      "snowline:best-flow": "11.4",
+      "snowline:perfect-releases": "40"
+    },
+    "steps": [
+      {
+        "t": 0.3,
+        "ride": 0
+      }
+    ],
+    "shots": [
+      {
+        "t": 0.2,
+        "label": "ready"
+      },
+      {
+        "t": 1.2,
+        "label": "chain"
+      },
+      {
+        "t": 4.3,
+        "label": "flow"
+      }
+    ]
+  },
+  "menu": {
+    "seconds": 8.6,
+    "storage": {
+      "snowline:best": "1864",
+      "snowline:best-jump": "302",
+      "snowline:best-flow": "11.4",
+      "snowline:perfect-releases": "40"
+    },
+    "steps": [
+      {
+        "t": 0.9,
+        "move": ".sl-gear"
+      },
+      {
+        "t": 1.5,
+        "click": ".sl-gear"
+      },
+      {
+        "t": 2.9,
+        "move": ".sl-help-toggle"
+      },
+      {
+        "t": 3.3,
+        "click": ".sl-help-toggle"
+      },
+      {
+        "t": 5.3,
+        "key": "KeyT"
+      },
+      {
+        "t": 6.9,
+        "away": true
+      },
+      {
+        "t": 7.1,
+        "key": "Escape"
+      }
+    ]
+  },
+  "flow": {
+    "seconds": 7.2,
+    "storage": {
+      "snowline:best": "5000",
+      "snowline:best-jump": "302",
+      "snowline:best-flow": "11.4",
+      "snowline:perfect-releases": "40"
+    },
+    "steps": [
+      {
+        "t": 0.6,
+        "ride": 0
+      }
+    ]
+  },
+  "best": {
+    "seconds": 7.6,
+    "storage": {
+      "snowline:best": "450",
+      "snowline:best-jump": "302",
+      "snowline:best-flow": "11.4",
+      "snowline:perfect-releases": "40"
+    },
+    "steps": [
+      {
+        "t": 0.4,
+        "ride": 0
+      }
+    ]
+  }
+}

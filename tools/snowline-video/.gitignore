@@ -14,3 +14,12 @@ boards/
 .transcode-cache/
 .waveform-cache/
 .DS_Store
+# The feature clips: frames and audio from the rig, and each video's media.
+rig/clips/*/frames/
+rig/clips/*/*.wav
+rig/clips/*/*.png
+features/*/assets/*.mp4
+features/*/assets/*.wav
+features/*/renders/
+features/*/.hyperframes/
+features/*/.thumbnails/

@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      @font-face {
+        font-family: 'Mona Sans Variable';
+        src: url('assets/fonts/mona-sans-latin-wght-normal.woff2') format('woff2');
+        font-weight: 200 900;
+      }
+      :root {
+        --ground: #ffffff;
+        --ink: oklch(15% 0 0);
+        --muted: oklch(46% 0 0);
+        --accent: oklch(50% 0.085 255);
+        --font-display: 'Mona Sans Variable', sans-serif;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--ground);
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        background: var(--ground);
+        font-family: var(--font-display);
+      }
+      #gameplay {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1920px;
+        height: 1080px;
+        object-fit: contain;
+      }
+      #pointer,
+      #title,
+      #endcard {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1920px;
+        height: 1080px;
+        pointer-events: none;
+      }
+      #arrow {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 40px;
+        height: 56px;
+        transform-origin: 0 0;
+      }
+      /* The title: the site's header frame, a heavy rule over one line. */
+      #tcard {
+        position: absolute;
+        inset: 0;
+        background: var(--ground);
+        padding: 0 192px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 30px;
+      }
+      #tbar {
+        height: 10px;
+        width: 100%;
+        background: var(--ink);
+      }
+      #eyebrow {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        color: var(--ink);
+        font-size: 40px;
+        font-weight: 700;
+      }
+      #eyebrow i {
+        width: 26px;
+        height: 26px;
+        background: var(--accent);
+      }
+      #eyebrow span {
+        color: var(--muted);
+        font-weight: 450;
+      }
+      #headline {
+        color: var(--ink);
+        font-size: 120px;
+        font-weight: 660;
+        letter-spacing: -0.03em;
+        line-height: 1.02;
+      }
+      #sub {
+        color: var(--muted);
+        font-size: 46px;
+        font-weight: 450;
+      }
+      /* The end card rises over the last of the footage. */
+      #card {
+        position: absolute;
+        inset: 0;
+        background: var(--ground);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 28px;
+      }
+      #name {
+        color: var(--ink);
+        font-size: 168px;
+        font-weight: 640;
+        letter-spacing: -0.03em;
+        line-height: 1;
+      }
+      #url {
+        color: var(--accent);
+        font-size: 54px;
+        font-weight: 500;
+        letter-spacing: -0.01em;
+      }
+      #daily {
+        color: var(--muted);
+        font-size: 36px;
+        font-weight: 450;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="feature-menu"
+      data-start="0"
+      data-duration="13.85"
+      data-width="1920"
+      data-height="1080"
+      data-fps="60"
+      data-composition-variables='[{"id":"headline","type":"string","label":"Title","default":"Settings behind a snowflake"},{"id":"sub","type":"string","label":"Line","default":"Theme, sound, start over, and help. Each one has a key."},{"id":"url","type":"string","label":"URL","default":"kevinschuchard.com/play-snowline"}]'
+    >
+      <video
+        id="gameplay"
+        class="clip"
+        src="assets/gameplay.mp4"
+        muted
+        data-start="2.8"
+        data-duration="8.6"
+        data-track-index="0"
+      ></video>
+      <div
+        id="pointer"
+        class="clip"
+        data-start="2.8"
+        data-duration="8.6"
+        data-track-index="1"
+        data-track-kind="graphics"
+      >
+        <svg id="arrow" viewBox="0 0 23 32" aria-hidden="true">
+          <path
+            d="M1.5 1.5 L1.5 25.5 L7.6 19.8 L11.6 29.4 L15.6 27.7 L11.7 18.3 L20 18.3 Z"
+            fill="#111"
+            stroke="#fff"
+            stroke-width="1.6"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </div>
+      <div
+        id="title"
+        class="clip"
+        data-start="0"
+        data-duration="3.25"
+        data-track-index="2"
+        data-track-kind="graphics"
+      >
+        <div id="tcard">
+          <div id="tbar"></div>
+          <div id="eyebrow"><i></i>Snow Line <span>What's new</span></div>
+          <div id="headline" data-var-text="headline">Settings behind a snowflake</div>
+          <div id="sub" data-var-text="sub">
+            Theme, sound, start over, and help. Each one has a key.
+          </div>
+        </div>
+      </div>
+      <div
+        id="endcard"
+        class="clip"
+        data-start="11.15"
+        data-duration="2.7"
+        data-track-index="2"
+        data-track-kind="graphics"
+      >
+        <div id="card">
+          <div id="name">Snow Line</div>
+          <div id="url" data-var-text="url">kevinschuchard.com/play-snowline</div>
+          <div id="daily">A new course every day</div>
+        </div>
+      </div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true })
+      // Title: on screen from the first frame (the thumbnail on social players),
+      // then the card lifts off the footage.
+      tl.fromTo(
+        '#tcard',
+        { clipPath: 'inset(0% 0 0% 0)' },
+        { clipPath: 'inset(0% 0 100% 0)', duration: 0.4, ease: 'power3.inOut' },
+        2.8
+      )
+      // The pointer: the clicks happen in the footage at these times (rig/clips/menu/clip.json).
+      const T = 2.8
+      tl.fromTo(
+        '#arrow',
+        { x: 1500, y: 860, opacity: 0 },
+        { x: 1725, y: 57, opacity: 1, duration: 0.75, ease: 'power3.inOut' },
+        T + 0.15
+      )
+      tl.to('#arrow', { scale: 0.86, duration: 0.066, ease: 'power2.in' }, T + 1.434)
+      tl.to('#arrow', { scale: 1, duration: 0.066, ease: 'power2.out' }, T + 1.5)
+      tl.to('#arrow', { x: 1740, y: 553, duration: 0.6, ease: 'power3.inOut' }, T + 2.3)
+      tl.to('#arrow', { scale: 0.86, duration: 0.066, ease: 'power2.in' }, T + 3.234)
+      tl.to('#arrow', { scale: 1, duration: 0.066, ease: 'power2.out' }, T + 3.3)
+      tl.to('#arrow', { x: 1960, y: 1000, opacity: 0, duration: 0.5, ease: 'power2.in' }, T + 6.5)
+      // End card: the ground rises from the bottom, then the name and the URL land.
+      tl.fromTo(
+        '#card',
+        { clipPath: 'inset(100% 0 0% 0)' },
+        { clipPath: 'inset(0% 0 0% 0)', duration: 0.45, ease: 'power4.out' },
+        11.15
+      )
+      tl.fromTo(
+        '#name',
+        { y: 24, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.5, ease: 'power4.out' },
+        11.25
+      )
+      tl.fromTo(
+        '#url',
+        { y: 16, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.45, ease: 'power4.out' },
+        11.39
+      )
+      tl.fromTo('#daily', { opacity: 0 }, { opacity: 1, duration: 0.4, ease: 'none' }, 11.55)
+      window.__timelines = window.__timelines || {}
+      window.__timelines['feature-menu'] = tl
+    </script>
+  </body>
+</html>

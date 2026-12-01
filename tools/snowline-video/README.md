@@ -20,6 +20,20 @@ The plan for the video is in `STORYLINES.md`, `SPEC.md`, and `STORYBOARD.md`. No
 6. **Set the times.** When the length of the ride changes, change the durations in `index.html` to agree with `rig/timing.json`: the root, the video, the audio (`total - audioOffset`), and the end card (it starts about 0.85 s after `escape`).
 7. **Render.** `npx hyperframes render --fps 60 --quality delivery -o renders/snowline.mp4`.
 
+## Feature clips
+
+Short videos of one feature each, for release posts. Each one is its own HyperFrames project in `features/<name>/` (`menu`, `flow`, `best`): a title card, the real game, and the end card.
+
+1. **Write the clip.** `rig/clips.json` holds each clip as a script: the window size, what the browser kept before the visit (records, sound), and timed steps. A step moves the mouse to an element (`move`), clicks it (`click`), presses a key (`key`), moves the mouse off the page (`away`), or starts the planned ride from `presses.json` (`ride`, the second of the plan to start from). `shots` saves still frames instead, for before and after pictures.
+2. **Start the site** as for the film, on port 5733.
+3. **Record.** `node rig/clip.mjs <name>`. This opens `/?play=true`, plays the lead-in (the zoom), then records `rig/clips/<name>/frames/`, `audio.wav`, and `clip.json`: the timing, and where each clicked element was, in video pixels. Add `--url` for another server (`main`, for a before picture) and `--out` for another folder.
+4. **Encode** the frames to `features/<name>/assets/gameplay.mp4` and the audio, from the lead (1.6 s) on, to `assets/game-sound.wav`, as `rig/encode.mjs` does for the film.
+5. **Render.** In `features/<name>/`: `npx hyperframes check`, then `npx hyperframes render --quality delivery -o renders/snowline-<name>.mp4`. When a clip's length or its clicks change, change the times in its `index.html` to agree with `clip.json`.
+
+The rig's clock moves CSS transitions and animations, and the Web Animations API, frame by frame with the game (`rig/lib.mjs`), so the menu fade and the record pops are the same on every take. Keys go to the focused element, as a real key press does, so Escape reaches the menu before the game.
+
+Record at 60 fps. At a much lower rate the game does not ride the plan: Flow never starts at 10 fps.
+
 ## Things that can break the rig
 
 - `rig/capture.mjs` finds the game by the class names `.sl-trigger` and `.sl-stats`. If they change, change the rig.
