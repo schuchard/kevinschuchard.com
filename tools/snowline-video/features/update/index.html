@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      @font-face {
+        font-family: 'Mona Sans Variable';
+        src: url('assets/fonts/mona-sans-latin-wght-normal.woff2') format('woff2');
+        font-weight: 200 900;
+      }
+      :root {
+        --ground: #ffffff;
+        --ink: oklch(15% 0 0);
+        --muted: oklch(46% 0 0);
+        --accent: oklch(50% 0.085 255);
+        --font-display: 'Mona Sans Variable', sans-serif;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--ground);
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        background: var(--ground);
+        font-family: var(--font-display);
+      }
+      .footage {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1920px;
+        height: 1080px;
+        object-fit: contain;
+      }
+      .layer {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1920px;
+        height: 1080px;
+        pointer-events: none;
+      }
+      #arrow {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 40px;
+        height: 56px;
+        transform-origin: 0 0;
+      }
+      /* Title: the site's header frame, a heavy rule over the words. */
+      #tcard {
+        position: absolute;
+        inset: 0;
+        background: var(--ground);
+        padding: 0 192px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 30px;
+      }
+      #tbar {
+        height: 10px;
+        width: 100%;
+        background: var(--ink);
+      }
+      #eyebrow {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        color: var(--ink);
+        font-size: 40px;
+        font-weight: 700;
+      }
+      #eyebrow i {
+        width: 26px;
+        height: 26px;
+        background: var(--accent);
+      }
+      #eyebrow span {
+        color: var(--muted);
+        font-weight: 450;
+      }
+      #headline {
+        color: var(--ink);
+        font-size: 120px;
+        font-weight: 660;
+        letter-spacing: -0.03em;
+        line-height: 1.02;
+      }
+      #sub {
+        color: var(--muted);
+        font-size: 46px;
+        font-weight: 450;
+      }
+      /* A caption: a small card in the same frame, at the lower left. */
+      .cap-card {
+        position: absolute;
+        left: 96px;
+        bottom: 60px;
+        padding: 22px 34px 26px;
+        border-top: 6px solid var(--ink);
+        background: var(--ground);
+        box-shadow: 0 10px 40px oklch(15% 0 0 / 0.12);
+      }
+      /* Over the menu, the lower left holds the game's own hint: this caption
+         sits in the open space under the stats. */
+      #cap-menu .cap-card {
+        top: 250px;
+        bottom: auto;
+      }
+      .cap-title {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        color: var(--ink);
+        font-size: 46px;
+        font-weight: 660;
+        letter-spacing: -0.02em;
+      }
+      .cap-title i {
+        width: 22px;
+        height: 22px;
+        background: var(--accent);
+      }
+      .cap-sub {
+        margin-top: 8px;
+        padding-left: 38px;
+        color: var(--muted);
+        font-size: 32px;
+        font-weight: 450;
+      }
+      /* Between the two pieces of footage: the ground wipes up and off. */
+      #wipe-panel {
+        position: absolute;
+        inset: 0;
+        background: var(--ground);
+      }
+      /* The end card rises over the last of the ride. */
+      #card {
+        position: absolute;
+        inset: 0;
+        background: var(--ground);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 28px;
+      }
+      #name {
+        color: var(--ink);
+        font-size: 168px;
+        font-weight: 640;
+        letter-spacing: -0.03em;
+        line-height: 1;
+      }
+      #url {
+        color: var(--accent);
+        font-size: 54px;
+        font-weight: 500;
+        letter-spacing: -0.01em;
+      }
+      #daily {
+        color: var(--muted);
+        font-size: 36px;
+        font-weight: 450;
+      }
+    </style>
+  </head>
+  <body>
+    <!--
+      The release video: the title, the settings menu (features/menu), then one
+      ride (features/best) that shows the Flow bar and then a new best run.
+      The footage times come from rig/clips/<name>/clip.json and the capture log:
+      in the ride, Flow starts at 3.3 s and the best run is passed at 5.1 s.
+    -->
+    <div
+      id="root"
+      data-composition-id="snowline-update"
+      data-start="0"
+      data-duration="21.65"
+      data-width="1920"
+      data-height="1080"
+      data-fps="60"
+      data-composition-variables='[{"id":"headline","type":"string","label":"Title","default":"A few small updates"},{"id":"sub","type":"string","label":"Line","default":"To the ski game on my home page."},{"id":"url","type":"string","label":"URL","default":"kevinschuchard.com/play-snowline"}]'
+    >
+      <video
+        id="menu-footage"
+        class="clip footage"
+        src="assets/menu.mp4"
+        muted
+        data-start="3"
+        data-duration="8.6"
+        data-track-index="0"
+      ></video>
+      <video
+        id="ride-footage"
+        class="clip footage"
+        src="assets/ride.mp4"
+        muted
+        data-start="11.6"
+        data-duration="7.6"
+        data-track-index="0"
+      ></video>
+      <audio
+        id="ride-sound"
+        src="assets/ride-sound.wav"
+        data-start="11.6"
+        data-duration="7.6"
+        data-track-index="5"
+        data-fade-out="0.4"
+      ></audio>
+      <div
+        id="pointer"
+        class="clip layer"
+        data-start="3"
+        data-duration="8.6"
+        data-track-index="1"
+        data-track-kind="graphics"
+      >
+        <svg id="arrow" viewBox="0 0 23 32" aria-hidden="true">
+          <path
+            d="M1.5 1.5 L1.5 25.5 L7.6 19.8 L11.6 29.4 L15.6 27.7 L11.7 18.3 L20 18.3 Z"
+            fill="#111"
+            stroke="#fff"
+            stroke-width="1.6"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </div>
+      <div
+        id="cap-menu"
+        class="clip layer"
+        data-start="3.5"
+        data-duration="7.6"
+        data-track-index="2"
+        data-track-kind="graphics"
+      >
+        <div class="cap-card">
+          <div class="cap-title"><i></i>Settings live behind a snowflake</div>
+          <div class="cap-sub">Each one has a key.</div>
+        </div>
+      </div>
+      <div
+        id="cap-flow"
+        class="clip layer"
+        data-start="12.2"
+        data-duration="4.25"
+        data-track-index="2"
+        data-track-kind="graphics"
+      >
+        <div class="cap-card">
+          <div class="cap-title"><i></i>Flow is one bar now</div>
+          <div class="cap-sub">Perfect releases fill it.</div>
+        </div>
+      </div>
+      <div
+        id="cap-best"
+        class="clip layer"
+        data-start="16.6"
+        data-duration="2.6"
+        data-track-index="2"
+        data-track-kind="graphics"
+      >
+        <div class="cap-card">
+          <div class="cap-title"><i></i>New bests get a moment</div>
+          <div class="cap-sub">Run, jump, or Flow.</div>
+        </div>
+      </div>
+      <div
+        id="wipe"
+        class="clip layer"
+        data-start="11.3"
+        data-duration="0.7"
+        data-track-index="3"
+        data-track-kind="graphics"
+      >
+        <div id="wipe-panel"></div>
+      </div>
+      <div
+        id="title"
+        class="clip layer"
+        data-start="0"
+        data-duration="3.45"
+        data-track-index="4"
+        data-track-kind="graphics"
+      >
+        <div id="tcard">
+          <div id="tbar"></div>
+          <div id="eyebrow"><i></i>Snow Line <span>What's new</span></div>
+          <div id="headline" data-var-text="headline">A few small updates</div>
+          <div id="sub" data-var-text="sub">To the ski game on my home page.</div>
+        </div>
+      </div>
+      <div
+        id="endcard"
+        class="clip layer"
+        data-start="18.95"
+        data-duration="2.7"
+        data-track-index="4"
+        data-track-kind="graphics"
+      >
+        <div id="card">
+          <div id="name">Snow Line</div>
+          <div id="url" data-var-text="url">kevinschuchard.com/play-snowline</div>
+          <div id="daily">A new course every day</div>
+        </div>
+      </div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true })
+      // Title: on screen from the first frame (the thumbnail), then it lifts off.
+      tl.fromTo(
+        '#tcard',
+        { clipPath: 'inset(0% 0 0% 0)' },
+        { clipPath: 'inset(0% 0 100% 0)', duration: 0.4, ease: 'power3.inOut' },
+        3
+      )
+
+      // The pointer, over the menu footage. The clicks in the footage are at
+      // 0.9 s (hover), 1.5 s (the snowflake), and 3.3 s (Help) of the clip.
+      const M = 3
+      tl.fromTo(
+        '#arrow',
+        { x: 1500, y: 860, opacity: 0 },
+        { x: 1725, y: 57, opacity: 1, duration: 0.75, ease: 'power3.inOut' },
+        M + 0.15
+      )
+      tl.to('#arrow', { scale: 0.86, duration: 0.066, ease: 'power2.in' }, M + 1.434)
+      tl.to('#arrow', { scale: 1, duration: 0.066, ease: 'power2.out' }, M + 1.5)
+      tl.to('#arrow', { x: 1740, y: 553, duration: 0.6, ease: 'power3.inOut' }, M + 2.3)
+      tl.to('#arrow', { scale: 0.86, duration: 0.066, ease: 'power2.in' }, M + 3.234)
+      tl.to('#arrow', { scale: 1, duration: 0.066, ease: 'power2.out' }, M + 3.3)
+      tl.to('#arrow', { x: 1960, y: 1000, opacity: 0, duration: 0.5, ease: 'power2.in' }, M + 6.5)
+
+      // Captions: each card slides in from the left and fades out.
+      function caption(id, start, end) {
+        const card = `#${id} .cap-card`
+        tl.fromTo(
+          card,
+          { x: -40, opacity: 0 },
+          { x: 0, opacity: 1, duration: 0.45, ease: 'power3.out' },
+          start
+        )
+        tl.to(card, { opacity: 0, duration: 0.25, ease: 'none' }, end - 0.27)
+      }
+      caption('cap-menu', 3.5, 11.1)
+      caption('cap-flow', 12.2, 16.45)
+      caption('cap-best', 16.6, 19.4)
+
+      // Wipe: the ground rises over the end of the menu, then lifts off the ride.
+      tl.fromTo(
+        '#wipe-panel',
+        { clipPath: 'inset(100% 0 0% 0)' },
+        { clipPath: 'inset(0% 0 0% 0)', duration: 0.3, ease: 'power3.in' },
+        11.3
+      )
+      tl.to(
+        '#wipe-panel',
+        { clipPath: 'inset(0% 0 100% 0)', duration: 0.38, ease: 'power3.out' },
+        11.6
+      )
+
+      // End card: the ground rises from the bottom, then the name and the URL land.
+      tl.fromTo(
+        '#card',
+        { clipPath: 'inset(100% 0 0% 0)' },
+        { clipPath: 'inset(0% 0 0% 0)', duration: 0.45, ease: 'power4.out' },
+        18.95
+      )
+      tl.fromTo(
+        '#name',
+        { y: 24, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.5, ease: 'power4.out' },
+        19.05
+      )
+      tl.fromTo(
+        '#url',
+        { y: 16, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.45, ease: 'power4.out' },
+        19.19
+      )
+      tl.fromTo('#daily', { opacity: 0 }, { opacity: 1, duration: 0.4, ease: 'none' }, 19.35)
+      window.__timelines = window.__timelines || {}
+      window.__timelines['snowline-update'] = tl
+    </script>
+  </body>
+</html>

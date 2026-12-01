@@ -28,7 +28,8 @@ Short videos of one feature each, for release posts. Each one is its own HyperFr
 2. **Start the site** as for the film, on port 5733.
 3. **Record.** `node rig/clip.mjs <name>`. This opens `/?play=true`, plays the lead-in (the zoom), then records `rig/clips/<name>/frames/`, `audio.wav`, and `clip.json`: the timing, and where each clicked element was, in video pixels. Add `--url` for another server (`main`, for a before picture) and `--out` for another folder.
 4. **Encode** the frames to `features/<name>/assets/gameplay.mp4` and the audio, from the lead (1.6 s) on, to `assets/game-sound.wav`, as `rig/encode.mjs` does for the film.
-5. **Render.** In `features/<name>/`: `npx hyperframes check`, then `npx hyperframes render --quality delivery -o renders/snowline-<name>.mp4`. When a clip's length or its clicks change, change the times in its `index.html` to agree with `clip.json`.
+5. **The release video.** `features/update/` puts the menu clip and the `best` ride into one video, with captions. Its `assets/` are links to the other features' media, so encode those first.
+6. **Render.** In `features/<name>/`: `npx hyperframes check`, then `npx hyperframes render --quality delivery -o renders/snowline-<name>.mp4`. When a clip's length or its clicks change, change the times in its `index.html` to agree with `clip.json`.
 
 The rig's clock moves CSS transitions and animations, and the Web Animations API, frame by frame with the game (`rig/lib.mjs`), so the menu fade and the record pops are the same on every take. Keys go to the focused element, as a real key press does, so Escape reaches the menu before the game.
 
