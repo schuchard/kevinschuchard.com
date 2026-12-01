@@ -287,7 +287,7 @@ function canvasInk(ctx: CanvasRenderingContext2D): Ink {
       ctx.globalAlpha = alpha
       ctx.fillStyle = color
       ctx.beginPath()
-      ctx.arc(x, y, r, 0, Math.PI * 2)
+      ctx.arc(x, y, Math.max(0, r), 0, Math.PI * 2)
       ctx.fill()
     },
     oval([x, y], rx, ry, color, alpha) {
@@ -332,8 +332,12 @@ function drawSkierAt(
   ctx.rotate(skierRotation(angle, tuck, fly))
   ctx.lineCap = 'round'
   ctx.lineJoin = 'round'
-  drawSkier(canvasInk(ctx), skierPixels(v.scale), colors, { tuck, fly, wind, time, alpha })
-  ctx.restore()
+  try {
+    drawSkier(canvasInk(ctx), skierPixels(v.scale), colors, { tuck, fly, wind, time, alpha })
+  } finally {
+    // A throw must not leave the saved state on the stack: it grows every frame.
+    ctx.restore()
+  }
 }
 
 /** The skier in the page's colours. */
