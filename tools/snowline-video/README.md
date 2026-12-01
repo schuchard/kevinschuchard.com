@@ -22,7 +22,7 @@ The plan for the video is in `STORYLINES.md`, `SPEC.md`, and `STORYBOARD.md`. No
 
 ## Feature clips
 
-Short videos of one feature each, for release posts. Each one is its own HyperFrames project in `features/<name>/` (`menu`, `flow`, `best`): a title card, the real game, and the end card.
+Short videos of one feature each, for release posts. Each one is its own HyperFrames project in `features/<name>/` (`menu`, `flow`, `best`): a title card, the real game, and the end card. Each project's `assets/fonts` is a link to this folder's `assets/fonts`, so the font is kept once. HyperFrames does not load files through a `../` path above a project, but it follows the link.
 
 1. **Write the clip.** `rig/clips.json` holds each clip as a script: the window size, what the browser kept before the visit (records, sound), and timed steps. A step moves the mouse to an element (`move`), clicks it (`click`), presses a key (`key`), moves the mouse off the page (`away`), or starts the planned ride from `presses.json` (`ride`, the second of the plan to start from). `shots` saves still frames instead, for before and after pictures.
 2. **Start the site** as for the film, on port 5733.
