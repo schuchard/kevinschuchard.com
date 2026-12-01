@@ -293,11 +293,18 @@
 .sl-menu button:hover {
   color: var(--accent);
 }
-/* Close: the word. */
+/* Close: the word. The boxes centre on the snowflake, but the word reads
+   high: its baseline is well above the snowflake's lowest point. It moves
+   down a little, so the eye sees it centred. The key cap is a box, so it
+   stays where it is. */
 .sl-close {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
+  padding-block: 0.3rem;
+}
+.sl-close span {
+  translate: 0 0.08em;
 }
 .sl-close kbd {
   display: none;

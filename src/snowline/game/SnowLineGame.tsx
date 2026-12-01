@@ -21,16 +21,6 @@ function readSoundOn(): boolean {
   }
 }
 
-/** Forgets the sound setting, the old `hairline:` key too: off, as on a first visit. */
-function clearSoundOn() {
-  try {
-    window.localStorage.removeItem(SOUND_KEY)
-    window.localStorage.removeItem('hairline:sound')
-  } catch {
-    /* storage unavailable */
-  }
-}
-
 function writeSoundOn(on: boolean) {
   try {
     window.localStorage.setItem(SOUND_KEY, on ? 'on' : 'off')
@@ -506,7 +496,7 @@ export default function SnowLineGame({
           title="Close"
           onClick={() => close.current()}
         >
-          Close
+          <span>Close</span>
           <kbd>Esc</kbd>
         </button>
         {/* The settings, hidden until the gear opens them. */}
@@ -629,8 +619,9 @@ export default function SnowLineGame({
               )}
             </dl>
           )}
-          {/* Forgets the bests, the ghosts, and the sound setting. A second
-              press confirms: there is no undo. */}
+          {/* Forgets the bests, the ghosts, and the valley cue's count. The
+              sound and the theme are settings, not progress: they stay. A
+              second press confirms: there is no undo. */}
           <button
             type="button"
             className="sl-reset sl-sep"
@@ -644,10 +635,6 @@ export default function SnowLineGame({
               }
               setConfirmReset(false)
               engineRef.current?.resetProgress()
-              clearSoundOn()
-              soundOnRef.current = false
-              setSoundOn(false)
-              engineRef.current?.setSound(false)
               setMenuOpen(false)
               // Hand the keys back to the game.
               e.currentTarget.blur()
