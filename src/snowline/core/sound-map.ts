@@ -15,6 +15,9 @@ export function chainNote(chain: number): number {
 /** The Flow chord (C major, with the octave), played upward on entering Flow. */
 export const FLOW_CHORD = [523.25, 659.25, 783.99, 1046.5]
 
+/** A new best: G5, C6, E6, G6, played quickly upward. */
+export const RECORD_RUN = [783.99, 1046.5, 1318.51, 1567.98]
+
 /** The Flow pad under the wind: a soft C major seventh, low. */
 export const PAD_CHORD = [130.81, 196, 246.94, 329.63]
 

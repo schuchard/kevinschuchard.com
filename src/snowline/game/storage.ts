@@ -12,6 +12,19 @@ const KEYS = {
   ghost: 'snowline:ghost',
 } as const
 
+/** Forgets everything above, old `hairline:` keys too: the game as on a first visit. */
+export function clearProgress(): void {
+  try {
+    const store = window.localStorage
+    for (const key of Object.values(KEYS)) {
+      store.removeItem(key)
+      store.removeItem(key.replace(/^snowline:/, 'hairline:'))
+    }
+  } catch {
+    /* storage unavailable */
+  }
+}
+
 /** A record kept as a number. */
 export type RecordKey = 'best' | 'bestJump' | 'bestFlow' | 'perfects'
 

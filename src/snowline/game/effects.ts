@@ -102,6 +102,29 @@ export function celebrate(fx: Effects, ride: Ride) {
   }
 }
 
+/**
+ * The reward for a new best (run, jump, or Flow): one wide ring and a fan of
+ * sparks thrown up and forward. Smaller than the Flow reward, so Flow stays
+ * the big moment.
+ */
+export function cheer(fx: Effects, ride: Ride) {
+  const c = riderCentre(ride.rider)
+  fx.rings.push({ age: 0, life: 0.7, delay: 0, reach: 90 })
+  for (let i = 0; i < 22; i++) {
+    // Up (y is up in the ride), from forward-up round to back-up.
+    const a = Math.PI * (0.15 + 0.7 * (i / 21)) + (Math.random() - 0.5) * 0.2
+    const v = 180 + Math.random() * 220
+    fx.sparks.push({
+      x: c.x,
+      y: c.y,
+      vx: Math.cos(a) * v + ride.rider.vx * 0.3,
+      vy: Math.sin(a) * v,
+      age: 0,
+      life: 0.5 + Math.random() * 0.4,
+    })
+  }
+}
+
 /** The pulse ring for the glow boost effect, at a good release or a clean landing. */
 export function pulse(fx: Effects) {
   if (Math.round(LOOK.boost) !== 1) return

@@ -15,6 +15,7 @@
 import {
   FLOW_CHORD,
   PAD_CHORD,
+  RECORD_RUN,
   airWindLevel,
   chainNote,
   landingLevel,
@@ -267,8 +268,16 @@ export function createSound(): Sound {
           tone(g, 261.63, { type: 'triangle', gain: 0.1, decay: 1.6 })
           break
         case 'best':
-          tone(g, 783.99, { gain: 0.15, decay: 0.4 })
-          tone(g, 1046.5, { gain: 0.15, decay: 0.7, when: 0.12 })
+          // A new best: a quick rising arpeggio (G, C, E, G), the last note
+          // held, with a bright octave over it. Shorter than the Flow chord.
+          RECORD_RUN.forEach((f, i) =>
+            tone(g!, f, {
+              gain: 0.14,
+              decay: i === RECORD_RUN.length - 1 ? 1 : 0.35,
+              when: i * 0.075,
+            })
+          )
+          tone(g, RECORD_RUN[RECORD_RUN.length - 1] * 2, { gain: 0.04, decay: 0.8, when: 0.225 })
           break
         case 'land':
           // A soft, muffled snow touch: no thud.
