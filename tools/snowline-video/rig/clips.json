@@ -99,5 +99,90 @@
         "ride": 0
       }
     ]
+  },
+  "update-menu": {
+    "scale": 3,
+    "seconds": 10.8,
+    "storage": {
+      "snowline:best": "1864",
+      "snowline:best-jump": "302",
+      "snowline:best-flow": "11.4",
+      "snowline:perfect-releases": "40"
+    },
+    "steps": [
+      {
+        "t": 0.2,
+        "mark": [".sl-gear", ".sl-stats"]
+      },
+      {
+        "t": 0.8,
+        "move": ".sl-gear"
+      },
+      {
+        "t": 1.6,
+        "click": ".sl-gear"
+      },
+      {
+        "t": 2.4,
+        "mark": [".sl-menu"]
+      },
+      {
+        "t": 3.8,
+        "move": ".sl-help-toggle"
+      },
+      {
+        "t": 4.3,
+        "click": ".sl-help-toggle"
+      },
+      {
+        "t": 4.9,
+        "mark": [".sl-menu", ".sl-help"]
+      },
+      {
+        "t": 7.6,
+        "key": "KeyT"
+      },
+      {
+        "t": 9.4,
+        "away": true
+      },
+      {
+        "t": 9.6,
+        "key": "Escape"
+      }
+    ]
+  },
+  "update-ride": {
+    "scale": 3,
+    "seconds": 12,
+    "logEvery": 30,
+    "storage": {
+      "snowline:best": "600",
+      "snowline:best-jump": "302",
+      "snowline:best-flow": "11.4",
+      "snowline:perfect-releases": "40"
+    },
+    "steps": [
+      {
+        "t": 0.2,
+        "mark": [".sl-stats", ".sl-flow"]
+      },
+      {
+        "t": 1.5,
+        "ride": 0
+      },
+      {
+        "t": 5,
+        "mark": [".sl-flow"]
+      },
+      {
+        "t": 10.4,
+        "stop": true
+      },
+      {
+        "t": 10.5,
+        "key": "KeyR"
+      }
+    ]
   }
 }

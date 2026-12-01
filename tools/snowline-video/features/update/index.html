@@ -43,6 +43,11 @@
         width: 1920px;
         height: 1080px;
         object-fit: contain;
+        transform-origin: 0 0;
+      }
+      /* The pointer moves with the footage when the camera zooms. */
+      #pointer {
+        transform-origin: 0 0;
       }
       .layer {
         position: absolute;
@@ -115,11 +120,19 @@
         background: var(--ground);
         box-shadow: 0 10px 40px oklch(15% 0 0 / 0.12);
       }
-      /* Over the menu, the lower left holds the game's own hint: this caption
-         sits in the open space under the stats. */
-      #cap-menu .cap-card {
-        top: 250px;
+      /* Over the menu the camera is on the right, and the lower left holds
+         the game's own hint: these captions sit high on the left. Over the
+         ride the skier is at the left, so its captions are on the right. */
+      #cap-menu .cap-card,
+      #cap-keys .cap-card {
+        top: 380px;
         bottom: auto;
+      }
+      #cap-dim .cap-card,
+      #cap-flow .cap-card,
+      #cap-best .cap-card {
+        left: auto;
+        right: 96px;
       }
       .cap-title {
         display: flex;
@@ -181,16 +194,18 @@
   </head>
   <body>
     <!--
-      The release video: the title, the settings menu (features/menu), then one
-      ride (features/best) that shows the Flow bar and then a new best run.
-      The footage times come from rig/clips/<name>/clip.json and the capture log:
-      in the ride, Flow starts at 3.3 s and the best run is passed at 5.1 s.
+      The release video: the title, the settings menu (rig clip update-menu),
+      then one ride (update-ride): the bests dim, Flow, a new best run, and R
+      ends the ride. The clips are recorded at 2880 x 1620, so the camera can
+      zoom into each feature and stay sharp. Times come from each clip.json
+      (pointer and marks) and the capture log: in the ride, the ride starts at
+      1.5 s, Flow at 4.4 s, the best run is passed at 7.6 s, and R is at 10.5 s.
     -->
     <div
       id="root"
       data-composition-id="snowline-update"
       data-start="0"
-      data-duration="21.65"
+      data-duration="28.25"
       data-width="1920"
       data-height="1080"
       data-fps="60"
@@ -202,7 +217,7 @@
         src="assets/menu.mp4"
         muted
         data-start="3"
-        data-duration="8.6"
+        data-duration="10.8"
         data-track-index="0"
       ></video>
       <video
@@ -210,15 +225,15 @@
         class="clip footage"
         src="assets/ride.mp4"
         muted
-        data-start="11.6"
-        data-duration="7.6"
+        data-start="13.8"
+        data-duration="12"
         data-track-index="0"
       ></video>
       <audio
         id="ride-sound"
         src="assets/ride-sound.wav"
-        data-start="11.6"
-        data-duration="7.6"
+        data-start="13.8"
+        data-duration="12"
         data-track-index="5"
         data-fade-out="0.4"
       ></audio>
@@ -226,7 +241,7 @@
         id="pointer"
         class="clip layer"
         data-start="3"
-        data-duration="8.6"
+        data-duration="10.8"
         data-track-index="1"
         data-track-kind="graphics"
       >
@@ -243,21 +258,47 @@
       <div
         id="cap-menu"
         class="clip layer"
-        data-start="3.5"
-        data-duration="7.6"
+        data-start="3.4"
+        data-duration="3.9"
         data-track-index="2"
         data-track-kind="graphics"
       >
         <div class="cap-card">
           <div class="cap-title"><i></i>Settings live behind a snowflake</div>
-          <div class="cap-sub">Each one has a key.</div>
+          <div class="cap-sub">Sound, theme, share, and start over.</div>
+        </div>
+      </div>
+      <div
+        id="cap-keys"
+        class="clip layer"
+        data-start="7.5"
+        data-duration="6.0"
+        data-track-index="2"
+        data-track-kind="graphics"
+      >
+        <div class="cap-card">
+          <div class="cap-title"><i></i>Each one has a key</div>
+          <div class="cap-sub">Help lists them. T switches the theme.</div>
+        </div>
+      </div>
+      <div
+        id="cap-dim"
+        class="clip layer"
+        data-start="14.2"
+        data-duration="3.5"
+        data-track-index="2"
+        data-track-kind="graphics"
+      >
+        <div class="cap-card">
+          <div class="cap-title"><i></i>Quieter stats while you ride</div>
+          <div class="cap-sub">Your bests dim during a ride and come back when it ends.</div>
         </div>
       </div>
       <div
         id="cap-flow"
         class="clip layer"
-        data-start="12.2"
-        data-duration="4.25"
+        data-start="18.1"
+        data-duration="2.9"
         data-track-index="2"
         data-track-kind="graphics"
       >
@@ -269,8 +310,8 @@
       <div
         id="cap-best"
         class="clip layer"
-        data-start="16.6"
-        data-duration="2.6"
+        data-start="21.3"
+        data-duration="3.1"
         data-track-index="2"
         data-track-kind="graphics"
       >
@@ -282,7 +323,7 @@
       <div
         id="wipe"
         class="clip layer"
-        data-start="11.3"
+        data-start="13.5"
         data-duration="0.7"
         data-track-index="3"
         data-track-kind="graphics"
@@ -307,7 +348,7 @@
       <div
         id="endcard"
         class="clip layer"
-        data-start="18.95"
+        data-start="25.55"
         data-duration="2.7"
         data-track-index="4"
         data-track-kind="graphics"
@@ -329,48 +370,76 @@
         3
       )
 
-      // The pointer, over the menu footage. The clicks in the footage are at
-      // 0.9 s (hover), 1.5 s (the snowflake), and 3.3 s (Help) of the clip.
+      // The camera: zoom the footage (and the pointer over it) so that page
+      // point (fx, fy), in video pixels, is as near the centre as the frame
+      // allows. The footage always fills the frame.
+      function cam(targets, at, s, fx, fy, dur) {
+        const clamp = (v, lo) => Math.min(0, Math.max(lo, v))
+        const x = clamp(960 - s * fx, 1920 - 1920 * s)
+        const y = clamp(540 - s * fy, 1080 - 1080 * s)
+        tl.to(targets, { scale: s, x, y, duration: dur, ease: 'power3.inOut' }, at)
+      }
+
+      // The menu. In the clip: the pointer reaches the snowflake at 0.8 s and
+      // clicks at 1.6 s, Help at 3.8 s and 4.3 s, T at 7.6 s, Escape at 9.6 s.
       const M = 3
+      const menuCam = ['#menu-footage', '#pointer']
+      tl.set(menuCam, { scale: 1, x: 0, y: 0 }, 0)
+      cam(menuCam, M + 0.4, 1.55, 1700, 300, 0.8) // the snowflake, and the menu under it
+      cam(menuCam, M + 3.5, 1.6, 1550, 820, 0.8) // Help and its keys
+      cam(menuCam, M + 7.0, 1, 960, 540, 0.7) // all of it, for T: the page goes dark
+
       tl.fromTo(
         '#arrow',
         { x: 1500, y: 860, opacity: 0 },
-        { x: 1725, y: 57, opacity: 1, duration: 0.75, ease: 'power3.inOut' },
-        M + 0.15
+        { x: 1725, y: 57, opacity: 1, duration: 0.7, ease: 'power3.inOut' },
+        M + 0.1
       )
-      tl.to('#arrow', { scale: 0.86, duration: 0.066, ease: 'power2.in' }, M + 1.434)
-      tl.to('#arrow', { scale: 1, duration: 0.066, ease: 'power2.out' }, M + 1.5)
-      tl.to('#arrow', { x: 1740, y: 553, duration: 0.6, ease: 'power3.inOut' }, M + 2.3)
-      tl.to('#arrow', { scale: 0.86, duration: 0.066, ease: 'power2.in' }, M + 3.234)
-      tl.to('#arrow', { scale: 1, duration: 0.066, ease: 'power2.out' }, M + 3.3)
-      tl.to('#arrow', { x: 1960, y: 1000, opacity: 0, duration: 0.5, ease: 'power2.in' }, M + 6.5)
+      tl.to('#arrow', { scale: 0.86, duration: 0.066, ease: 'power2.in' }, M + 1.534)
+      tl.to('#arrow', { scale: 1, duration: 0.066, ease: 'power2.out' }, M + 1.6)
+      tl.to('#arrow', { x: 1670, y: 553, duration: 0.6, ease: 'power3.inOut' }, M + 3.2)
+      tl.to('#arrow', { scale: 0.86, duration: 0.066, ease: 'power2.in' }, M + 4.234)
+      tl.to('#arrow', { scale: 1, duration: 0.066, ease: 'power2.out' }, M + 4.3)
+      tl.to('#arrow', { x: 1960, y: 1000, opacity: 0, duration: 0.5, ease: 'power2.in' }, M + 9.0)
 
-      // Captions: each card slides in from the left and fades out.
+      // The ride. The stats are at the top left (centre 474, 138); the Flow
+      // bar is beside the date, and the skier is lower left.
+      const R = 13.8
+      const rideCam = '#ride-footage'
+      tl.set(rideCam, { scale: 1, x: 0, y: 0 }, 0)
+      cam(rideCam, R + 0.1, 1.9, 474, 138, 0.7) // the stats, as the ride starts and they dim
+      cam(rideCam, R + 3.4, 1.25, 600, 300, 0.8) // the Flow bar, with the skier
+      cam(rideCam, R + 6.7, 1.9, 474, 138, 0.7) // the stats, for the new best
+      cam(rideCam, R + 10.9, 1, 960, 540, 0.6) // R: the ride ends, the bests come back
+
+      // Captions: each card slides in and fades out.
       function caption(id, start, end) {
         const card = `#${id} .cap-card`
         tl.fromTo(
           card,
-          { x: -40, opacity: 0 },
+          { x: id.startsWith('cap-menu') || id === 'cap-keys' ? -40 : 40, opacity: 0 },
           { x: 0, opacity: 1, duration: 0.45, ease: 'power3.out' },
           start
         )
         tl.to(card, { opacity: 0, duration: 0.25, ease: 'none' }, end - 0.27)
       }
-      caption('cap-menu', 3.5, 11.1)
-      caption('cap-flow', 12.2, 16.45)
-      caption('cap-best', 16.6, 19.4)
+      caption('cap-menu', 3.4, 7.3)
+      caption('cap-keys', 7.5, 13.5)
+      caption('cap-dim', 14.2, 17.7)
+      caption('cap-flow', 18.1, 21.0)
+      caption('cap-best', 21.3, 24.4)
 
       // Wipe: the ground rises over the end of the menu, then lifts off the ride.
       tl.fromTo(
         '#wipe-panel',
         { clipPath: 'inset(100% 0 0% 0)' },
         { clipPath: 'inset(0% 0 0% 0)', duration: 0.3, ease: 'power3.in' },
-        11.3
+        13.5
       )
       tl.to(
         '#wipe-panel',
         { clipPath: 'inset(0% 0 100% 0)', duration: 0.38, ease: 'power3.out' },
-        11.6
+        13.8
       )
 
       // End card: the ground rises from the bottom, then the name and the URL land.
@@ -378,21 +447,21 @@
         '#card',
         { clipPath: 'inset(100% 0 0% 0)' },
         { clipPath: 'inset(0% 0 0% 0)', duration: 0.45, ease: 'power4.out' },
-        18.95
+        25.55
       )
       tl.fromTo(
         '#name',
         { y: 24, opacity: 0 },
         { y: 0, opacity: 1, duration: 0.5, ease: 'power4.out' },
-        19.05
+        25.65
       )
       tl.fromTo(
         '#url',
         { y: 16, opacity: 0 },
         { y: 0, opacity: 1, duration: 0.45, ease: 'power4.out' },
-        19.19
+        25.79
       )
-      tl.fromTo('#daily', { opacity: 0 }, { opacity: 1, duration: 0.4, ease: 'none' }, 19.35)
+      tl.fromTo('#daily', { opacity: 0 }, { opacity: 1, duration: 0.4, ease: 'none' }, 25.95)
       window.__timelines = window.__timelines || {}
       window.__timelines['snowline-update'] = tl
     </script>
