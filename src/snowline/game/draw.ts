@@ -608,8 +608,8 @@ function drawBoost(
 /** A word that floats up over the rider and fades. `big` is for Flow. */
 export type Pop = { text: string; age: number; big?: boolean }
 
-const POP_LIFE = 1.1
-const BIG_POP_LIFE = 1.6
+const POP_LIFE = 1.6
+const BIG_POP_LIFE = 2.2
 
 export function stepPops(pops: Pop[], dt: number): Pop[] {
   for (const p of pops) p.age += dt

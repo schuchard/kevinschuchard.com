@@ -29,6 +29,7 @@ import { drawScene, type View } from './draw'
 import { followZoom, framing, type Framing } from './camera'
 import {
   celebrate,
+  cheer,
   createEffects,
   followRider,
   pulse,
@@ -39,7 +40,7 @@ import {
   stepEffects,
 } from './effects'
 import { readPalette } from './palette'
-import { readGhost, readRecord, saveGhost, writeRecord } from './storage'
+import { clearProgress, readGhost, readRecord, saveGhost, writeRecord } from './storage'
 import { createSound } from './sound'
 import { runProperties, type Records, type RideEnd } from '../core/stats'
 
@@ -56,6 +57,8 @@ export type Hud = {
   status: RideStatus
   newBest: boolean
   newBestJump: boolean
+  /** This ride set a new longest Flow. */
+  newBestFlow: boolean
   flow: boolean
   /** Perfect releases in a row, and how many it takes to reach Flow. */
   chain: number
@@ -108,6 +111,12 @@ export type Engine = {
   close: () => Promise<void>
   /** Starts a new ride on the same course (what R does). */
   restart: () => void
+  /**
+   * Forgets the records, the ghosts, and the valley cue's count, as on a
+   * first visit, and starts a new ride. The ride in progress is still
+   * reported, then forgotten with the rest.
+   */
+  resetProgress: () => void
   /** Sound on or off. Call from a click or key, so the browser lets audio start. */
   setSound: (on: boolean) => void
   destroy: () => void
@@ -191,6 +200,7 @@ export function startEngine(o: EngineOptions): Engine {
   let bestJump = readRecord('bestJump')
   let newBest = false
   let newBestJump = false
+  let newBestFlow = false
   /** The longest single Flow, in seconds, kept like the best jump. */
   let bestFlow = readRecord('bestFlow')
   /**
@@ -320,6 +330,26 @@ export function startEngine(o: EngineOptions): Engine {
   function restart() {
     if (phase !== 'play') return
     endRide('restart')
+  }
+
+  function resetProgress() {
+    // Report the ride in progress (it is also saved), then forget it all.
+    keepRide('restart')
+    clearProgress()
+    best = 0
+    bestJump = 0
+    bestFlow = 0
+    ghost = null
+    ghostRun = null
+    cue = startCue(0)
+    before = records()
+    stopped = false
+    // A new ride, as R does. Not yet in play (the zoom in): the ride is
+    // still ready, so it starts clean anyway.
+    if (phase === 'play') {
+      swapped = false
+      setPhase('reset')
+    }
   }
 
   function onKeyDown(e: KeyboardEvent) {
@@ -489,6 +519,7 @@ export function startEngine(o: EngineOptions): Engine {
         fly = 0
         newBest = false
         newBestJump = false
+        newBestFlow = false
         wasFlow = false
         zoom = fit.scale
         camBase = 0
@@ -531,7 +562,8 @@ export function startEngine(o: EngineOptions): Engine {
           writeRecord('bestJump', bestJump)
           if (metres >= NOTABLE_JUMP) {
             newBestJump = true
-            say(fx, `Best jump ${metres} m`)
+            say(fx, `New best jump ${metres} m`)
+            cheer(fx, ride)
             sound.play({ type: 'best' })
           }
         }
@@ -564,9 +596,19 @@ export function startEngine(o: EngineOptions): Engine {
       if (seconds > bestFlow) {
         bestFlow = seconds
         writeRecord('bestFlow', bestFlow)
-        say(fx, `Best flow ${seconds.toFixed(1)} s`)
+        newBestFlow = true
+        say(fx, `New best flow ${seconds.toFixed(1)} s`)
+        cheer(fx, ride)
         sound.play({ type: 'best' })
       }
+    }
+    // Past the best run: the run is saved when the ride ends, but the moment
+    // you pass the old best is the reward. Only when there is a best to pass.
+    if (!newBest && before.distance > 0 && ride.distance > before.distance + 1) {
+      newBest = true
+      say(fx, 'New best run')
+      cheer(fx, ride)
+      sound.play({ type: 'best' })
     }
     wasFlow = ride.flow > 0
     ride.events.length = 0
@@ -622,6 +664,7 @@ export function startEngine(o: EngineOptions): Engine {
       status: ride.status,
       newBest,
       newBestJump,
+      newBestFlow,
       flow: ride.flow > 0,
       chain: Math.min(ride.chain, FLOW.chain),
       chainNeeded: FLOW.chain,
@@ -640,6 +683,7 @@ export function startEngine(o: EngineOptions): Engine {
       h.status,
       h.newBest,
       h.newBestJump,
+      h.newBestFlow,
       h.flow,
       h.chain,
       h.chainNeeded,
@@ -743,6 +787,7 @@ export function startEngine(o: EngineOptions): Engine {
 
   return {
     restart,
+    resetProgress,
     setSound: (on) => {
       soundOn = on
       sound.setOn(on)

@@ -53,16 +53,23 @@
 .hl:is([data-phase='play'], [data-phase='reset']) :is(.sl-bar, .sl-msg) {
   opacity: 1;
 }
-/* The same frame as the site header: a heavy rule, then one line of text. */
+/* The same frame as the site header: a heavy rule, then one line of text.
+   Wide: the name, the stats, then the gear and Close on the right. The
+   settings (theme, share, sound, start over) wait behind the gear. */
 .sl-bar {
   position: absolute;
   inset: 0 var(--sl-gutter) auto;
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   gap: 0.25rem 1.5rem;
   padding-top: 0.75rem;
   border-top: 6px solid var(--fg);
+  transition: border-color 0.3s;
+}
+/* The heavy rule at the top turns blue in Flow. */
+.hl[data-flow] .sl-bar {
+  border-top-color: var(--accent);
 }
 .sl-title {
   display: inline-flex;
@@ -80,8 +87,11 @@
   color: var(--fg-muted);
   font-weight: 400;
 }
+
+/* ---------- The stats ---------- */
 .sl-stats {
   display: flex;
+  align-items: center;
   gap: 0 1.25rem;
   text-align: left;
   cursor: pointer;
@@ -117,79 +127,359 @@
 .sl-stat + .sl-stat {
   color: var(--fg-muted);
 }
+/* While you ride, the bests step back: this run and Flow are what matter.
+   They come back when the ride ends, and while the settings are open. */
+.sl-stat {
+  transition: opacity 0.3s;
+}
+.hl[data-status='riding']:not([data-menu]) .sl-stat:not(.sl-distance, [data-new]) {
+  opacity: 0.3;
+}
+/* A new best this ride: the stat in the accent colour, label too, until the
+   ride ends. The value pops as it is set (SnowLineGame). */
+.sl-stat b {
+  display: inline-block;
+  transform-origin: 0 70%;
+}
+.sl-stats .sl-stat[data-new],
+.sl-stats .sl-stat[data-new] small {
+  color: var(--accent);
+}
 /* The distance changes every frame: a fixed slot, as wide as "99.9 km", so
-   the stats after it hold still. The Flow progress changes too; it goes last,
-   in a slot as wide as "Flow 99.9 s" and its bar, so the controls after it
-   hold still when Flow starts. */
+   the stats after it hold still. */
 .sl-stats .sl-distance {
   min-width: 3.9em;
 }
-.sl-stats span.sl-flow {
+
+/* ---------- Flow ---------- */
+/* After the course's date. Wide: a slot as wide as "Flow 99.9 s" and its
+   bar, so the stats after it hold still when Flow starts. */
+.sl-flow {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  min-width: 10.5rem;
+  gap: 6px;
+  min-width: 13rem;
+  min-height: 1.35em;
   color: var(--accent);
   font-weight: 700;
 }
-/* Flow progress: a hollow square per perfect release needed, filled as you go. */
+/* Flow progress: one slanted bar, split into a section per perfect release
+   needed, hollow, then filled as you go, like a gauge. A section pops as it
+   fills; the sections a miss takes flash out. The bar gets shorter (each
+   section to no less than 1.5rem) when the row is short. */
+.sl-flow[data-mode='chain'] {
+  gap: 3px;
+}
 .sl-flow i {
-  width: 0.6rem;
-  height: 0.6rem;
-  border: 1px solid var(--accent);
-  transition: background 0.15s;
+  flex: 0 1 3.25rem;
+  min-width: 1.5rem;
+  height: 0.55rem;
+  border: 2px solid var(--accent);
+  transform: skewX(-24deg);
 }
 .sl-flow i.on {
   background: var(--accent);
 }
-/* In Flow: how long it has run, in the page weight. */
+.sl-flow i.is-new {
+  animation: sl-fill 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.4);
+}
+.sl-flow i.is-lost {
+  animation: sl-lost 0.7s ease-out;
+}
+@keyframes sl-fill {
+  from {
+    scale: 1.1 1.9;
+    box-shadow: 0 0 0 6px color-mix(in oklch, var(--accent) 35%, transparent);
+  }
+  to {
+    scale: 1;
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+@keyframes sl-lost {
+  0% {
+    background: var(--fg-muted);
+    border-color: var(--fg-muted);
+  }
+  20% {
+    translate: -3px 0;
+  }
+  40% {
+    translate: 3px 0;
+  }
+  60% {
+    translate: 0 0;
+  }
+  100% {
+    background: transparent;
+  }
+}
+/* Flow starts: the word arrives with a pop of its own. */
+.sl-flow[data-mode='flow'] {
+  transform-origin: 0 50%;
+  animation: sl-flow-in 0.4s ease-out;
+}
+@keyframes sl-flow-in {
+  from {
+    transform: scale(1.15);
+  }
+}
+.hl.is-reduced .sl-flow,
+.hl.is-reduced .sl-flow i {
+  animation: none;
+}
+/* In Flow: how long it has run, in the page weight. A fixed slot, as wide
+   as "99.9 s", so the bar after it holds still as the time counts. (Not
+   tabular figures: in Mona Sans they bring a slashed zero.) */
 .sl-flow span {
+  flex: none;
+  min-width: 3.6em;
   font-weight: 400;
 }
-/* In Flow: the time left, as a bar that runs down. */
+/* In Flow: the time left, as a bar that runs down. The same slanted bar as
+   the progress before it, as long as all its sections, solid. */
 .sl-flow b {
-  width: 4.5rem;
-  height: 3px;
+  flex: 0 1 6.75rem;
+  min-width: 1.5rem;
+  height: 0.55rem;
   margin-left: 0.4rem;
   background: var(--accent);
-  transform: scaleX(var(--left, 1));
+  transform: skewX(-24deg);
   transform-origin: 0 50%;
+  scale: var(--left, 1) 1;
 }
-/* The heavy rule at the top turns blue in Flow. */
-.sl-bar {
-  transition: border-color 0.3s;
-}
-.hl[data-flow] .sl-bar {
-  border-top-color: var(--accent);
-}
-/* The theme toggle leads the controls on the right of the bar. */
-.sl-theme {
-  margin-left: auto;
-  pointer-events: auto;
-}
-.sl-share,
-.sl-sound,
-.sl-restart,
-.sl-close {
+
+/* ---------- The gear, Close, and the settings menu ---------- */
+.sl-gear,
+.sl-close,
+.sl-menu button {
   cursor: pointer;
   pointer-events: auto;
 }
-.sl-share:hover,
-.sl-sound:hover,
-.sl-restart:hover,
-.sl-close:hover {
+.sl-gear {
+  display: inline-flex;
+  margin-left: auto;
+  padding: 0.2rem;
+  color: var(--fg-muted);
+}
+.sl-gear svg {
+  width: 1.2rem;
+  height: 1.2rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.35s ease-out;
+}
+/* Still at rest. A small turn on hover, a bigger one while the menu is
+   open, and back again when it closes. */
+.sl-gear:hover svg {
+  transform: rotate(30deg);
+}
+.sl-gear[aria-expanded='true'] {
+  color: var(--fg);
+}
+.sl-gear[aria-expanded='true'] svg {
+  transform: rotate(90deg);
+}
+.hl.is-reduced .sl-gear svg {
+  transition: none;
+}
+.sl-gear:hover,
+.sl-close:hover,
+.sl-menu button:hover {
   color: var(--accent);
+}
+/* Close: the word. The boxes centre on the snowflake, but the word reads
+   high: its baseline is well above the snowflake's lowest point. It moves
+   down a little, so the eye sees it centred. The key cap is a box, so it
+   stays where it is. */
+.sl-close {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding-block: 0.3rem;
+}
+.sl-close span {
+  translate: 0 0.08em;
+}
+.sl-close kbd {
+  display: none;
+}
+/* A wide screen with a keyboard shows the key beside the word. */
+@media (min-width: 76rem) and (pointer: fine) {
+  .sl-close kbd {
+    display: inline-block;
+  }
+}
+/* The menu drops from the right end of the bar. */
+.sl-menu {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 12rem;
+  /* A short window (a phone on its side) can't fit the menu with Help open:
+     it scrolls, below the bar (up to about 5rem) and above the bottom. The
+     overlay turns off touch scrolling, so the menu turns it back on. */
+  max-height: calc(100dvh - 7rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  padding: 0.35rem 0;
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--fg);
+  background: var(--bg);
+  /* Closed: faded out and a little up. It fades in and out; once faded out,
+     it takes no clicks and no focus (inert). */
+  opacity: 0;
+  translate: 0 -0.25rem;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.18s ease-out,
+    translate 0.18s ease-out,
+    visibility 0s 0.18s;
+}
+.sl-menu[data-open] {
+  opacity: 1;
+  translate: 0 0;
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    opacity 0.18s ease-out,
+    translate 0.18s ease-out;
+}
+.hl.is-reduced .sl-menu {
+  translate: none;
+}
+.sl-theme {
+  display: block;
+}
+/* A row: the icon, the name, and the key at the right end. */
+.sl-menu > button,
+.sl-theme > button {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  width: 100%;
+  padding: 0.45rem 0.9rem;
+  text-align: left;
+}
+.sl-icon {
+  flex: none;
+  width: 1.05rem;
+  height: 1.05rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* The theme toggle is the host's button: its icon (a half-filled circle)
+   comes from here, as a mask in the text colour. */
+.sl-theme > button::before {
+  content: '';
+  flex: none;
+  width: 1.05rem;
+  height: 1.05rem;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='8.5' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3Cpath d='M12 3.5a8.5 8.5 0 0 1 0 17z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
 }
 /* Off reads quieter than on. */
 .sl-sound[aria-pressed='false'] {
   color: var(--fg-muted);
 }
-.sl-sound kbd,
-.sl-restart kbd,
-.sl-close kbd {
-  margin-left: 0.35rem;
+/* A keyboard shortcut, drawn as a key cap: in the menu, in Help, and
+   beside Close. */
+.sl-close kbd,
+.sl-menu kbd {
+  min-width: 1.6em;
+  padding: 0 0.4rem;
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: 4px;
   color: var(--fg-muted);
   font-family: inherit;
+  font-size: 0.75rem;
+  line-height: 1.45;
+  text-align: center;
+}
+.sl-close:hover kbd,
+.sl-menu button:hover kbd {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.sl-menu > button kbd,
+.sl-theme > button::after {
+  margin-left: auto;
+}
+/* The theme toggle is the host's button, so its key (T) is drawn here, in
+   the key cap style. */
+.sl-theme > button::after {
+  content: 'T';
+  min-width: 1.6em;
+  padding: 0 0.4rem;
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  color: var(--fg-muted);
+  font-size: 0.75rem;
+  line-height: 1.45;
+  text-align: center;
+}
+.sl-theme > button:hover::after {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+/* Help: a + that turns to a − while the list is open. */
+.sl-help-toggle {
+  color: var(--fg-muted);
+}
+.sl-help-toggle[aria-expanded='true'] {
+  color: var(--fg);
+}
+/* The groups: the ride, sound and look, Help, then Reset, each under a rule. */
+.sl-menu > .sl-sep {
+  margin-top: 0.35rem;
+  border-top: 1px solid var(--border);
+  padding-top: 0.65rem;
+}
+/* Reset progress: last, quiet until it asks to confirm. */
+.sl-menu > .sl-reset {
+  color: var(--fg-muted);
+}
+.sl-menu > .sl-reset[data-confirm] {
+  color: var(--accent);
+  font-weight: 600;
+}
+/* The controls: the keys on the left, what they do on the right. */
+.sl-help {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  align-items: baseline;
+  gap: 0.5rem 0.75rem;
+  width: 19rem;
+  max-width: calc(100vw - 2 * var(--sl-gutter) - 2px);
+  margin: 0.25rem 0 0;
+  padding: 0.75rem 0.9rem 0.6rem;
+  border-top: 1px solid var(--border);
+  color: var(--fg-muted);
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+.sl-help dt {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  color: var(--fg);
+}
+.sl-help dd {
+  margin: 0;
 }
 .sl-msg {
   position: absolute;
@@ -226,34 +516,60 @@
   color: var(--fg-muted);
   font-family: inherit;
 }
-/* Narrow: three short rows in place of a wrapped line. The name and Close,
-   then the stats as small labels over their values, then the controls. The
-   one line needs about 80rem with the gutters, with all stats and Flow, once
-   the band below takes the key hints out. */
-@media (min-width: 80rem) and (max-width: 85.99rem) {
+/* Wide: one row that never wraps. The row needs about 74rem with all stats
+   and the gutters. Should it ever be short (a long course name, "Copied"
+   after the stats), the stats give up room, never the snowflake or Close. */
+@media (min-width: 76rem) {
   .sl-bar {
-    column-gap: 1.25rem;
+    flex-wrap: nowrap;
   }
-  .sl-bar kbd {
-    display: none;
+  .sl-stats {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .sl-title,
+  .sl-flow,
+  .sl-gear,
+  .sl-close {
+    flex-shrink: 0;
   }
 }
-@media (max-width: 79.99rem) {
+/* Narrow: two rows. The name, the Flow progress, the gear, and Close, then
+   the stats as small labels over their values in even columns. */
+@media (max-width: 75.99rem) {
+  /* The Flow progress takes the room between the date and the gear. When
+     that room is small (a phone, in Flow), the time goes and the bar gets
+     shorter, so the row never wraps. */
+  .sl-flow {
+    flex: 1 1 0;
+    min-width: 0;
+    container-type: inline-size;
+  }
+  @container (max-width: 8rem) {
+    .sl-flow span {
+      display: none;
+    }
+  }
   .sl-bar {
     gap: 0.5rem 1rem;
     padding-top: 0.6rem;
     border-top-width: 4px;
   }
+  .sl-gear,
   .sl-close {
     order: 1;
-    margin-left: auto;
   }
   .sl-stats {
     order: 2;
     flex: 1 0 100%;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: 0.25rem 1.25rem;
+    display: grid;
+    /* Even columns, capped so they stay close together on a tablet. The row
+       itself stays full width, so it never joins the name's row. */
+    grid-template-columns: repeat(4, minmax(0, 7rem));
+    align-items: end;
+    gap: 0.35rem 1rem;
   }
   .sl-stat,
   .sl-stat + .sl-stat {
@@ -269,7 +585,7 @@
     line-height: 1.2;
   }
   .sl-stats .sl-distance {
-    min-width: 4.5em;
+    min-width: 0;
   }
   /* Nothing moves while you ride: a stat with no value yet keeps its slot,
      and a value never breaks between its number and its unit. */
@@ -280,28 +596,16 @@
   .sl-stat b {
     white-space: nowrap;
   }
-  /* The Flow progress has a line of its own, always there. With all four
-     stats, a phone has no room for it on their line. */
-  .sl-stats span.sl-flow {
-    flex-basis: 100%;
-    order: 1;
-    min-height: 1.35em;
-  }
-  .sl-theme,
-  .sl-share,
-  .sl-sound,
-  .sl-restart {
-    order: 3;
-    font-size: 0.875rem;
-  }
-  .sl-theme {
-    margin-left: 0;
-  }
 }
 @media (pointer: coarse) {
-  .sl-sound kbd,
-  .sl-restart kbd,
-  .sl-close kbd {
+  .sl-theme > button::after {
     display: none;
+  }
+  .sl-menu > button kbd {
+    display: none;
+  }
+  .sl-menu > button,
+  .sl-theme > button {
+    padding-block: 0.7rem;
   }
 }

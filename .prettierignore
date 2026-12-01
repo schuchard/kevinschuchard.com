@@ -17,3 +17,6 @@ tools/snowline-video/rig/replay.mjs
 tools/snowline-video/renders
 tools/snowline-video/boards
 tools/snowline-video/.hyperframes
+tools/snowline-video/rig/clips/*/frames
+tools/snowline-video/features/*/renders
+tools/snowline-video/features/*/.hyperframes

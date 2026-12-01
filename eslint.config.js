@@ -17,6 +17,8 @@ export default tseslint.config(
       'src/routeTree.gen.ts',
       // The Snow Line video: captures, renders, and builds of the rig.
       'tools/snowline-video/{rig/frames,rig/dry,renders,boards,.hyperframes}/**',
+      'tools/snowline-video/rig/clips/*/frames/**',
+      'tools/snowline-video/features/*/{renders,.hyperframes}/**',
       'tools/snowline-video/rig/{presses,replay}.mjs',
     ],
   },

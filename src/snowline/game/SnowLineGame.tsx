@@ -99,6 +99,29 @@ function showMessage(el: HTMLElement, m: Message | null, touch: boolean) {
   el.append(steps)
 }
 
+/** A menu icon: line paths on a 24 grid, in the text colour. */
+function Icon({ d }: { d: string[] }) {
+  return (
+    <svg className="sl-icon" viewBox="0 0 24 24" aria-hidden="true">
+      {d.map((path) => (
+        <path key={path} d={path} />
+      ))}
+    </svg>
+  )
+}
+const ICONS = {
+  share: ['M12 3.5v11', 'M8 7.5l4-4 4 4', 'M5.5 12v6.5a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V12'],
+  soundOn: ['M4 9.5h3l5-4v13l-5-4H4z', 'M15.5 9.5a3.5 3.5 0 0 1 0 5', 'M18 7a7 7 0 0 1 0 10'],
+  soundOff: ['M4 9.5h3l5-4v13l-5-4H4z', 'M15.5 9.5l5 5', 'M20.5 9.5l-5 5'],
+  restart: ['M4.5 12a7.5 7.5 0 1 0 2.2-5.3L4.5 9', 'M4.5 4.5V9H9'],
+  reset: ['M4.5 7h15', 'M9.5 7V4.5h5V7', 'M6.5 7l1 12.5h9l1-12.5', 'M10.5 11v5', 'M13.5 11v5'],
+  help: [
+    'M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17z',
+    'M9.6 9.6a2.5 2.5 0 0 1 4.8.8c0 1.6-2.4 2.1-2.4 3.6',
+    'M12 16.9v.1',
+  ],
+}
+
 /** The address of a course, to share. */
 const courseLink = (code: string) =>
   `${window.location.origin}/play-snowline?course=${encodeURIComponent(code)}`
@@ -154,6 +177,19 @@ export default function SnowLineGame({
   const restart = useRef<() => void>(() => {})
   const engineRef = useRef<Engine | null>(null)
   const [soundOn, setSoundOn] = useState(readSoundOn)
+  /** The settings menu (theme, share, sound, start over) is open. */
+  const [menuOpen, setMenuOpen] = useState(false)
+  /** The controls, listed in the menu under Help. */
+  const [help, setHelp] = useState(false)
+  /** Reset progress was pressed once: a second press within a few seconds resets. */
+  const [confirmReset, setConfirmReset] = useState(false)
+  /** Holds the host's theme toggle: T presses it. */
+  const theme = useRef<HTMLSpanElement>(null)
+  const confirmTimer = useRef(0)
+  /** A touch screen: Help lists the touch controls, not the keys. */
+  const [touchHelp] = useState(() => window.matchMedia('(pointer: coarse)').matches)
+  const menu = useRef<HTMLDivElement>(null)
+  const gear = useRef<HTMLButtonElement>(null)
   const soundOnRef = useRef(soundOn)
   /** Switches sound on or off. Runs in a click or a key press, so audio may start. */
   const toggleSound = useRef(() => {
@@ -178,6 +214,21 @@ export default function SnowLineGame({
     if (scrollbar > 0) html.style.paddingRight = `${scrollbar}px`
 
     let shown = ''
+    /** The chain the Flow squares show; -1 for none yet. */
+    let chainShown = -1
+    /** The new bests the stats show, to pop each one once. */
+    let shownNew = { run: false, jump: 0, flow: 0 }
+    /** A stat value grows and glows, then settles. */
+    const pop = (value: HTMLElement) => {
+      if (reducedMotion) return
+      value.animate(
+        [
+          { transform: 'scale(1.45)', textShadow: '0 0 0.6em currentColor' },
+          { transform: 'scale(1)', textShadow: '0 0 0 transparent' },
+        ],
+        { duration: 700, easing: 'cubic-bezier(0.2, 0.9, 0.3, 1.3)' }
+      )
+    }
     const engine = startEngine({
       canvas: canvas.current!,
       backdrop: backdrop.current!,
@@ -212,8 +263,11 @@ export default function SnowLineGame({
         courseLabel.current!.textContent = h.course.label
         distance.current!.textContent = formatDistance(h.distance)
         best.current!.textContent = h.best > 0 ? formatDistance(h.best) : ''
+        // Riding or not: the bests dim while you ride (game.css).
+        el.dataset.status = h.status
         // Flow progress: a square for each perfect release needed, filled as
-        // you go. In Flow: the word, and a bar for the time left.
+        // you go. In Flow: the word, and a bar for the time left. Built again
+        // only when it changes, so a square that fills can pop once.
         const f = flow.current!
         if (h.flow) {
           if (f.dataset.mode !== 'flow') {
@@ -223,17 +277,43 @@ export default function SnowLineGame({
           // How long this Flow has run, live.
           f.querySelector('span')!.textContent = `${h.flowTime.toFixed(1)} s`
           f.style.setProperty('--left', String(h.flowLeft))
-        } else {
-          const marks = Array.from({ length: h.chainNeeded }, (_, i) =>
-            i < h.chain ? '<i class="on"></i>' : '<i></i>'
-          ).join('')
+          chainShown = -1
+        } else if (h.chain !== chainShown || f.dataset.mode !== 'chain') {
+          // A chain that drops mid-ride is a miss: the squares it had flash out.
+          const lost =
+            f.dataset.mode === 'chain' && h.status === 'riding' && h.chain < chainShown
+              ? chainShown
+              : 0
+          const grew = f.dataset.mode === 'chain' && h.chain > chainShown
+          const marks = Array.from({ length: h.chainNeeded }, (_, i) => {
+            if (i < h.chain)
+              return grew && i === h.chain - 1 ? '<i class="on is-new"></i>' : '<i class="on"></i>'
+            return i < lost ? '<i class="is-lost"></i>' : '<i></i>'
+          }).join('')
           f.dataset.mode = 'chain'
           f.innerHTML = marks
           f.title = `${h.chain} of ${h.chainNeeded} perfect releases to Flow`
+          chainShown = h.chain
         }
         el.toggleAttribute('data-flow', h.flow)
         bestJump.current!.textContent = h.bestJump > 0 ? `${h.bestJump} m` : ''
         bestFlow.current!.textContent = h.bestFlow > 0 ? `${h.bestFlow.toFixed(1)} s` : ''
+        // A new best this ride: the stat turns the accent colour and stays
+        // so until the ride ends, and pops each time it is set. Passing the
+        // best run marks this run and the best it passed.
+        const mark = (value: HTMLElement, on: boolean, popNow: boolean) => {
+          value.parentElement!.toggleAttribute('data-new', on)
+          if (popNow) pop(value)
+        }
+        mark(distance.current!, h.newBest, h.newBest && !shownNew.run)
+        mark(best.current!, h.newBest, false)
+        mark(bestJump.current!, h.newBestJump, h.newBestJump && h.bestJump !== shownNew.jump)
+        mark(bestFlow.current!, h.newBestFlow, h.newBestFlow && h.bestFlow !== shownNew.flow)
+        shownNew = {
+          run: h.newBest,
+          jump: h.newBestJump ? h.bestJump : 0,
+          flow: h.newBestFlow ? h.bestFlow : 0,
+        }
         const m = messageFor(h, touch)
         const key = JSON.stringify(m)
         if (key !== shown) {
@@ -262,6 +342,43 @@ export default function SnowLineGame({
       html.style.paddingRight = before.paddingRight
     }
   }, [anchor, page, originX, course, track, onClosed])
+
+  // T switches light and dark by pressing the host's theme toggle, so the
+  // game does not need to know how the host keeps its theme.
+  useEffect(() => {
+    if (!themeToggle) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.code !== 'KeyT' || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return
+      if (e.target instanceof HTMLInputElement) return
+      theme.current?.querySelector('button')?.click()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [themeToggle])
+
+  // While the menu is open, Escape closes the menu and not the game, and a
+  // press outside it closes it. The press still reaches the game.
+  useEffect(() => {
+    if (!menuOpen) return
+    const el = root.current!
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      e.preventDefault()
+      e.stopImmediatePropagation()
+      setMenuOpen(false)
+    }
+    const onDown = (e: PointerEvent) => {
+      const t = e.target as Node
+      if (menu.current?.contains(t) || gear.current?.contains(t)) return
+      setMenuOpen(false)
+    }
+    window.addEventListener('keydown', onKey, true)
+    el.addEventListener('pointerdown', onDown, true)
+    return () => {
+      window.removeEventListener('keydown', onKey, true)
+      el.removeEventListener('pointerdown', onDown, true)
+    }
+  }, [menuOpen])
 
   /** Shares your records and a link to this course: the stats and Share both do it. */
   async function share(from: 'stats' | 'share') {
@@ -302,6 +419,7 @@ export default function SnowLineGame({
       aria-label="Snow Line, a small game"
       tabIndex={-1}
       data-phase="intro"
+      data-menu={menuOpen ? '' : undefined}
     >
       <div ref={backdrop} className="sl-backdrop" />
       <canvas ref={canvas} className="sl-canvas" aria-hidden="true" />
@@ -311,6 +429,8 @@ export default function SnowLineGame({
           Snow Line
           <span ref={courseLabel} className="sl-course" />
         </p>
+        {/* The Flow progress, after the course's date. */}
+        <span ref={flow} className="sl-flow" aria-hidden="true" />
         {/* A click copies your stats and a link to this course. */}
         <button
           type="button"
@@ -339,61 +459,191 @@ export default function SnowLineGame({
           <span className="sl-stat">
             <small>Best flow</small> <b ref={bestFlow} />
           </span>
-          {/* Last: its width changes as Flow builds and runs. */}
-          <span ref={flow} className="sl-flow" aria-hidden="true" />
-        </button>
-        {/* The host's theme toggle. After a click, hand the keys back to
-            the game: Space must not press it again. */}
-        <span
-          className="sl-theme"
-          onPointerUp={(e) => {
-            if (e.target instanceof HTMLElement) e.target.blur()
-          }}
-        >
-          {themeToggle}
-        </span>
-        <button
-          type="button"
-          className="sl-share"
-          title="Copy your stats and a link to this course"
-          onClick={(e) => {
-            void share('share')
-            // Hand the keys back to the game.
-            e.currentTarget.blur()
-          }}
-        >
-          {shared?.from !== 'share'
-            ? 'Share'
-            : shared.result === 'copied'
-              ? 'Copied'
-              : 'Copy failed'}
         </button>
         <button
+          ref={gear}
           type="button"
-          className="sl-sound"
-          aria-pressed={soundOn}
+          className="sl-gear"
+          aria-label="Settings"
+          title="Settings"
+          aria-expanded={menuOpen}
+          aria-controls="sl-menu"
           onClick={(e) => {
-            toggleSound.current()
-            // Hand the keys back to the game.
-            e.currentTarget.blur()
+            // The menu opens on its list, with Help closed.
+            setHelp(false)
+            setConfirmReset(false)
+            setMenuOpen((open) => !open)
+            // A click hands the keys back to the game; a key press keeps focus.
+            if (e.detail > 0) e.currentTarget.blur()
           }}
         >
-          Sound {soundOn ? 'on' : 'off'} <kbd>M</kbd>
+          {/* A snowflake: one arm with a V near its tip, six times round. */}
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            {[0, 60, 120, 180, 240, 300].map((turn) => (
+              <path
+                key={turn}
+                d="M12 12V2.5M9.4 4.4 12 7l2.6-2.6"
+                transform={`rotate(${turn} 12 12)`}
+              />
+            ))}
+          </svg>
         </button>
+        {/* The word, and on a wide screen with a keyboard, the key beside it. */}
         <button
           type="button"
-          className="sl-restart"
-          onClick={(e) => {
-            restart.current()
-            // Hand the keys back to the game.
-            e.currentTarget.blur()
-          }}
+          className="sl-close"
+          aria-label="Close"
+          title="Close"
+          onClick={() => close.current()}
         >
-          Start over <kbd>R</kbd>
+          <span>Close</span>
+          <kbd>Esc</kbd>
         </button>
-        <button type="button" className="sl-close" onClick={() => close.current()}>
-          Close <kbd>Esc</kbd>
-        </button>
+        {/* The settings, hidden until the gear opens them. */}
+        <div
+          ref={menu}
+          id="sl-menu"
+          className="sl-menu"
+          data-open={menuOpen ? '' : undefined}
+          inert={!menuOpen}
+        >
+          {/* The ride: start over, share it. */}
+          <button
+            type="button"
+            className="sl-restart"
+            onClick={(e) => {
+              restart.current()
+              setMenuOpen(false)
+              // Hand the keys back to the game.
+              e.currentTarget.blur()
+            }}
+          >
+            <Icon d={ICONS.restart} />
+            Start over <kbd>R</kbd>
+          </button>
+          <button
+            type="button"
+            className="sl-share"
+            title="Copy your stats and a link to this course"
+            onClick={(e) => {
+              void share('share')
+              // Hand the keys back to the game.
+              e.currentTarget.blur()
+            }}
+          >
+            <Icon d={ICONS.share} />
+            {shared?.from !== 'share'
+              ? 'Share'
+              : shared.result === 'copied'
+                ? 'Copied'
+                : 'Copy failed'}
+          </button>
+          {/* How it sounds and looks. */}
+          <button
+            type="button"
+            className="sl-sound sl-sep"
+            aria-pressed={soundOn}
+            onClick={(e) => {
+              toggleSound.current()
+              // Hand the keys back to the game.
+              e.currentTarget.blur()
+            }}
+          >
+            <Icon d={soundOn ? ICONS.soundOn : ICONS.soundOff} />
+            Sound {soundOn ? 'on' : 'off'} <kbd>M</kbd>
+          </button>
+          {/* The host's theme toggle. After a click, hand the keys back to
+              the game: Space must not press it again. */}
+          <span
+            ref={theme}
+            className="sl-theme"
+            onPointerUp={(e) => {
+              if (e.target instanceof HTMLElement) e.target.blur()
+            }}
+          >
+            {themeToggle}
+          </span>
+          <button
+            type="button"
+            className="sl-help-toggle sl-sep"
+            aria-expanded={help}
+            aria-controls="sl-help"
+            onClick={(e) => {
+              setHelp((open) => !open)
+              if (e.detail > 0) e.currentTarget.blur()
+            }}
+          >
+            <Icon d={ICONS.help} />
+            Help
+          </button>
+          {help && (
+            <dl id="sl-help" className="sl-help">
+              {touchHelp ? (
+                <>
+                  <dt>Touch and hold</dt>
+                  <dd>on the way down</dd>
+                  <dt>Let go</dt>
+                  <dd>at the bottom</dd>
+                </>
+              ) : (
+                <>
+                  <dt>
+                    <kbd>Space</kbd>
+                  </dt>
+                  <dd>Hold on the way down, let go at the bottom</dd>
+                  <dt>
+                    <kbd>↑</kbd> <kbd>↓</kbd> <kbd>W</kbd> <kbd>S</kbd>
+                  </dt>
+                  <dd>The same as Space</dd>
+                  <dt>
+                    <kbd>R</kbd>
+                  </dt>
+                  <dd>Start over</dd>
+                  <dt>
+                    <kbd>M</kbd>
+                  </dt>
+                  <dd>Sound on or off</dd>
+                  {themeToggle && (
+                    <>
+                      <dt>
+                        <kbd>T</kbd>
+                      </dt>
+                      <dd>Light or dark</dd>
+                    </>
+                  )}
+                  <dt>
+                    <kbd>Esc</kbd>
+                  </dt>
+                  <dd>Close the menu, then the game</dd>
+                </>
+              )}
+            </dl>
+          )}
+          {/* Forgets the bests, the ghosts, and the valley cue's count. The
+              sound and the theme are settings, not progress: they stay. A
+              second press confirms: there is no undo. */}
+          <button
+            type="button"
+            className="sl-reset sl-sep"
+            data-confirm={confirmReset ? '' : undefined}
+            onClick={(e) => {
+              window.clearTimeout(confirmTimer.current)
+              if (!confirmReset) {
+                setConfirmReset(true)
+                confirmTimer.current = window.setTimeout(() => setConfirmReset(false), 4000)
+                return
+              }
+              setConfirmReset(false)
+              engineRef.current?.resetProgress()
+              setMenuOpen(false)
+              // Hand the keys back to the game.
+              e.currentTarget.blur()
+            }}
+          >
+            <Icon d={ICONS.reset} />
+            {confirmReset ? 'Reset all? Press again' : 'Reset progress'}
+          </button>
+        </div>
       </div>
       <p ref={message} className="sl-msg" aria-live="polite" />
       {TunePanel && (
