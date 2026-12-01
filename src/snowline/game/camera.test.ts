@@ -60,4 +60,19 @@ describe('camera framing', () => {
     // Clear of the bar all the way: the easing got there first, not the hard limit.
     expect(lowest).toBeGreaterThan(RIDER_SIZE * f.scale)
   })
+
+  it('keeps the zoom above zero when the bar reaches below the baseline', () => {
+    // A short window (DevTools docked under a phone view): the bar wraps and
+    // its bottom is lower than the course baseline, so there is no room.
+    const H = 200
+    const f = framing(393, H)
+    const skyTop = 300
+    let zoom = f.scale
+    for (let i = 0; i < 120; i++) {
+      for (const height of [0, 40, 400]) {
+        zoom = followZoom(zoom, { height, peak: height, frame: f, H, skyTop, dt: 1 / 60 })
+        expect(zoom).toBeGreaterThan(0)
+      }
+    }
+  })
 })

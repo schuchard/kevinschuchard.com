@@ -13,6 +13,13 @@ const RIDER_AT = 0.28
 const RIDER_AT_MIN = 0.15
 /** The course to show ahead of the rider, in world units, when it fits. */
 const AHEAD = 1000
+/**
+ * The zoom never goes below this part of the normal framing. On a very short
+ * window the bar can reach below the baseline, and the room for the rider is
+ * zero or less: a zoom from that would be negative, and the canvas throws on
+ * a negative radius.
+ */
+const MIN_ZOOM = 0.1
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
 
@@ -75,5 +82,5 @@ export function followZoom(
   let next = zoom + (target - zoom) * Math.min(1, o.dt * rate)
   // Never let the rider leave the top of the screen, whatever the easing.
   if (height > 0) next = Math.min(next, (base - top) / height)
-  return next
+  return Math.max(next, scale * MIN_ZOOM)
 }
