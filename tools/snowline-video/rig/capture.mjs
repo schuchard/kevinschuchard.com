@@ -8,7 +8,7 @@ import puppeteer from 'puppeteer-core'
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { shim, wav } from './lib.mjs'
+import { playGuard, shim, tick, wav } from './lib.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const arg = (name, def) => {
@@ -70,8 +70,9 @@ await cdp.send('Emulation.setDeviceMetricsOverride', {
   mobile: false,
 })
 let saved = 0
+const guard = playGuard()
 async function frame(i) {
-  await page.evaluate((t) => window.__tick(t), V0 + i * frameMs)
+  guard.saw(await tick(page, V0 + i * frameMs))
   if (i % EVERY !== 0) return
   const { data } = await cdp.send('Page.captureScreenshot', {
     format: 'png',
@@ -108,6 +109,7 @@ for (let i = 0; i < frames; i++) {
   const t = V0 + i * frameMs
   while (queue.length && queue[0].t <= t) {
     const p = queue.shift()
+    guard.check((p.t - V0) / 1000)
     await page.evaluate((t) => window.__setNow(t), p.t)
     await key(p.down ? 'keydown' : 'keyup', 'Space', ' ')
   }
