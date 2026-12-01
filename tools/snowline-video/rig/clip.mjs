@@ -13,7 +13,7 @@ import puppeteer from 'puppeteer-core'
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, isAbsolute, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { shim, wav } from './lib.mjs'
+import { playGuard, shim, tick, wav } from './lib.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const arg = (name, def) => {
@@ -99,6 +99,7 @@ let queue = []
 const leadFrames = Math.round(LEAD * FPS)
 const frames = leadFrames + Math.round(SECONDS * FPS)
 let saved = 0
+const guard = playGuard()
 for (let i = 0; i < frames; i++) {
   const t = V0 + i * frameMs
   const clipT = (i - leadFrames) / FPS
@@ -126,10 +127,11 @@ for (let i = 0; i < frames; i++) {
   }
   while (queue.length && queue[0].t <= t) {
     const p = queue.shift()
+    guard.check((p.t - V0) / 1000 - LEAD)
     await page.evaluate((t) => window.__setNow(t), p.t)
     await key(p.down ? 'keydown' : 'keyup', 'Space', ' ')
   }
-  await page.evaluate((t) => window.__tick(t), t)
+  guard.saw(await tick(page, t))
   // Still shots at their clip seconds.
   for (const shot of clip.shots ?? []) {
     if (Math.round(shot.t * FPS) !== i - leadFrames) continue

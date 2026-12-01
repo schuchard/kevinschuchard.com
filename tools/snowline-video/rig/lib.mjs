@@ -133,6 +133,42 @@ export function shim(V0, SR, audioSeconds, storage = { 'snowline:sound': 'on' })
   }
 }
 
+/**
+ * Runs the frame at `t` and gives the open game's phase (`intro`, `play`,
+ * `reset`, `outro`), or null when the game is not open.
+ */
+export const tick = (page, t) =>
+  page.evaluate(async (t) => {
+    await window.__tick(t)
+    return document.querySelector('[data-phase]')?.dataset.phase ?? null
+  }, t)
+
+/**
+ * Stops the take when a planned press comes before the ride can start. The
+ * zoom in runs on the frame time, and the game takes at most 50 ms from one
+ * frame, so below 20 fps the zoom is longer on the rig's clock: 2.3 s at
+ * 10 fps, not 1.15 s. A press in the zoom does not start a ride, so the page
+ * then rides differently from the plan. The physics clock starts on the first
+ * frame that begins in play, so a press must come after that frame.
+ */
+export function playGuard() {
+  let frames = 0
+  return {
+    /** Call after each frame with the phase that `tick` gave. */
+    saw(phase) {
+      frames = phase === 'play' ? frames + 1 : 0
+    },
+    /** Call before each planned press. `at` is when, in seconds, for the message. */
+    check(at) {
+      if (frames >= 2) return
+      throw new Error(
+        `A planned press at ${at.toFixed(2)} s comes before the game is in play, so the page would not ride the plan. ` +
+          'Start the ride later, or record at 20 fps or more (below that, the zoom in is longer).'
+      )
+    },
+  }
+}
+
 export function wav(pcm, sr) {
   const h = Buffer.alloc(44)
   h.write('RIFF', 0)
