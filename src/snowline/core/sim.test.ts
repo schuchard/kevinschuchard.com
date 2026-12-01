@@ -19,11 +19,17 @@ const PRESSES: [number, boolean][] = [
 
 /** Plays the presses with frames every `frameMs`, until `untilMs`. */
 function play(frameMs: number, untilMs: number): Sim {
+  const frames = Math.round(untilMs / frameMs)
+  return playFrames(
+    Array.from({ length: frames }, (_, i) => (i + 1 === frames ? untilMs : (i + 1) * frameMs))
+  )
+}
+
+/** Plays the presses with a frame at each time in `frames`, in ms. */
+function playFrames(frames: number[]): Sim {
   const sim = createSim(createTerrain(42), 0)
   const queue = [...PRESSES]
-  const frames = Math.round(untilMs / frameMs)
-  for (let i = 1; i <= frames; i++) {
-    const now = i === frames ? untilMs : i * frameMs
+  for (const now of frames) {
     // The browser delivers the events of a frame before the frame runs.
     while (queue.length && queue[0][0] <= now) {
       const [t, down] = queue.shift()!
@@ -32,6 +38,21 @@ function play(frameMs: number, untilMs: number): Sim {
     advance(sim, now)
   }
   return sim
+}
+
+/** Frame times until `untilMs` with gaps from 4 to 200 ms, from a seed: a janky device. */
+function jitteredFrames(seed: number, untilMs: number): number[] {
+  let s = seed
+  const next = () => {
+    s = (s * 1103515245 + 12345) % 2147483648
+    return s / 2147483648
+  }
+  const frames: number[] = []
+  for (let now = 0; now < untilMs;) {
+    now = Math.min(untilMs, now + 4 + next() * 196)
+    frames.push(now)
+  }
+  return frames
 }
 
 /** A ride held from the start, played in 60 Hz frames until `untilMs`. */
@@ -52,6 +73,19 @@ describe('fixed-step simulation', () => {
     expect(at60.ride.rider).toEqual(at120.ride.rider)
     expect(at30.ride.rider).toEqual(at120.ride.rider)
     expect(at60.ride.perfectReleases).toBe(at120.ride.perfectReleases)
+  })
+
+  it('gives the same ride at 10 Hz and on janky frames', () => {
+    const at120 = play(1000 / 120, 8000)
+    const at10 = play(100, 8000)
+    expect(at10.ride.rider).toEqual(at120.ride.rider)
+    expect(at10.ride.perfectReleases).toBe(at120.ride.perfectReleases)
+    expect(at10.ride.flowTime).toBe(at120.ride.flowTime)
+    for (const seed of [1, 2, 3]) {
+      const janky = playFrames(jitteredFrames(seed, 8000))
+      expect(janky.ride.rider).toEqual(at120.ride.rider)
+      expect(janky.ride.perfectReleases).toBe(at120.ride.perfectReleases)
+    }
   })
 
   it('catches up after a long frame only up to a limit, then runs in real time', () => {

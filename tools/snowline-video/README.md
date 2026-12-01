@@ -33,7 +33,7 @@ Short videos of one feature each, for release posts. Each one is its own HyperFr
 
 The rig's clock moves CSS transitions and animations, and the Web Animations API, frame by frame with the game (`rig/lib.mjs`), so the menu fade and the record pops are the same on every take. Keys go to the focused element, as a real key press does, so Escape reaches the menu before the game.
 
-Record at 60 fps. At a much lower rate the game does not ride the plan: Flow never starts at 10 fps.
+Record at 60 fps for a smooth video. The ride is the same at any frame rate once the game is in play, but the zoom in is not: the game takes at most 50 ms from one frame, so below 20 fps the zoom is longer on the rig's clock (2.3 s at 10 fps, not 1.15 s). A press in the zoom does not start a ride. `clip.mjs` and `capture.mjs` stop with an error when a planned press comes before play; start the ride later or raise the frame rate.
 
 ## Things that can break the rig
 
