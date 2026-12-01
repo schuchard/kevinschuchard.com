@@ -8,7 +8,7 @@
 //
 // Output in <out> (default rig/clips/<name>/): frames/NNNNN.png, audio.wav,
 // and clip.json (the timing, and where each pointer target was, in video
-// pixels). Still shots (`shots` in the script) are written as <out>/<label>.png.
+// pixels; `mark` steps add the boxes of other elements, for zooms). Still shots (`shots` in the script) are written as <out>/<label>.png.
 import puppeteer from 'puppeteer-core'
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, isAbsolute, join } from 'node:path'
@@ -95,6 +95,7 @@ async function centre(selector) {
 // The steps, in clip seconds. The ride's presses join the queue when it starts.
 const steps = (clip.steps ?? []).map((s) => ({ ...s })).sort((a, b) => a.t - b.t)
 const pointer = []
+const marks = []
 let queue = []
 const leadFrames = Math.round(LEAD * FPS)
 const frames = leadFrames + Math.round(SECONDS * FPS)
@@ -110,6 +111,8 @@ for (let i = 0; i < frames; i++) {
       const from = s.ride * 1000
       queue = presses.filter((p) => p.t >= from).map((p) => ({ t: t + (p.t - from), down: p.down }))
     }
+    // The plan stops here (before an R to end the ride, say).
+    if (s.stop) queue = []
     if (s.move || s.click) {
       const at = await centre(s.move ?? s.click)
       await page.mouse.move(at.x, at.y)
@@ -119,6 +122,19 @@ for (let i = 0; i < frames; i++) {
     if (s.key) {
       await key('keydown', s.key, KEY_NAMES[s.key] ?? s.key)
       await key('keyup', s.key, KEY_NAMES[s.key] ?? s.key)
+    }
+    for (const selector of s.mark ?? []) {
+      const el = await page.$(selector)
+      const b = el && (await el.boundingBox())
+      if (!b) throw new Error(`No box for ${selector}`)
+      marks.push({
+        t: s.t,
+        selector,
+        x: b.x * toVideo,
+        y: b.y * toVideo,
+        w: b.width * toVideo,
+        h: b.height * toVideo,
+      })
     }
     if (s.away) {
       await page.mouse.move(W - 1, H - 1)
@@ -166,6 +182,7 @@ const info = {
   // The audio track starts this many seconds before (negative) or after the clip.
   audioOffset: audio ? (audio.born - V0) / 1000 - LEAD : null,
   pointer,
+  marks,
 }
 writeFileSync(join(OUT, 'clip.json'), JSON.stringify(info, null, 1))
 console.log(info)
