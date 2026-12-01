@@ -25,6 +25,13 @@ describe('formatDistance', () => {
     for (const m of [999, 1000, 9999, 10_000, 99_999, 100_000, 999_999])
       expect(formatDistance(m).length).toBeLessThanOrEqual(7)
   })
+
+  it('does not lose a hundredth to floating point', () => {
+    // 1.15 * 100 is 114.99999999999999 in JS: math on km floats would show 1.14.
+    expect(formatDistance(1150)).toBe('1.15 km')
+    expect(formatDistance(2290)).toBe('2.29 km')
+    expect(formatDistance(10_150)).toBe('10.1 km')
+  })
 })
 
 describe('runProperties', () => {
