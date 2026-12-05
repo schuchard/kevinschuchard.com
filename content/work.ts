@@ -2,15 +2,11 @@
  * Roles and client engagements, newest first. The home page Timeline lists them
  * with the Posts, Projects, and Talks.
  *
- * Every line traces to the resume. The site is the stable public summary: titles
- * are the official ones without "Enterprise", and each line names the domain, not
- * a metric or a claim. The resume and LinkedIn carry those and change per
- * application, so this list does not need to change with them. Public rules: no
- * headcounts, no costs, no ITAR.
+ * Rules for this list: official titles, one line per Role that names the domain,
+ * and no metrics.
  *
- * One employer since 2015: Briebug. Every client engagement was a Briebug
- * contract, so the Timeline labels it "Briebug client". The rows then read as one
- * career at one company, not as a string of short jobs.
+ * Every client engagement was a Briebug contract, so the Timeline labels it
+ * "Briebug client".
  */
 export type WorkEntry = {
   title: string

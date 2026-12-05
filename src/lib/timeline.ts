@@ -1,7 +1,6 @@
 /**
  * The Timeline: every dated public thing on the site in one list, newest first.
- * The home page reads it as an extension of a resume. Pure functions over content
- * data, so the tests can pass fixtures.
+ * Pure functions over content data, so the tests can pass fixtures.
  */
 import type { Project } from '@content/projects'
 import type { Talk } from '@content/speaking'
