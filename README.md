@@ -6,7 +6,7 @@ The source of [kevinschuchard.com](https://www.kevinschuchard.com): Kevin Schuch
 
 The repository is written for an agent to read. Open it in a coding agent and ask your question.
 
-- `CLAUDE.md` is the map: where things live, the commands, and the rules.
+- `AGENTS.md` is the map: where things live, the commands, and the rules.
 - `GLOSSARY.md` defines the terms.
 - `src/snowline/README.md` covers the game.
 
