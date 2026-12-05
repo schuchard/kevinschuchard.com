@@ -10,7 +10,7 @@ Personal blog and site. TanStack Start (React 19, Vite 8, file-based routes) wit
 
 ## Where things live
 
-- Content: `content/blog/*.mdx`, typed data in `content/{site,projects,speaking,work}.ts`. `content/work.ts` is the public work history: official titles, one domain line per role, no metrics (the resume carries those).
+- Content: `content/blog/*.mdx`, typed data in `content/{site,projects,speaking,work}.ts`. `content/work.ts` is the public work history: official titles, one domain line per role, no metrics.
 - Schema and MDX pipeline: `content-collections.ts` (Zod schema, remark/rehype plugins, Shiki themes).
 - Routes: `src/routes/`. `rss[.]xml.ts` and `sitemap[.]xml.ts` are server routes that are prerendered.
 - Content queries go through the Catalog (`src/server/catalog.ts`, see `GLOSSARY.md`). It owns the Draft rule, ordering, neighbours, Tags, and sitemap data, and its tests use fixture arrays. `src/server/content.ts` is the only module that imports `content-collections`. Server functions in `src/server/` and server routes read from it; components and route module bodies never do, so the content JSON never ships to the client.
