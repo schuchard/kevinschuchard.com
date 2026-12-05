@@ -67,4 +67,4 @@ Vercel builds with `vite build`; the Nitro plugin emits Vercel's Build Output AP
 
 ## License
 
-The code is under the [MIT license](LICENSE). The content (the Posts, the work history, the photographs, and the logo) is not: see [content/LICENSE.md](content/LICENSE.md). The fonts are Mona Sans and JetBrains Mono, both under the SIL Open Font License.
+The code is under the [MIT license](LICENSE). The content (the Posts, the work history, the photographs, the logo, and the Snow Line name and icons) is not: see [content/LICENSE.md](content/LICENSE.md). The fonts are Mona Sans and JetBrains Mono, both under the SIL Open Font License.
