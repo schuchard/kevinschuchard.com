@@ -2,8 +2,6 @@
 
 The source of [kevinschuchard.com](https://www.kevinschuchard.com): Kevin Schuchard's work history, writing, talks, and projects, plus a small skiing game in the rule above the Timeline.
 
-An AI coding agent maintains this repository under Kevin's direction. Kevin decides what gets built and merges each pull request.
-
 ## Ask an agent
 
 The repository is written for an agent to read. Open it in a coding agent and ask your question.
