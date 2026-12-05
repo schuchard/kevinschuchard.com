@@ -11,7 +11,7 @@ Personal blog and site. TanStack Start (React 19, Vite 8, file-based routes) wit
 ## Where things live
 
 - Content: `content/blog/*.mdx`, typed data in `content/{site,projects,speaking,work}.ts`. `content/work.ts` is the public work history: official titles, one domain line per role, no metrics.
-- Schema and MDX pipeline: `content-collections.ts` (Zod schema, remark/rehype plugins, Shiki themes).
+- Schema and MDX pipeline: `content-collections.ts` (Zod schema, remark/rehype plugins, Shiki themes). A Post needs `title`, `date`, and `summary`; `tags`, `updated`, `image`, and `canonicalUrl` are optional. Headings in a Post body start at `##`; a body that starts at `#` is shifted down so the page title stays the only h1. Code fences take Shiki meta: `{1,3-5}` highlights lines, `title="file.ts"` adds a title bar. Images referenced by absolute path from `public/` get intrinsic width and height at build time.
 - Routes: `src/routes/`. `rss[.]xml.ts` and `sitemap[.]xml.ts` are server routes that are prerendered.
 - Content queries go through the Catalog (`src/server/catalog.ts`, see `GLOSSARY.md`). It owns the Draft rule, ordering, neighbours, Tags, and sitemap data, and its tests use fixture arrays. `src/server/content.ts` is the only module that imports `content-collections`. Server functions in `src/server/` and server routes read from it; components and route module bodies never do, so the content JSON never ships to the client.
 - Theme tokens, fonts (Mona Sans, JetBrains Mono), and code colours: `src/styles/app.css`. The page design (12-column grid, rail labels, row lists, post body) is plain CSS in `src/styles/site.css`; its header lists the class prefixes. Use the tokens (`var(--fg)`, or the semantic utilities `bg-bg`, `text-fg`, `text-fg-muted`, `border-border`, `text-accent`) rather than raw colors so dark mode keeps working.
@@ -28,5 +28,6 @@ Personal blog and site. TanStack Start (React 19, Vite 8, file-based routes) wit
 - Prettier formats code; `content/blog` is excluded so code samples in posts keep the author's style.
 - Every page `<main>` has `id="main"` for the skip link.
 - URLs are stable: post slugs are the file name (`YYYY-MM-DD-title`). `/events`, `/blog/page/*`, `/notes` (Notes were retired), and `/play-hairline` (the game's old name) are 301 redirects kept for old links.
+- Environment variables are read at build time (see `.env.example`): `VITE_POSTHOG_KEY` and `VITE_POSTHOG_HOST` for PostHog, `VITE_GISCUS_*` for giscus comments. Each feature renders nothing when its variables are unset.
 - Redirects, feeds, and the sitemap must stay host-agnostic. Nothing Vercel-specific belongs in the app so the site can move to Cloudflare Workers by swapping the Nitro plugin.
 - Optional frontmatter fields become `null` in the transform (the generated document must be JSON-serializable). Prefer `type` aliases over `interface` for anything returned from a collection transform.
