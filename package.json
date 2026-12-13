@@ -16,7 +16,9 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
-    "check": "pnpm build && pnpm typecheck && pnpm lint && pnpm format:check && pnpm test",
+    "agents:sync": "node scripts/agent-rules.mjs",
+    "agents:check": "node scripts/agent-rules.mjs --check",
+    "check": "pnpm agents:check && pnpm build && pnpm typecheck && pnpm lint && pnpm format:check && pnpm test",
     "prepare": "simple-git-hooks",
     "new-post": "node scripts/new-post.mjs",
     "brand": "node scripts/brand.mjs"
