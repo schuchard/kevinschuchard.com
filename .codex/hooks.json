@@ -12,6 +12,19 @@
           }
         ]
       }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "^(Bash|apply_patch|Edit|Write)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$(git rev-parse --show-toplevel)/.codex/deny-guard.mjs\"",
+            "statusMessage": "Checking the deny rules (deny-guard.mjs)",
+            "timeout": 30
+          }
+        ]
+      }
     ]
   }
 }

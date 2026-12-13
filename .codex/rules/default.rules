@@ -76,9 +76,12 @@ prefix_rule(pattern=["git", "reset", "--hard", ["origin", "origin/main"]], decis
 #   Read(**/.env.local)  (not a shell command)
 #   Read(**/.env.*.local)  (not a shell command)
 #   Read(**/.dev.vars)  (not a shell command)
-# Force-push and pushes to main: GitHub branch protection on main covers
-# every agent. Read() denies: Codex has no read deny. Keep only development
-# values in .env files. Edit() denies: CI (and the AFK sandbox) must guard them.
+# These denies are not lost: .codex/deny-guard.mjs, a PreToolUse hook, reads
+# permissions.deny of .claude/settings.json and refuses each of them (shell commands,
+# apply_patch, and shell commands that name a denied file).
+# Source: https://learn.chatgpt.com/docs/hooks
+# A rule with decision="allow" runs the command OUTSIDE the sandbox with no prompt.
+# Source: https://learn.chatgpt.com/docs/agent-configuration/rules
 
 # Known loss: Claude patterns match characters, prefix rules match whole words.
 # An exact Claude rule such as Bash(pnpm build) is a prefix rule here, so

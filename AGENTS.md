@@ -34,4 +34,4 @@ Personal blog and site. TanStack Start (React 19, Vite 8, file-based routes) wit
 
 ## Agent setup
 
-`CLAUDE.md` imports this file, so Claude Code and Codex read the same rules. Claude Code reads `.claude/`. Codex reads `.codex/` (config, command rules, the SessionStart hook) after you trust the project and approve the hook in `/hooks`. Skills live in `.claude/skills/`; `.agents/skills` is a symlink to them for Codex.
+`CLAUDE.md` imports this file, so Claude Code and Codex read the same rules. Claude Code reads `.claude/`. Codex reads `.codex/` (config, command rules, the SessionStart hook, and `deny-guard.mjs`, a hook that applies the deny list of `.claude/settings.json`) after you trust the project and approve the hooks in `/hooks`. Skills live in `.claude/skills/`; `.agents/skills` is a symlink to them for Codex. `.agents/plugins/marketplace.json` gives Codex the mattpocock skills plugin.
