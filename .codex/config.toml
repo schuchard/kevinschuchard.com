@@ -1,0 +1,16 @@
+# Project settings for Codex. The Codex side of .claude/settings.json.
+# Codex loads this folder (config, rules, hooks) only when you trust the project.
+# Source: https://learn.chatgpt.com/docs/config-file/config-advanced
+#
+#   .claude/settings.json            Codex
+#   permissions.allow / .deny        .codex/rules/default.rules
+#   hooks.SessionStart               .codex/hooks.json
+#   .claude/skills/                  .agents/skills (a symlink to .claude/skills)
+#   mattpocock-skills plugin         no Codex form. Codex does not load Claude plugins.
+
+approval_policy = "on-request"
+sandbox_mode = "workspace-write"
+
+[sandbox_workspace_write]
+# Package installs, git fetch and gh need the network.
+network_access = true

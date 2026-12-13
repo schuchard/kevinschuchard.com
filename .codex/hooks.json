@@ -1,0 +1,17 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$(git rev-parse --show-toplevel)/.claude/session-setup.sh\"",
+            "statusMessage": "Preparing the checkout (session-setup.sh)",
+            "timeout": 600
+          }
+        ]
+      }
+    ]
+  }
+}
