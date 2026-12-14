@@ -1,0 +1,30 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$(git rev-parse --show-toplevel)/.claude/session-setup.sh\"",
+            "statusMessage": "Preparing the checkout (session-setup.sh)",
+            "timeout": 600
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "^(Bash|apply_patch|Edit|Write)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$(git rev-parse --show-toplevel)/.codex/deny-guard.mjs\"",
+            "statusMessage": "Checking the deny rules (deny-guard.mjs)",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

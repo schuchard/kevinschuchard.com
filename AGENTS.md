@@ -31,3 +31,7 @@ Personal blog and site. TanStack Start (React 19, Vite 8, file-based routes) wit
 - Environment variables are read at build time (see `.env.example`): `VITE_POSTHOG_KEY` and `VITE_POSTHOG_HOST` for PostHog, `VITE_GISCUS_*` for giscus comments. Each feature renders nothing when its variables are unset.
 - Redirects, feeds, and the sitemap must stay host-agnostic. Nothing Vercel-specific belongs in the app so the site can move to Cloudflare Workers by swapping the Nitro plugin.
 - Optional frontmatter fields become `null` in the transform (the generated document must be JSON-serializable). Prefer `type` aliases over `interface` for anything returned from a collection transform.
+
+## Agent setup
+
+`CLAUDE.md` imports this file, so Claude Code and Codex read the same rules. Claude Code reads `.claude/`. Codex reads `.codex/` (config, command rules, the SessionStart hook, and `deny-guard.mjs`, a hook that applies the deny list of `.claude/settings.json`) after you trust the project and approve the hooks in `/hooks`. Skills live in `.claude/skills/`; `.agents/skills` is a symlink to them for Codex. Command permissions live in `.claude/settings.json`. `.codex/rules/default.rules` is generated from them: after a change to `permissions`, run `pnpm agents:sync`. `pnpm check` fails when the two do not agree. `.agents/plugins/marketplace.json` gives Codex the mattpocock skills plugin.
