@@ -7,7 +7,7 @@
 # Env files reach new worktrees through .worktreeinclude, not through this hook.
 set -euo pipefail
 
-say() { echo "[session-setup] $*"; }
+say() { echo "Session setup: $*"; }
 
 # 1. Find the checkout this session works in. In a desktop-app worktree,
 #    CLAUDE_PROJECT_DIR can name the main checkout, not the worktree. The hook
