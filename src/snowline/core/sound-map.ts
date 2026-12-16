@@ -57,3 +57,12 @@ export function airWindLevel(speed: number, vy: number, height: number): number 
   const near = clamp(1 - height / 260, 0, 1)
   return full * clamp(quiet + falling * 0.75 + near * 0.6, quiet, 1)
 }
+
+// Each phrase leaves space for the wind. A long flight lifts the melody
+// one octave. A held dive brings it down to the lower strings.
+const PHRASE = [0, 2, null, 4, 3, null, 2, 1, 0, null, 3, 5, null, 4, 2, null]
+export function flowNote(beat: number, height: number, held: boolean): number | null {
+  const note = PHRASE[beat % PHRASE.length]
+  if (note === null) return null
+  return CHAIN_SCALE[note] / (held ? 4 : height > 115 ? 1 : 2)
+}

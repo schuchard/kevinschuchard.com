@@ -291,10 +291,7 @@
 .sl-menu button:hover {
   color: var(--accent);
 }
-/* Close: the word. The boxes centre on the snowflake, but the word reads
-   high: its baseline is well above the snowflake's lowest point. It moves
-   down a little, so the eye sees it centred. The key cap is a box, so it
-   stays where it is. */
+/* Align the Close label with the settings icon. Keep the key cap in place. */
 .sl-close {
   display: inline-flex;
   align-items: center;
@@ -518,7 +515,7 @@
 }
 /* Wide: one row that never wraps. The row needs about 74rem with all stats
    and the gutters. Should it ever be short (a long course name, "Copied"
-   after the stats), the stats give up room, never the snowflake or Close. */
+   after the stats), the stats give up room, never Settings or Close. */
 @media (min-width: 76rem) {
   .sl-bar {
     flex-wrap: nowrap;
@@ -607,5 +604,58 @@
   .sl-menu > button,
   .sl-theme > button {
     padding-block: 0.7rem;
+  }
+}
+
+/* Flow clears the sky. The line and figure keep the page's ink. */
+.sl-backdrop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in oklch, var(--accent) 15%, transparent),
+    transparent 80%
+  );
+  opacity: 0;
+  transition: opacity 2s ease;
+}
+.hl[data-flow] .sl-backdrop::after {
+  opacity: 1;
+}
+.hl[data-flow]:not([data-menu]) .sl-stats {
+  opacity: 0.38;
+}
+.sl-stats {
+  transition: opacity 1s;
+}
+.hl[data-flow] .sl-flow {
+  animation: none;
+}
+.sl-listen {
+  position: absolute;
+  right: var(--sl-gutter);
+  bottom: clamp(1.25rem, 4vh, 2.5rem);
+  display: none;
+  gap: 0.5rem;
+  align-items: center;
+  min-height: 2.75rem;
+  font-size: 0.875rem;
+  cursor: pointer;
+  color: var(--fg-muted);
+  transition: color 0.4s;
+}
+.hl[data-phase='play'][data-status='ready'] .sl-listen {
+  display: flex;
+}
+.sl-listen:hover,
+.sl-listen:focus-visible,
+.sl-listen[aria-pressed='true'] {
+  color: var(--accent);
+}
+@media (max-width: 43rem) {
+  .sl-listen {
+    inset: 6.25rem auto auto var(--sl-gutter);
+    font-size: 0.8rem;
   }
 }

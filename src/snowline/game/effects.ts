@@ -1,6 +1,5 @@
-// The effects in Snow Line: the trail, snow off the skis, sparks, rings, speed
-// streaks, and the words that float up over the rider. They only show what
-// the ride does; nothing here changes the ride.
+// The trail, snow off the skis, sparks, rings and words above the skier
+// show what the ride does. Nothing here changes the ride.
 import { RIDER_SIZE, type Ride } from '../core/ride'
 import type { RiderPose } from '../core/sim'
 import {
@@ -9,12 +8,10 @@ import {
   stepPops,
   stepRings,
   stepSparks,
-  stepStreaks,
   type Pop,
   type Ring,
   type Spark,
   type Flake,
-  type Streak,
   type TrailPoint,
 } from './draw'
 
@@ -26,12 +23,12 @@ export type Effects = {
   pops: Pop[]
   sparks: Spark[]
   rings: Ring[]
-  streaks: Streak[]
-  /** Snow that rushes past in Flow, in screen pixels. */
+  /** Snow that drifts past in Flow, in screen pixels. */
   flakes: Flake[]
   /** Counters that give out snow and powder at a rate. */
   snowClock: number
   powderClock: number
+  sparkClock: number
   /** How hard the camera shakes, 0 to 1. Fades fast. */
   shake: number
 }
@@ -42,10 +39,10 @@ export function createEffects(): Effects {
     pops: [],
     sparks: [],
     rings: [],
-    streaks: [],
     flakes: [],
     snowClock: 0,
     powderClock: 0,
+    sparkClock: 0,
     shake: 0,
   }
 }
@@ -84,28 +81,13 @@ function powder(fx: Effects, ride: Ride, x: number, y: number, speed: number) {
   })
 }
 
-/** The reward for reaching Flow: rings bursting out and a shower of sparks. */
-export function celebrate(fx: Effects, ride: Ride) {
-  const c = riderCentre(ride.rider)
-  fx.rings.push({ age: 0, life: 0.8, delay: 0 }, { age: 0, life: 0.9, delay: 0.14 })
-  for (let i = 0; i < 36; i++) {
-    const a = (i / 36) * Math.PI * 2
-    const v = 160 + Math.random() * 260
-    fx.sparks.push({
-      x: c.x,
-      y: c.y,
-      vx: Math.cos(a) * v + ride.rider.vx * 0.2,
-      vy: Math.sin(a) * v,
-      age: 0,
-      life: 0.5 + Math.random() * 0.5,
-    })
-  }
+/** One slow ripple as the camera opens up. */
+export function celebrate(fx: Effects) {
+  fx.rings.push({ age: 0, life: 1.8, delay: 0, reach: 115 })
 }
 
 /**
- * The reward for a new best (run, jump, or Flow): one wide ring and a fan of
- * sparks thrown up and forward. Smaller than the Flow reward, so Flow stays
- * the big moment.
+ * A new best outside Flow: a fan of snow thrown up and forward.
  */
 export function cheer(fx: Effects, ride: Ride) {
   const c = riderCentre(ride.rider)
@@ -181,14 +163,16 @@ export function followRider(
     const c = riderCentre(drawn)
     const vx = r.grounded ? r.speed * Math.cos(r.angle) : r.vx
     const vy = r.grounded ? r.speed * Math.sin(r.angle) : r.vy
-    for (let i = 0; i < 3; i++) {
+    fx.sparkClock -= dt * 21
+    while (fx.sparkClock < 0) {
+      fx.sparkClock++
       fx.sparks.push({
         x: c.x + (Math.random() - 0.5) * RIDER_SIZE * 0.6,
         y: c.y + (Math.random() - 0.5) * RIDER_SIZE * 0.6,
         vx: vx * 0.25 + (Math.random() - 0.5) * 90,
-        vy: vy * 0.25 + (Math.random() - 0.5) * 90,
+        vy: vy * 0.08 + Math.random() * 95,
         age: 0,
-        life: 0.45 + Math.random() * 0.4,
+        life: 0.8 + Math.random() * 0.6,
       })
     }
   }
@@ -207,52 +191,27 @@ export function shakeOffset(fx: Effects, time: number): [number, number] {
   return [Math.sin(time * 71) * a * 0.45, Math.sin(time * 53 + 1.7) * a]
 }
 
-/** Ages every effect by dt, and sends speed streaks across a W by H screen in Flow. */
+/** Ages every effect by dt, and drifts snow across the screen in Flow. */
 export function stepEffects(fx: Effects, dt: number, flow: boolean, W: number, H: number): void {
   fx.shake *= Math.exp(-dt * 7)
   fx.pops = stepPops(fx.pops, dt)
   fx.sparks = stepSparks(fx.sparks, dt)
   fx.rings = stepRings(fx.rings, dt)
-  if (flow) {
-    const count = Math.random() < dt * 28 ? 1 : 0
-    for (let i = 0; i < count; i++) {
-      fx.streaks.push({
-        x: W + Math.random() * 80,
-        y: H * (0.12 + Math.random() * 0.8),
-        len: 80 + Math.random() * 240,
-        speed: 1600 + Math.random() * 1600,
-      })
-    }
-  }
-  fx.streaks = stepStreaks(fx.streaks, dt)
   stepFlakes(fx, dt, flow, W, H)
 }
 
-/**
- * Snow in Flow: it fills in when Flow starts, rushes past, and stops coming
- * when Flow ends. The flakes on screen then blow out on their own.
- */
+/** Near flakes drift faster. Wrap along both edges so the sky stays full. */
 function stepFlakes(fx: Effects, dt: number, flow: boolean, W: number, H: number) {
-  const want = flow ? Math.round(Math.min(50, Math.max(16, (W * H) / 30000))) : 0
-  while (fx.flakes.length < want) {
-    // The first ones start anywhere on screen; later ones come in from the right.
-    const anywhere = fx.flakes.length < want / 2
-    fx.flakes.push({
-      x: anywhere ? Math.random() * W : W + Math.random() * 60,
-      y: Math.random() * H,
-      z: 0.3 + Math.random() * 1.1,
-    })
+  if (flow) {
+    const count = Math.round(Math.min(95, Math.max(28, (W * H) / 13500)))
+    while (fx.flakes.length < count)
+      fx.flakes.push({ x: Math.random() * W, y: Math.random() * H, z: 0.3 + Math.random() * 1.1 })
   }
   for (const f of fx.flakes) {
-    f.x -= (250 + 450 * f.z) * dt
-    f.y += (60 + 50 * f.z) * dt
+    f.x -= (35 + 125 * f.z * f.z) * dt
+    f.y += (15 + 35 * f.z) * dt
+    if (flow && f.x < -4) f.x = W + 4
+    if (flow && f.y > H + 4) f.y = -4
   }
-  fx.flakes = fx.flakes.filter((f) => {
-    if (f.x > -20 && f.y < H + 20) return true
-    if (!flow) return false
-    // Back in from the right while Flow lasts.
-    f.x = W + Math.random() * 60
-    f.y = Math.random() * H * 0.9
-    return true
-  })
+  if (!flow) fx.flakes = fx.flakes.filter((f) => f.x >= -4 && f.y <= H + 4)
 }

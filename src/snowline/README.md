@@ -29,6 +29,12 @@ The icon is the ground line and the skier in flight, white on the site's accent 
 
 Canvas 2D, in `game/draw.ts`. The ground is one line: the rule on the page. Keep it that way; the line is the idea of the game. Effects show what the ride does (a boost, a landing, Flow), not scenery. `game/skier.ts` is the skier figure as lines and shapes, apart from how it is drawn. Drawing changes do not change `COURSE_VERSION`.
 
+## Flow and the mountain
+
+Course version 11 adds pairs of wide bowls (`glide`) and a long drop after a short lip (`flight`). Each flight follows a glide. The player controls the length of the jump with the same press and release as on the smaller hills.
+
+In Flow, the camera pulls back, the ghost fades and fine lines follow the skis. Reduced motion skips the extra camera movement, wake and snowfall. With sound on (M), the ride sets the pitch of a slow melody. Dives take the low notes and high jumps take the upper octave.
+
 ## What the game gets from its host
 
 `SnowLineGame` takes these props, so it does not reach into the page:

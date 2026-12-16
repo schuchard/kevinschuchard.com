@@ -101,7 +101,26 @@ describe('createTerrain', () => {
         if (i > 0 && r.kind === 'jump') expect(t.runs[i - 1].kind).not.toBe('jump')
       })
     }
-    expect([...kinds].sort()).toEqual(['bumps', 'descent', 'jump', 'rolling'])
+    expect([...kinds].sort()).toEqual(['bumps', 'descent', 'flight', 'glide', 'jump', 'rolling'])
+  })
+
+  it('spaces the big drops apart and leads into each with two long bowls', () => {
+    for (let seed = 0; seed < 40; seed++) {
+      const t = createTerrain(seed)
+      t.indexAt(far)
+      const flights = t.runs.flatMap((r, i) => (r.kind === 'flight' ? [i] : []))
+      expect(flights.length).toBeGreaterThan(1)
+      expect(t.runs[flights[0]].x).toBeLessThan(13000)
+      flights.forEach((i, j) => {
+        expect(t.runs[i - 1].kind).toBe('glide')
+        if (j) expect(i - flights[j - 1]).toBeGreaterThanOrEqual(6)
+        const start = t.indexAt(t.runs[i].x)
+        const [valley, lip, landing] = t.points.slice(start + 1, start + 4)
+        expect(lip.y - valley.y).toBeGreaterThanOrEqual(250)
+        expect(lip.y - landing.y).toBeGreaterThanOrEqual(640)
+        expect(landing.x - lip.x).toBeGreaterThanOrEqual(1850)
+      })
+    }
   })
 
   it('trends downhill', () => {

@@ -1,7 +1,7 @@
 // The ground for Snow Line, the game hidden in the rule above the home page
 // Timeline. It starts on that rule (y = 0) and trends downhill, in runs of a
 // few kinds: rolling hills (the core rhythm), bumpy descents, long descents,
-// and big jumps. World units are CSS pixels at a zoom of 1, and y points up.
+// broad bowls, and jumps. World units are CSS pixels at a zoom of 1, and y points up.
 // Pure and seeded, so a test can pin a course.
 //
 // Between two key points (a peak and a valley) the ground is half a cosine
@@ -11,7 +11,7 @@
 export type HillPoint = { x: number; y: number }
 
 /** The kinds of run the course is made of. */
-export type RunKind = 'rolling' | 'bumps' | 'descent' | 'jump'
+export type RunKind = 'rolling' | 'bumps' | 'descent' | 'jump' | 'glide' | 'flight'
 
 /** Where a run starts, its kind, and the course's overall height there. */
 export type Run = { x: number; kind: RunKind; base: number }
@@ -63,10 +63,11 @@ export const HILLS = {
  * Raise this when the way the game plays changes (hills, physics, grading, or
  * clock), so old ghosts and links are dropped. version.test.ts checks it.
  */
-export const COURSE_VERSION = 10
+export const COURSE_VERSION = 11
 /** Hills grow from small to full size over this distance after the run-up. */
 const RAMP_UP = 40_000
-const LOOKAHEAD = 4_000
+// Farther than the longest run, so baseAt always has the next anchor.
+const LOOKAHEAD = 7_000
 
 /** A small seeded random source (mulberry32). Returns numbers in [0, 1). */
 export function seededRandom(seed: number): () => number {
@@ -177,6 +178,9 @@ export function createTerrain(seed: number): Terrain {
   let base = 0
   let previous: RunKind = 'rolling'
   let first = true
+  // Start with the familiar rhythm, then a pair of long, open turns. Space
+  // the large drops apart and give each one a gentle approach.
+  let untilFlight = 2 + Math.floor(rand() * 2)
 
   const kinds: Record<RunKind, { weight: (k: number) => number; add: (k: number) => void }> = {
     rolling: {
@@ -199,7 +203,7 @@ export function createTerrain(seed: number): Terrain {
     bumps: {
       // A bumpy run down a slope: small bumps, each a little lower, for a
       // quick tap-and-hop rhythm. Too small to grade a release.
-      weight: () => 1.4,
+      weight: () => 0.8,
       add: (k) => {
         const bumps = 5 + Math.floor(rand() * 4)
         let y = last().y
@@ -225,9 +229,34 @@ export function createTerrain(seed: number): Terrain {
         base = last().y + H * 40
       },
     },
+    glide: {
+      // Two wide bowls. The second echoes the first with a longer hold.
+      weight: () => 1.25,
+      add: () => {
+        const length = between(830, 1080)
+        const drop = between(240, 320)
+        for (const stretch of [1, 1.28]) {
+          to(length * stretch, last().y - drop * stretch)
+          to(length * 0.72, last().y + drop * 0.59)
+        }
+        base = last().y - 85
+      },
+    },
+    flight: {
+      // A fast approach, a short lip and a long, receding landing. The
+      // player chooses how long to float before pressing into the slope.
+      weight: () => 0,
+      add: () => {
+        to(between(1210, 1490), last().y - between(410, 500))
+        to(340, last().y + between(250, 305))
+        to(between(1850, 2230), last().y - between(640, 775))
+        to(between(590, 800), last().y + between(105, 145))
+        base = last().y - 95
+      },
+    },
     jump: {
       // A long run-in, a steep kicker, and a long landing slope: big air.
-      weight: (k) => 0.8 + 1.2 * k,
+      weight: (k) => 0.55 + 0.65 * k,
       add: (k) => {
         to(between(800, 1100), last().y - H * (between(170, 230) + k * 40))
         to(between(200, 260), last().y + H * (between(70, 105) + k * 20))
@@ -240,14 +269,22 @@ export function createTerrain(seed: number): Terrain {
 
   function addRun() {
     const k = Math.min(1, Math.max(0, (last().x - START_FLAT) / RAMP_UP))
-    // The first run is rolling hills with the deep first drop. Two big jumps
-    // never come in a row.
-    const choices = (Object.keys(kinds) as RunKind[]).filter((kind) => !first || kind === 'rolling')
-    const weights = choices.map((kind) =>
-      kind === 'jump' && previous === 'jump' ? 0 : kinds[kind].weight(k)
-    )
-    let pick = rand() * weights.reduce((sum, w) => sum + w, 0)
-    const kind = choices.find((_, i) => (pick -= weights[i]) < 0) ?? 'rolling'
+    const choose = (): RunKind => {
+      if (first) return 'rolling'
+      if (untilFlight === 0) return 'flight'
+      if (untilFlight === 1) return 'glide'
+      const choices = (Object.keys(kinds) as RunKind[]).filter(
+        (kind) =>
+          kind === 'rolling' ||
+          (kind !== previous &&
+            !(untilFlight === 2 && kind === 'glide') &&
+            !(previous === 'flight' && kind === 'jump'))
+      )
+      let pick = rand() * choices.reduce((sum, kind) => sum + kinds[kind].weight(k), 0)
+      return choices.find((kind) => (pick -= kinds[kind].weight(k)) < 0) ?? 'rolling'
+    }
+    const kind = choose()
+    untilFlight = kind === 'flight' ? 5 + Math.floor(rand() * 4) : untilFlight - 1
     // Each run records the course's height where it starts; the camera
     // blends from one run start to the next.
     if (!first) runs.push({ x: last().x, kind, base })

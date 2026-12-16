@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { airWindLevel, chainNote, landingLevel, windFrequency, windLevel } from './sound-map'
+import {
+  airWindLevel,
+  chainNote,
+  flowNote,
+  landingLevel,
+  windFrequency,
+  windLevel,
+} from './sound-map'
 
 describe('chainNote', () => {
   it('climbs one note for each perfect release in the chain', () => {
@@ -60,4 +67,11 @@ describe('airWindLevel', () => {
   it('is back to full on a fast dive into the ground', () => {
     expect(airWindLevel(speed, -1200, 10)).toBeCloseTo(windLevel(speed))
   })
+})
+
+it('gives Flow a repeating phrase with rests, lower dives and higher flights', () => {
+  expect(flowNote(0, 0, false)).toBe(flowNote(16, 0, false))
+  expect(flowNote(2, 200, false)).toBeNull()
+  expect(flowNote(3, 200, false)).toBe(flowNote(3, 0, false)! * 2)
+  expect(flowNote(3, 200, true)).toBe(flowNote(3, 0, false)! / 2)
 })

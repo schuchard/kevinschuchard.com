@@ -1,7 +1,7 @@
 // Drawing for Snow Line, in the page colours. The ground is a hairline. The
 // rider is a line-drawn skier with blue skis and a small blue square for a
 // helmet, a nod to the mark in the site header. Flow, the reward state, gets
-// the colour: a ring burst, sparks, speed streaks, and a blue trail.
+// the colour: a slow ripple, drifting snow, and a blue trail.
 import type { GhostPose } from '../core/ghost'
 import { RELEASE, RIDER_SIZE, releaseValley, type Ride } from '../core/ride'
 import type { RiderPose } from '../core/sim'
@@ -94,7 +94,7 @@ function drawSparks(ctx: CanvasRenderingContext2D, v: View, sparks: Spark[], pal
       )
       continue
     }
-    const size = p.snow ? Math.max(1.5, 3.5 * (1 - t)) : Math.max(2, 8 * v.scale * (1 - t))
+    const size = p.snow ? Math.max(1.5, 3.5 * (1 - t)) : Math.max(1.3, 4 * v.scale * (1 - t))
     ctx.fillStyle = p.snow ? palette.muted : palette.accent
     ctx.globalAlpha = v.riderAlpha * (1 - t) * (p.snow ? 0.7 : 0.9)
     ctx.fillRect(screenX(v, p.x) - size / 2, screenY(v, p.y) - size / 2, size, size)
@@ -102,7 +102,7 @@ function drawSparks(ctx: CanvasRenderingContext2D, v: View, sparks: Spark[], pal
   ctx.restore()
 }
 
-// ---------- Flow: ring bursts and speed streaks ----------
+// ---------- Rings ----------
 
 /**
  * A ring that bursts out from the skier. It moves with the skier: a ring left
@@ -112,7 +112,7 @@ export type Ring = {
   age: number
   life: number
   delay: number
-  /** How far it spreads, in pixels. The Flow burst spreads 150. */
+  /** How far it spreads, in pixels. */
   reach?: number
 }
 
@@ -147,44 +147,12 @@ function drawRings(
   ctx.restore()
 }
 
-/** A streak across the screen in Flow, in screen pixels: the rush of speed. */
-export type Streak = { x: number; y: number; len: number; speed: number }
-
-export function stepStreaks(streaks: Streak[], dt: number): Streak[] {
-  for (const s of streaks) s.x -= s.speed * dt
-  return streaks.filter((s) => s.x + s.len > 0)
-}
-
-function drawStreaks(
-  ctx: CanvasRenderingContext2D,
-  streaks: Streak[],
-  palette: Palette,
-  alpha: number
-) {
-  if (!streaks.length) return
-  ctx.save()
-  ctx.lineCap = 'round'
-  for (const s of streaks) {
-    const g = ctx.createLinearGradient(s.x, s.y, s.x + s.len, s.y)
-    g.addColorStop(0, palette.accent)
-    g.addColorStop(1, 'transparent')
-    ctx.strokeStyle = g
-    ctx.globalAlpha = alpha * 0.45
-    ctx.lineWidth = 1.5
-    ctx.beginPath()
-    ctx.moveTo(s.x, s.y)
-    ctx.lineTo(s.x + s.len, s.y)
-    ctx.stroke()
-  }
-  ctx.restore()
-}
-
 // ---------- Snow in Flow ----------
 
-/** A snowflake rushing past in Flow, in screen pixels. `z` is depth: over 1 is in front of the skier. */
+/** A snowflake drifting past in Flow, in screen pixels. `z` is depth: over 1 is in front of the skier. */
 export type Flake = { x: number; y: number; z: number }
 
-/** Short streaks along the way the snow moves: the speed of Flow. */
+/** Small grains, slightly elongated in the direction they drift. */
 function drawFlakes(
   ctx: CanvasRenderingContext2D,
   flakes: Flake[],
@@ -198,8 +166,8 @@ function drawFlakes(
   ctx.lineCap = 'round'
   for (const f of flakes) {
     if (f.z > 1 !== front) continue
-    const len = 3 + 10 * f.z
-    ctx.globalAlpha = alpha * (0.2 + 0.25 * f.z)
+    const len = 0.4 + 1.25 * f.z
+    ctx.globalAlpha = alpha * (0.13 + 0.21 * f.z)
     ctx.lineWidth = 1 + 1.2 * f.z
     ctx.beginPath()
     ctx.moveTo(f.x, f.y)
@@ -407,15 +375,22 @@ function drawRider(
  * The ghost of your best ride on this course: a faint grey skier, labelled.
  * After its ride ended, it waits fainter where that ride stopped.
  */
-function drawGhost(ctx: CanvasRenderingContext2D, v: View, pose: GhostPose, palette: Palette) {
-  if (v.riderAlpha <= 0.01) return
+function drawGhost(
+  ctx: CanvasRenderingContext2D,
+  v: View,
+  pose: GhostPose,
+  palette: Palette,
+  flow: number
+) {
+  const opacity = v.riderAlpha * (1 - flow)
+  if (opacity <= 0.01) return
   const S = RIDER_SIZE * v.scale
   const px = screenX(v, pose.x)
   if (px < v.clipL - S * 2 || px > v.clipR + S * 2) return
-  const alpha = v.riderAlpha * (pose.done ? 0.2 : 0.35)
+  const alpha = opacity * (pose.done ? 0.2 : 0.35)
   drawSkierAt(ctx, v, pose.x, pose.y, pose.angle, 0.3, silhouette(palette.muted), alpha)
   ctx.save()
-  ctx.globalAlpha = v.riderAlpha * (pose.done ? 0.3 : 0.6)
+  ctx.globalAlpha = opacity * (pose.done ? 0.3 : 0.6)
   ctx.fillStyle = palette.muted
   ctx.font = FONT
   ctx.textAlign = 'center'
@@ -526,7 +501,7 @@ function drawTrail(
   for (const r of runs((p) => p.held && !p.boost)) {
     drawRibbon(ctx, v, r.points, r.from, n, 6, palette.fg, v.riderAlpha * 0.75)
   }
-  const boostWidth = lerp(7, 12, flow)
+  const boostWidth = lerp(7, 4, flow)
   for (const r of runs((p) => p.boost)) {
     drawRibbon(ctx, v, r.points, r.from, n, boostWidth, palette.accent, v.riderAlpha * 0.8)
   }
@@ -676,6 +651,40 @@ function drawCue(ctx: CanvasRenderingContext2D, v: View, ride: Ride, palette: Pa
   ctx.restore()
 }
 
+/**
+ * Fine strands of colour lift off the skier's actual path. Each starts at
+ * the skis and spreads as the trace gets older. Anchor the spacing in world
+ * distance so it stays the same on a high refresh rate screen.
+ */
+function drawWake(ctx: CanvasRenderingContext2D, v: View, scene: Scene) {
+  const { trail, flow, palette, rider } = scene
+  if (trail.length < 3) return
+  const span = Math.max(1, rider.x - trail[0].x)
+  const length = Math.min(span, (v.sx + 80) / v.scale)
+  const width = Math.min(70, length * v.scale * 0.2)
+  const ink = ctx.createLinearGradient(v.sx - length * v.scale, 0, v.sx, 0)
+  ink.addColorStop(0, 'transparent')
+  ink.addColorStop(0.55, palette.accent)
+  ink.addColorStop(1, palette.accent)
+  ctx.save()
+  ctx.strokeStyle = ink
+  ctx.lineJoin = 'round'
+  for (let i = 0; i < 7; i++) {
+    ctx.beginPath()
+    for (const p of trail) {
+      const t = (rider.x - p.x) / length
+      if (t > 1) continue
+      const wave = Math.sin(5 * t + scene.ride.time * 1.4 + i * 0.75)
+      const drift = width * t * (0.35 + 0.14 * i + wave * 0.36)
+      ctx.lineTo(screenX(v, p.x), screenY(v, p.y) - drift)
+    }
+    ctx.lineWidth = i === 3 ? 12 : 1.1
+    ctx.globalAlpha = flow * v.riderAlpha * (i === 3 ? 0.07 : 0.37)
+    ctx.stroke()
+  }
+  ctx.restore()
+}
+
 // ---------- The scene ----------
 
 /** Everything a renderer draws in one frame. */
@@ -687,8 +696,8 @@ export type Scene = {
   pops: Pop[]
   sparks: Spark[]
   rings: Ring[]
-  streaks: Streak[]
-  /** Snow rushing past in Flow. */
+  reducedMotion: boolean
+  /** Snow drifting past in Flow. */
   flakes: Flake[]
   ghost: GhostPose | null
   /** 0 standing, 1 tucked: eased toward the button. */
@@ -704,7 +713,7 @@ export type Scene = {
 
 export function drawScene(ctx: CanvasRenderingContext2D, v: View, scene: Scene) {
   const { ride, palette } = scene
-  drawStreaks(ctx, scene.streaks, palette, v.riderAlpha * Math.max(scene.flow, 0.4))
+
   const snowAlpha = v.riderAlpha * scene.flow
   drawFlakes(ctx, scene.flakes, palette, snowAlpha, false)
   ctx.save()
@@ -714,8 +723,9 @@ export function drawScene(ctx: CanvasRenderingContext2D, v: View, scene: Scene) 
   drawTerrain(ctx, v, ride.terrain, palette)
   ctx.restore()
   drawAirShadow(ctx, v, ride, scene.rider, palette)
+  if (scene.flow > 0.01 && !scene.reducedMotion) drawWake(ctx, v, scene)
   drawTrail(ctx, v, scene.trail, palette, scene.flow)
-  if (scene.ghost) drawGhost(ctx, v, scene.ghost, palette)
+  if (scene.ghost) drawGhost(ctx, v, scene.ghost, palette, scene.flow)
   drawRings(ctx, v, scene.rings, scene.rider, palette)
   drawSparks(ctx, v, scene.sparks, palette)
   if (scene.cue) drawCue(ctx, v, ride, palette)

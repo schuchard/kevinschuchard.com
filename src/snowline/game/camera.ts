@@ -49,9 +49,8 @@ export function framing(W: number, H: number): Framing {
 }
 
 /**
- * The zoom for the next frame. The camera holds still on the hills: the
- * course is framed around the baseline, so there is nothing to chase. It
- * pulls out only for a high jump, and eases back in slowly after.
+ * The zoom for the next frame. The camera follows the baseline, pulls back
+ * for high jumps and Flow, then eases back in slowly.
  */
 export function followZoom(
   zoom: number,
@@ -64,6 +63,8 @@ export function followZoom(
      * has to take over (that made the zoom follow the rider jerkily).
      */
     peak?: number
+    /** Ease out in Flow even when the skis are on the ground. */
+    flow?: number
     frame: Framing
     /** The screen height. */
     H: number
@@ -77,10 +78,14 @@ export function followZoom(
   const room = base - Math.max(o.H * 0.12, top + 16)
   const height = o.height + RIDER_SIZE * 2
   const aim = Math.max(o.height, o.peak ?? 0) + RIDER_SIZE * 2
-  const target = aim * scale > room ? room / aim : scale
+  const cruising = scale * (1 - (o.flow ?? 0) * 0.27)
+  const target = aim * cruising > room && aim > 0 ? room / aim : cruising
   const rate = target < zoom ? 3 : 0.9
   let next = zoom + (target - zoom) * Math.min(1, o.dt * rate)
   // Never let the rider leave the top of the screen, whatever the easing.
   if (height > 0) next = Math.min(next, (base - top) / height)
+  // On a sweeping descent the rider can drop below the drifting baseline.
+  // Keep the skis above the bottom edge while the camera catches up.
+  if (o.height < 0) next = Math.min(next, (o.H * 0.92 - base) / -o.height)
   return Math.max(next, scale * MIN_ZOOM)
 }
