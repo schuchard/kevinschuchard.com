@@ -18,6 +18,7 @@ import {
   RECORD_RUN,
   airWindLevel,
   chainNote,
+  flowNote,
   landingLevel,
   windFrequency,
   windLevel,
@@ -50,7 +51,7 @@ export type SoundState = {
   grounded: boolean
   /** The button is held. */
   carving: boolean
-  flow: boolean
+  flowTime: number
   /** Upward speed (negative when falling), and height above the ground, in the air. */
   vy: number
   height: number
@@ -82,6 +83,8 @@ const vary = (amount: number) => 1 + (Math.random() * 2 - 1) * amount
 export function createSound(): Sound {
   let g: Graph | null = null
   let on = false
+  let lastBeat = -1
+  let inFlow = false
 
   function build(): Graph | null {
     const AC =
@@ -160,7 +163,14 @@ export function createSound(): Sound {
   function tone(
     graph: Graph,
     freq: number,
-    opts: { type?: OscillatorType; gain: number; decay: number; when?: number; to?: GainNode }
+    opts: {
+      type?: OscillatorType
+      gain: number
+      decay: number
+      attack?: number
+      when?: number
+      to?: GainNode
+    }
   ) {
     const { ctx } = graph
     const t = ctx.currentTime + (opts.when ?? 0)
@@ -170,7 +180,7 @@ export function createSound(): Sound {
     o.detune.value = (Math.random() * 2 - 1) * 8
     const env = ctx.createGain()
     env.gain.setValueAtTime(0.0001, t)
-    env.gain.exponentialRampToValueAtTime(opts.gain * vary(0.1), t + 0.012)
+    env.gain.exponentialRampToValueAtTime(opts.gain * vary(0.1), t + (opts.attack ?? 0.012))
     env.gain.exponentialRampToValueAtTime(0.0001, t + opts.decay)
     o.connect(env).connect(opts.to ?? graph.core)
     o.start(t)
@@ -232,11 +242,12 @@ export function createSound(): Sound {
       const t = g.ctx.currentTime
       const ease = (p: AudioParam, v: number, time = 0.08) => p.setTargetAtTime(v, t, time)
       ease(g.master.gain, SOUND.volume)
-      ease(g.extras.gain, SOUND.extras ? 1 : 0)
+      inFlow = s.riding && s.flowTime > 0
+      ease(g.extras.gain, SOUND.extras ? (inFlow ? 0.25 : 1) : 0, 0.45)
       const ground = windLevel(s.speed)
       const wind = !s.riding ? 0 : s.grounded ? ground : airWindLevel(s.speed, s.vy, s.height)
       // A slow fade into the quiet of a climb; a quicker swell back as you fall.
-      const windGain = 0.3 * SOUND.wind
+      const windGain = (inFlow ? 0.17 : 0.3) * SOUND.wind
       ease(
         g.wind.gain.gain,
         wind * windGain,
@@ -249,14 +260,25 @@ export function createSound(): Sound {
         0.2
       )
       ease(g.carve.gain.gain, s.riding && s.grounded && s.carving ? 0.06 + ground * 0.08 : 0, 0.05)
-      ease(g.pad.gain.gain, s.riding && s.flow ? 0.09 : 0, s.flow ? 0.4 : 0.8)
+      ease(g.pad.gain.gain, inFlow ? 0.052 : 0, inFlow ? 0.7 : 1.05)
+      // Follow the ride's clock. If a frame is late, skip missed notes
+      // instead of playing a cluster. No timers can outlive the ride.
+      const beat = inFlow ? Math.floor(s.flowTime / 0.72) : -1
+      if (beat !== lastBeat && beat >= 0) {
+        const note = flowNote(beat, s.height, s.carving)
+        if (note) {
+          tone(g, note, { gain: 0.13, attack: 0.084, decay: 3.8 })
+          tone(g, note * 2, { gain: 0.035, attack: 0.04, decay: 2.2 })
+        }
+      }
+      lastBeat = beat
     },
     play(e) {
       if (!g || !on) return
       switch (e.type) {
         case 'perfect': {
           const f = chainNote(e.chain)
-          tone(g, f, { gain: 0.22, decay: 0.9 })
+          tone(g, f, { gain: inFlow ? 0.075 : 0.17, decay: 1.25 })
           tone(g, f * 2, { gain: 0.05, decay: 0.45 })
           break
         }
@@ -264,8 +286,10 @@ export function createSound(): Sound {
           tone(g, 392, { type: 'triangle', gain: 0.1, decay: 0.35 })
           break
         case 'flow':
-          FLOW_CHORD.forEach((f, i) => tone(g!, f, { gain: 0.16, decay: 1.3, when: i * 0.07 }))
-          tone(g, 261.63, { type: 'triangle', gain: 0.1, decay: 1.6 })
+          FLOW_CHORD.forEach((f, i) =>
+            tone(g!, f, { gain: 0.07, attack: 0.1, decay: 2.9, when: i * 0.19 })
+          )
+          tone(g, 261.63, { type: 'triangle', gain: 0.065, decay: 2.2 })
           break
         case 'best':
           // A new best: a quick rising arpeggio (G, C, E, G), the last note

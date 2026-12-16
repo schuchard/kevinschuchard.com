@@ -76,3 +76,14 @@ describe('camera framing', () => {
     }
   })
 })
+
+it('opens up in Flow, and keeps the skier in view on steep descents', () => {
+  const H = 800
+  const frame = framing(1200, H)
+  const opts = { frame, H, skyTop: 80, dt: 1 / 60, flow: 1 }
+  let zoom = frame.scale
+  for (let i = 0; i < 240; i++) zoom = followZoom(zoom, { ...opts, height: 0 })
+  expect(zoom / frame.scale).toBeCloseTo(0.73, 2)
+  const steep = followZoom(zoom, { ...opts, height: -780 })
+  expect(frame.base + 780 * steep).toBeLessThan(H)
+})

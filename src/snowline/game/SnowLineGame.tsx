@@ -477,15 +477,10 @@ export default function SnowLineGame({
             if (e.detail > 0) e.currentTarget.blur()
           }}
         >
-          {/* A snowflake: one arm with a V near its tip, six times round. */}
           <svg viewBox="0 0 24 24" aria-hidden="true">
-            {[0, 60, 120, 180, 240, 300].map((turn) => (
-              <path
-                key={turn}
-                d="M12 12V2.5M9.4 4.4 12 7l2.6-2.6"
-                transform={`rotate(${turn} 12 12)`}
-              />
-            ))}
+            <path d="M3 7h4m5 0h9M3 17h9m5 0h4" />
+            <circle cx="9.5" cy="7" r="2.5" />
+            <circle cx="14.5" cy="17" r="2.5" />
           </svg>
         </button>
         {/* The word, and on a wide screen with a keyboard, the key beside it. */}
@@ -646,6 +641,18 @@ export default function SnowLineGame({
         </div>
       </div>
       <p ref={message} className="sl-msg" aria-live="polite" />
+      <button
+        className="sl-listen"
+        type="button"
+        aria-pressed={soundOn}
+        onClick={(e) => {
+          toggleSound.current()
+          e.currentTarget.blur()
+        }}
+      >
+        <Icon d={soundOn ? ICONS.soundOn : ICONS.soundOff} />
+        Sound {soundOn ? 'on' : 'off'}
+      </button>
       {TunePanel && (
         <Suspense fallback={null}>
           <TunePanel />

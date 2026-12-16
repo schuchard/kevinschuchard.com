@@ -431,7 +431,7 @@ export function startEngine(o: EngineOptions): Engine {
     return {
       ax: drawn.x,
       ay: camBase,
-      sx: W * fit.riderAt + jx,
+      sx: W * (fit.riderAt + (o.reducedMotion ? 0 : 0.09 * flowShow)) + jx,
       sy: fit.base + jy,
       scale: zoom,
       rise,
@@ -517,6 +517,7 @@ export function startEngine(o: EngineOptions): Engine {
         fx = createEffects()
         tuck = 0
         fly = 0
+        flowShow = 0
         newBest = false
         newBestJump = false
         newBestFlow = false
@@ -545,8 +546,9 @@ export function startEngine(o: EngineOptions): Engine {
       } else if (ev.type === 'land') {
         if (ev.jump > 3) {
           sound.play(ev.thud ? { type: 'case' } : { type: 'land', jump: ev.jump })
-          // The camera feels the landing: a hard one most, a long clean one a little.
-          if (!o.reducedMotion) shake(fx, ev.thud ? 0.9 : Math.min(0.6, ev.jump / 60))
+          // Keep the camera steady in Flow, even on hard landings.
+          if (!o.reducedMotion && !ride.flow)
+            shake(fx, ev.thud ? 0.62 : Math.min(0.35, ev.jump / 100))
           if (ev.clean) {
             sound.play({ type: 'clean' })
             pulse(fx)
@@ -563,8 +565,10 @@ export function startEngine(o: EngineOptions): Engine {
           if (metres >= NOTABLE_JUMP) {
             newBestJump = true
             say(fx, `New best jump ${metres} m`)
-            cheer(fx, ride)
-            sound.play({ type: 'best' })
+            if (!ride.flow) {
+              cheer(fx, ride)
+              sound.play({ type: 'best' })
+            }
           }
         }
       } else if (ev.type === 'release') {
@@ -586,8 +590,7 @@ export function startEngine(o: EngineOptions): Engine {
     }
     if (flowStarted) {
       say(fx, 'Flow', true)
-      celebrate(fx, ride)
-      if (!o.reducedMotion) shake(fx, 0.5)
+      if (!o.reducedMotion) celebrate(fx)
       sound.play({ type: 'flow' })
     }
     // A Flow just ended: a new longest Flow?
@@ -597,18 +600,18 @@ export function startEngine(o: EngineOptions): Engine {
         bestFlow = seconds
         writeRecord('bestFlow', bestFlow)
         newBestFlow = true
-        say(fx, `New best flow ${seconds.toFixed(1)} s`)
-        cheer(fx, ride)
-        sound.play({ type: 'best' })
+        // The record stays in the bar. Let the last note fade on its own.
       }
     }
     // Past the best run: the run is saved when the ride ends, but the moment
     // you pass the old best is the reward. Only when there is a best to pass.
     if (!newBest && before.distance > 0 && ride.distance > before.distance + 1) {
       newBest = true
-      say(fx, 'New best run')
-      cheer(fx, ride)
-      sound.play({ type: 'best' })
+      if (!ride.flow) {
+        say(fx, 'New best run')
+        cheer(fx, ride)
+        sound.play({ type: 'best' })
+      }
     }
     wasFlow = ride.flow > 0
     ride.events.length = 0
@@ -637,7 +640,9 @@ export function startEngine(o: EngineOptions): Engine {
    */
   function updateZoom(dt: number) {
     // Drift down with the course, gently: it trends downhill run by run.
-    camBase += (ride.terrain.baseAt(drawn.x) - camBase) * Math.min(1, dt * 1.2)
+    const speed = ride.rider.grounded ? ride.rider.speed : ride.rider.vx
+    const ahead = Math.min(620, speed * 0.38)
+    camBase += (ride.terrain.baseAt(drawn.x + ahead) - camBase) * Math.min(1, dt * 1.65)
     const height = drawn.y - camBase
     // On the way up, the top of the jump: upward speed eases down to the
     // launch limit fast, and then gravity with the button up stops it.
@@ -648,6 +653,7 @@ export function startEngine(o: EngineOptions): Engine {
       height,
       peak,
       frame: fit,
+      flow: o.reducedMotion ? 0 : flowShow,
       H,
       skyTop: o.measureSkyTop?.() ?? 0,
       dt,
@@ -742,15 +748,15 @@ export function startEngine(o: EngineOptions): Engine {
       speed: ride.rider.grounded ? ride.rider.speed : Math.hypot(ride.rider.vx, ride.rider.vy),
       grounded: ride.rider.grounded,
       carving: hold,
-      flow: ride.flow > 0,
+      flowTime: ride.flow > 0 ? ride.flowTime : 0,
       vy: ride.rider.grounded ? 0 : ride.rider.vy,
       height: ride.rider.y - ride.terrain.heightAt(ride.rider.x),
     })
-    stepEffects(fx, dt, ride.flow > 0 && phase === 'play', W, H)
+    stepEffects(fx, dt, !o.reducedMotion && ride.flow > 0 && phase === 'play', W, H)
     tuck += ((hold && ride.status === 'riding' ? 1 : 0) - tuck) * Math.min(1, dt * 12)
     const flyTo = flyTarget()
     fly += (flyTo - fly) * Math.min(1, dt * (flyTo > fly ? 9 : 10))
-    flowShow += ((ride.flow > 0 ? 1 : 0) - flowShow) * Math.min(1, dt * 3)
+    flowShow += ((ride.flow > 0 ? 1 : 0) - flowShow) * Math.min(1, dt * (ride.flow ? 1.6 : 0.85))
     const v = view()
     ctx!.setTransform(dpr, 0, 0, dpr, 0, 0)
     ctx!.clearRect(0, 0, W, H)
@@ -759,10 +765,10 @@ export function startEngine(o: EngineOptions): Engine {
       rider: drawn,
       cue: cueOn(cue),
       trail: fx.trail,
-      pops: fx.pops,
+      pops: ride.flow ? fx.pops.filter((p) => p.big) : fx.pops,
       sparks: fx.sparks,
       rings: fx.rings,
-      streaks: fx.streaks,
+      reducedMotion: o.reducedMotion,
       // Falling snow in Flow; none with reduced motion.
       flakes: o.reducedMotion ? [] : fx.flakes,
       // At the same moment as the drawn rider: part-way into the last step.

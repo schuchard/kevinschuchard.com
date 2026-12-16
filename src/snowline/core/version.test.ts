@@ -11,6 +11,7 @@ import { COURSE_VERSION } from './terrain'
  */
 const PINNED: Record<number, string> = {
   10: 'cb58ad48',
+  11: 'd3d6f411',
 }
 
 describe('course version', () => {
