@@ -29,7 +29,7 @@ export const work: WorkEntry[] = [
     org: 'Briebug',
     from: '2020-10',
     summary:
-      'Lead engineering strategy, hiring, and AI-first development, and grow engineers into leads and managers.',
+      'Lead engineering strategy and hiring, with a focus on developer experience and AI-native development.',
   },
   {
     title: 'Lead Software Engineer',

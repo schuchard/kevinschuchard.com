@@ -10,7 +10,6 @@ export const Route = createFileRoute('/about')({
   head: () => {
     const head = seo({
       title: 'About',
-      description: `About ${site.name}, engineering leader and web platform architect.`,
       path: '/about',
       jsonLd: [profilePageLd('/about'), personLd()],
     })
@@ -43,14 +42,16 @@ function About() {
         </div>
         <div className="sa-body">
           <p>
-            I lead engineering teams and shape how they work: the platforms they build on, the
-            standards they hold to, and how they build with AI.
+            I&apos;m a {site.role} at Briebug. {site.intro}
           </p>
           <p>
-            Over the last decade I&apos;ve built for the web and led teams across consumer products,
-            enterprise platforms, and real-time mission systems. Everywhere I&apos;ve worked,
-            I&apos;ve cared about the same things: build what helps people, get it to them quickly,
-            and leave it in good shape for whoever comes next.
+            I believe people do their best work when they understand why a problem matters, know
+            what&apos;s expected of them, and have the freedom to solve it.
+          </p>
+          <p>
+            Pressure is a privilege that comes with doing meaningful work. I make decisions quickly
+            and change course when the evidence changes. I like to ship early and often, and I hold
+            a high bar for quality without letting perfection slow progress.
           </p>
           <p>
             Outside of work I build{' '}

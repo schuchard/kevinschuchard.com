@@ -11,11 +11,9 @@ export function Hero() {
       <Avatar sizes={HERO_AVATAR_SIZES} data-snowline-trigger />
       <div className="sg-hero-text">
         <p className="sg-intro">
-          I lead engineering teams and shape how they work: the platforms they build on, the
-          standards they hold to, and how they build with AI. I&apos;ve built for MapQuest, Maxar,
-          and SiriusXM, and I built{' '}
+          {site.intro} I&apos;ve worked on software for MapQuest, Maxar, and SiriusXM. I also built{' '}
           <ExternalLink href="https://lineupsmith.com">LineupSmith</ExternalLink> for my fellow
-          youth-baseball coaches.
+          youth baseball coaches.
         </p>
       </div>
       <ul className="sg-contact">

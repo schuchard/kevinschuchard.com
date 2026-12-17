@@ -1,8 +1,11 @@
 export const site = {
   name: 'Kevin Schuchard',
   title: 'Kevin Schuchard',
+  role: 'Director of Engineering',
+  intro:
+    'I build engineering teams, help engineers grow into leaders, and still ship production code.',
   description:
-    'Kevin Schuchard leads engineering teams and shapes how they work: the platforms they build on, the standards they hold to, and how they build with AI.',
+    'Kevin Schuchard is a Director of Engineering at Briebug. He develops engineering leaders and focuses on developer experience and AI-native development.',
   url: 'https://www.kevinschuchard.com',
   repo: 'https://github.com/schuchard/kevinschuchard.com',
   locale: 'en-US',

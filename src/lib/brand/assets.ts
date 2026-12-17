@@ -1,5 +1,6 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
+import { site } from '../../../content/site.ts'
 import { MARK_COLORS, faviconSvg, markNode, svgToPng, toSvg, type MarkNode } from './mark.ts'
 
 /**
@@ -93,13 +94,9 @@ function ogDefaultNode(avatar: string): MarkNode {
         h(
           'div',
           { fontSize: 84, fontWeight: 700, letterSpacing: '-0.04em', lineHeight: 1.1 },
-          'Kevin Schuchard'
+          site.name
         ),
-        h(
-          'div',
-          { fontSize: 36, color: page.muted, marginTop: 12 },
-          'Engineering leader · Web platform architect'
-        )
+        h('div', { fontSize: 36, color: page.muted, marginTop: 12 }, site.role)
       )
     ),
     h('div', { width: 1056, height: 2, background: page.fg, marginBottom: 56 })
