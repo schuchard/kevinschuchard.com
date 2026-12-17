@@ -12,7 +12,7 @@ export function Header() {
         </span>
         {site.name}
       </Link>
-      <p className="sg-role">Engineering leader · Web platform architect</p>
+      <p className="sg-role">{site.role}</p>
       <nav aria-label="Primary" className="sg-nav">
         {navLinks.map((l) => (
           <Link key={l.to} to={l.to} activeProps={{ className: 'is-active' }}>
