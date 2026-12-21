@@ -34,6 +34,8 @@ export default defineConfig({
       prerender: {
         enabled: true,
         crawlLinks: true,
+        // Copy linked images as binary assets. Prerendering writes them as UTF-8.
+        filter: ({ path }) => !path.startsWith('/static/'),
         autoSubfolderIndex: true,
       },
       // The crawler follows <a href> only, so routes without a link are listed here.
