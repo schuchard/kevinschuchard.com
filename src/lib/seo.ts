@@ -8,6 +8,7 @@ type SeoInput = {
   image?: string
   /** Alt text for the share image. Defaults to the page title. */
   imageAlt?: string
+  imageSize?: { width: number; height: number }
   type?: 'website' | 'article'
   publishedTime?: string
   modifiedTime?: string
@@ -33,7 +34,7 @@ const ldMeta = (nodes: readonly LdNode[]) =>
   ({ 'script:ld+json': ldGraph(nodes) }) as unknown as Record<string, string>
 
 /** Share images are 1200×630: the default image and the generated Post images. */
-const IMAGE_SIZE = { width: '1200', height: '630' }
+const IMAGE_SIZE = { width: 1200, height: 630 }
 
 export function seo({
   title,
@@ -41,6 +42,7 @@ export function seo({
   path,
   image = site.images.ogDefault,
   imageAlt,
+  imageSize = IMAGE_SIZE,
   type = 'website',
   publishedTime,
   modifiedTime,
@@ -63,8 +65,8 @@ export function seo({
     { property: 'og:site_name', content: site.name },
     { property: 'og:locale', content: site.locale.replace('-', '_') },
     { property: 'og:image', content: imageUrl },
-    { property: 'og:image:width', content: IMAGE_SIZE.width },
-    { property: 'og:image:height', content: IMAGE_SIZE.height },
+    { property: 'og:image:width', content: String(imageSize.width) },
+    { property: 'og:image:height', content: String(imageSize.height) },
     { property: 'og:image:alt', content: alt },
     { name: 'twitter:card', content: 'summary_large_image' },
     { name: 'twitter:site', content: site.social.twitterHandle },

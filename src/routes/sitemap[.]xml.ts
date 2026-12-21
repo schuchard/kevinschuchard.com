@@ -2,7 +2,17 @@ import { createFileRoute } from '@tanstack/react-router'
 import { site } from '@content/site'
 import { catalog } from '@/server/content'
 
-const staticPaths = ['/', '/blog', '/tags', '/projects', '/projects/rova', '/speaking', '/about']
+const staticPaths = [
+  '/',
+  '/blog',
+  '/tags',
+  '/projects',
+  '/projects/rova',
+  '/projects/sleighhaven',
+  '/projects/sunlit-oasis',
+  '/speaking',
+  '/about',
+]
 
 export const Route = createFileRoute('/sitemap.xml')({
   server: {

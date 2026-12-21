@@ -11,6 +11,24 @@ export type Project = {
   featured?: boolean
 }
 
+export const sleighhaven = {
+  title: 'Sleighhaven',
+  description:
+    'Fly Santa’s sleigh under the northern lights and light up homes with each delivery.',
+  href: '/projects/sleighhaven',
+  tech: ['Godot', 'GDScript'],
+  created: '2026-12',
+} satisfies Project
+
+export const sunlitOasis = {
+  title: 'Sunlit Oasis',
+  description:
+    'Fly solo or ride a winged lion through a desert valley, then dive into Mirror Lake.',
+  href: '/projects/sunlit-oasis',
+  tech: ['Godot', 'GDScript'],
+  created: '2026-12',
+} satisfies Project
+
 const unsorted: Project[] = [
   {
     title: 'Rova',
@@ -20,6 +38,8 @@ const unsorted: Project[] = [
     tech: ['TanStack Start', 'DuckDB', 'Parquet', 'Cloudflare R2'],
     created: '2026-12',
   },
+  sleighhaven,
+  sunlitOasis,
   {
     title: 'Snow Line',
     description:
