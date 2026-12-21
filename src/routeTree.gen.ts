@@ -25,6 +25,7 @@ import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as NotesIndexRouteImport } from './routes/notes.index'
 import { Route as NotesSlugRouteImport } from './routes/notes.$slug'
+import { Route as ProjectsRovaRouteImport } from './routes/projects_.rova'
 import { Route as TagsIndexRouteImport } from './routes/tags.index'
 import { Route as TagsTagRouteImport } from './routes/tags.$tag'
 import { Route as BlogPagePageRouteImport } from './routes/blog_.page.$page'
@@ -109,6 +110,11 @@ const NotesSlugRoute = NotesSlugRouteImport.update({
   path: '/notes/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProjectsRovaRoute = ProjectsRovaRouteImport.update({
+  id: '/projects_/rova',
+  path: '/projects/rova',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TagsIndexRoute = TagsIndexRouteImport.update({
   id: '/tags/',
   path: '/tags/',
@@ -140,6 +146,7 @@ export interface FileRoutesByFullPath {
   '/speaking': typeof SpeakingRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/notes/$slug': typeof NotesSlugRoute
+  '/projects/rova': typeof ProjectsRovaRoute
   '/tags/$tag': typeof TagsTagRoute
   '/blog/': typeof BlogIndexRoute
   '/notes/': typeof NotesIndexRoute
@@ -161,6 +168,7 @@ export interface FileRoutesByTo {
   '/speaking': typeof SpeakingRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/notes/$slug': typeof NotesSlugRoute
+  '/projects/rova': typeof ProjectsRovaRoute
   '/tags/$tag': typeof TagsTagRoute
   '/blog': typeof BlogIndexRoute
   '/notes': typeof NotesIndexRoute
@@ -183,6 +191,7 @@ export interface FileRoutesById {
   '/speaking': typeof SpeakingRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/notes/$slug': typeof NotesSlugRoute
+  '/projects_/rova': typeof ProjectsRovaRoute
   '/tags/$tag': typeof TagsTagRoute
   '/blog/': typeof BlogIndexRoute
   '/notes/': typeof NotesIndexRoute
@@ -206,6 +215,7 @@ export interface FileRouteTypes {
     | '/speaking'
     | '/blog/$slug'
     | '/notes/$slug'
+    | '/projects/rova'
     | '/tags/$tag'
     | '/blog/'
     | '/notes/'
@@ -227,6 +237,7 @@ export interface FileRouteTypes {
     | '/speaking'
     | '/blog/$slug'
     | '/notes/$slug'
+    | '/projects/rova'
     | '/tags/$tag'
     | '/blog'
     | '/notes'
@@ -248,6 +259,7 @@ export interface FileRouteTypes {
     | '/speaking'
     | '/blog/$slug'
     | '/notes/$slug'
+    | '/projects_/rova'
     | '/tags/$tag'
     | '/blog/'
     | '/notes/'
@@ -270,6 +282,7 @@ export interface RootRouteChildren {
   SpeakingRoute: typeof SpeakingRoute
   BlogSlugRoute: typeof BlogSlugRoute
   NotesSlugRoute: typeof NotesSlugRoute
+  ProjectsRovaRoute: typeof ProjectsRovaRoute
   TagsTagRoute: typeof TagsTagRoute
   BlogIndexRoute: typeof BlogIndexRoute
   NotesIndexRoute: typeof NotesIndexRoute
@@ -391,6 +404,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NotesSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/projects_/rova': {
+      id: '/projects_/rova'
+      path: '/projects/rova'
+      fullPath: '/projects/rova'
+      preLoaderRoute: typeof ProjectsRovaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/tags/': {
       id: '/tags/'
       path: '/tags'
@@ -430,6 +450,7 @@ const rootRouteChildren: RootRouteChildren = {
   SpeakingRoute: SpeakingRoute,
   BlogSlugRoute: BlogSlugRoute,
   NotesSlugRoute: NotesSlugRoute,
+  ProjectsRovaRoute: ProjectsRovaRoute,
   TagsTagRoute: TagsTagRoute,
   BlogIndexRoute: BlogIndexRoute,
   NotesIndexRoute: NotesIndexRoute,

@@ -13,6 +13,14 @@ export type Project = {
 
 const unsorted: Project[] = [
   {
+    title: 'Rova',
+    description:
+      'My Garmin archive. Explore a ride, run or hike alongside its elevation, pace and heart rate.',
+    href: '/projects/rova',
+    tech: ['TanStack Start', 'DuckDB', 'Parquet', 'Cloudflare R2'],
+    created: '2026-12',
+  },
+  {
     title: 'Snow Line',
     description:
       'A one-button skiing game. Time the slope and find the flow. A new course every day.',
