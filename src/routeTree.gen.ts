@@ -26,6 +26,8 @@ import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as NotesIndexRouteImport } from './routes/notes.index'
 import { Route as NotesSlugRouteImport } from './routes/notes.$slug'
 import { Route as ProjectsRovaRouteImport } from './routes/projects_.rova'
+import { Route as ProjectsSleighhavenRouteImport } from './routes/projects_.sleighhaven'
+import { Route as ProjectsSunlitOasisRouteImport } from './routes/projects_.sunlit-oasis'
 import { Route as TagsIndexRouteImport } from './routes/tags.index'
 import { Route as TagsTagRouteImport } from './routes/tags.$tag'
 import { Route as BlogPagePageRouteImport } from './routes/blog_.page.$page'
@@ -115,6 +117,16 @@ const ProjectsRovaRoute = ProjectsRovaRouteImport.update({
   path: '/projects/rova',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProjectsSleighhavenRoute = ProjectsSleighhavenRouteImport.update({
+  id: '/projects_/sleighhaven',
+  path: '/projects/sleighhaven',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProjectsSunlitOasisRoute = ProjectsSunlitOasisRouteImport.update({
+  id: '/projects_/sunlit-oasis',
+  path: '/projects/sunlit-oasis',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TagsIndexRoute = TagsIndexRouteImport.update({
   id: '/tags/',
   path: '/tags/',
@@ -147,6 +159,8 @@ export interface FileRoutesByFullPath {
   '/blog/$slug': typeof BlogSlugRoute
   '/notes/$slug': typeof NotesSlugRoute
   '/projects/rova': typeof ProjectsRovaRoute
+  '/projects/sleighhaven': typeof ProjectsSleighhavenRoute
+  '/projects/sunlit-oasis': typeof ProjectsSunlitOasisRoute
   '/tags/$tag': typeof TagsTagRoute
   '/blog/': typeof BlogIndexRoute
   '/notes/': typeof NotesIndexRoute
@@ -169,6 +183,8 @@ export interface FileRoutesByTo {
   '/blog/$slug': typeof BlogSlugRoute
   '/notes/$slug': typeof NotesSlugRoute
   '/projects/rova': typeof ProjectsRovaRoute
+  '/projects/sleighhaven': typeof ProjectsSleighhavenRoute
+  '/projects/sunlit-oasis': typeof ProjectsSunlitOasisRoute
   '/tags/$tag': typeof TagsTagRoute
   '/blog': typeof BlogIndexRoute
   '/notes': typeof NotesIndexRoute
@@ -192,6 +208,8 @@ export interface FileRoutesById {
   '/blog/$slug': typeof BlogSlugRoute
   '/notes/$slug': typeof NotesSlugRoute
   '/projects_/rova': typeof ProjectsRovaRoute
+  '/projects_/sleighhaven': typeof ProjectsSleighhavenRoute
+  '/projects_/sunlit-oasis': typeof ProjectsSunlitOasisRoute
   '/tags/$tag': typeof TagsTagRoute
   '/blog/': typeof BlogIndexRoute
   '/notes/': typeof NotesIndexRoute
@@ -216,6 +234,8 @@ export interface FileRouteTypes {
     | '/blog/$slug'
     | '/notes/$slug'
     | '/projects/rova'
+    | '/projects/sleighhaven'
+    | '/projects/sunlit-oasis'
     | '/tags/$tag'
     | '/blog/'
     | '/notes/'
@@ -238,6 +258,8 @@ export interface FileRouteTypes {
     | '/blog/$slug'
     | '/notes/$slug'
     | '/projects/rova'
+    | '/projects/sleighhaven'
+    | '/projects/sunlit-oasis'
     | '/tags/$tag'
     | '/blog'
     | '/notes'
@@ -260,6 +282,8 @@ export interface FileRouteTypes {
     | '/blog/$slug'
     | '/notes/$slug'
     | '/projects_/rova'
+    | '/projects_/sleighhaven'
+    | '/projects_/sunlit-oasis'
     | '/tags/$tag'
     | '/blog/'
     | '/notes/'
@@ -283,6 +307,8 @@ export interface RootRouteChildren {
   BlogSlugRoute: typeof BlogSlugRoute
   NotesSlugRoute: typeof NotesSlugRoute
   ProjectsRovaRoute: typeof ProjectsRovaRoute
+  ProjectsSleighhavenRoute: typeof ProjectsSleighhavenRoute
+  ProjectsSunlitOasisRoute: typeof ProjectsSunlitOasisRoute
   TagsTagRoute: typeof TagsTagRoute
   BlogIndexRoute: typeof BlogIndexRoute
   NotesIndexRoute: typeof NotesIndexRoute
@@ -411,6 +437,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProjectsRovaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/projects_/sleighhaven': {
+      id: '/projects_/sleighhaven'
+      path: '/projects/sleighhaven'
+      fullPath: '/projects/sleighhaven'
+      preLoaderRoute: typeof ProjectsSleighhavenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/projects_/sunlit-oasis': {
+      id: '/projects_/sunlit-oasis'
+      path: '/projects/sunlit-oasis'
+      fullPath: '/projects/sunlit-oasis'
+      preLoaderRoute: typeof ProjectsSunlitOasisRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/tags/': {
       id: '/tags/'
       path: '/tags'
@@ -451,6 +491,8 @@ const rootRouteChildren: RootRouteChildren = {
   BlogSlugRoute: BlogSlugRoute,
   NotesSlugRoute: NotesSlugRoute,
   ProjectsRovaRoute: ProjectsRovaRoute,
+  ProjectsSleighhavenRoute: ProjectsSleighhavenRoute,
+  ProjectsSunlitOasisRoute: ProjectsSunlitOasisRoute,
   TagsTagRoute: TagsTagRoute,
   BlogIndexRoute: BlogIndexRoute,
   NotesIndexRoute: NotesIndexRoute,
