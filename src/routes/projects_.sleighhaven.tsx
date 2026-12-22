@@ -4,7 +4,7 @@ import { GameProjectPage, type GameScreenshot } from '@/components/GameProjectPa
 import { seo } from '@/lib/seo'
 
 const intro =
-  'Sleighhaven started with an idea to make our own North Pole. We built it in Godot so you can walk out of Santa’s workshop, board the sleigh and fly over snowy villages.'
+  'Sleighhaven started with an idea to make our own North Pole. You can walk out of Santa’s workshop, board the sleigh and fly over snowy villages.'
 
 const workshop: GameScreenshot = {
   id: 'workshop',
