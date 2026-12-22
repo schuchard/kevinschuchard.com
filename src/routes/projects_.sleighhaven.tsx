@@ -25,7 +25,7 @@ const delivery: GameScreenshot = {
   height: 810,
   alt: 'Santa’s sleigh flies above homes trimmed with holiday lights. A dotted arc leads to the gold aiming ring.',
   caption:
-    'The dotted arc shows where the gift will fly. The aiming ring turns green when the gift is on course to land in a chimney. The first gift lights the windows, and finishing a neighborhood lights up the snow.',
+    'Drop a gift down a chimney and the windows light up. Deliver to the whole neighborhood and the snow glows too.',
 }
 
 export const Route = createFileRoute('/projects_/sleighhaven')({
