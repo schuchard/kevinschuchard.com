@@ -4,7 +4,7 @@ import { GameProjectPage, type GameScreenshot } from '@/components/GameProjectPa
 import { seo } from '@/lib/seo'
 
 const intro =
-  'My son wanted to make a game where you could explore a vast world with animals and fly wherever you wanted. We started with a desert valley in Godot.'
+  'My son wanted to make a game where you could explore a vast world with animals and fly wherever you wanted. We started with a desert valley.'
 
 const flight: GameScreenshot = {
   id: 'flight',
