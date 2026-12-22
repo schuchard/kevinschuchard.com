@@ -14,18 +14,18 @@ const workshop: GameScreenshot = {
   height: 810,
   alt: 'Santa’s red sleigh and reindeer wait outside the lit workshop under green northern lights.',
   caption:
-    'Leave the workshop on foot, board the sleigh and take off with Rudolph and eight other reindeer. Follow the frozen river under the lantern bridge or fly behind Glacier Falls.',
+    'Leave the workshop on foot, board the sleigh and take off with all nine reindeer, led by Rudolph. Follow the frozen river under the lantern bridge or fly behind Glacier Falls.',
 }
 
 const delivery: GameScreenshot = {
   id: 'delivery',
   title: 'Deliveries',
   src: '/static/sleighhaven/chimney-delivery.jpg',
-  width: 1280,
-  height: 720,
-  alt: 'Presents follow a dotted arc from Santa’s sleigh toward a green aiming ring on a chimney.',
+  width: 1440,
+  height: 810,
+  alt: 'Santa’s sleigh flies above homes trimmed with holiday lights. A dotted arc leads to the gold aiming ring.',
   caption:
-    'Line up the green ring with a chimney. The dotted arc shows where the gift will fly. The first gift lights the windows, and finishing a neighborhood lights up the snow.',
+    'The dotted arc shows where the gift will fly. The aiming ring turns green when the gift is on course to land in a chimney. The first gift lights the windows, and finishing a neighborhood lights up the snow.',
 }
 
 export const Route = createFileRoute('/projects_/sleighhaven')({
