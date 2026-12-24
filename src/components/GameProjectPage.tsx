@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import { PageHead, Section } from '@/components/Page'
 
@@ -13,7 +14,7 @@ export type GameScreenshot = {
 
 type GameProjectPageProps = {
   title: string
-  intro: string
+  intro: ReactNode
   screenshots: GameScreenshot[]
 }
 

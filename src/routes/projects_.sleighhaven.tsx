@@ -43,6 +43,17 @@ export const Route = createFileRoute('/projects_/sleighhaven')({
 
 function Sleighhaven() {
   return (
-    <GameProjectPage title={sleighhaven.title} intro={intro} screenshots={[workshop, delivery]} />
+    <GameProjectPage
+      title={sleighhaven.title}
+      intro={
+        <>
+          {intro}
+          <a href="https://sleighhaven.kevinschuchard.com/" className="mt-3 block w-fit">
+            Play Sleighhaven
+          </a>
+        </>
+      }
+      screenshots={[workshop, delivery]}
+    />
   )
 }
