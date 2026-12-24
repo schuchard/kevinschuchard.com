@@ -10,6 +10,8 @@ const workshop: GameScreenshot = {
   id: 'workshop',
   title: 'The North Pole',
   src: '/static/sleighhaven/workshop.jpg',
+  avifSrcSet:
+    '/static/sleighhaven/workshop-800.avif 800w, /static/sleighhaven/workshop-1280.avif 1280w',
   width: 1440,
   height: 810,
   alt: 'Santa’s red sleigh and reindeer wait outside the lit workshop under green northern lights.',
@@ -21,6 +23,8 @@ const delivery: GameScreenshot = {
   id: 'delivery',
   title: 'Deliveries',
   src: '/static/sleighhaven/chimney-delivery.jpg',
+  avifSrcSet:
+    '/static/sleighhaven/chimney-delivery-800.avif 800w, /static/sleighhaven/chimney-delivery-1440.avif 1440w',
   width: 1440,
   height: 810,
   alt: 'Santa’s sleigh flies above homes trimmed with holiday lights. A dotted arc leads to the gold aiming ring.',
@@ -50,6 +54,9 @@ function Sleighhaven() {
           {intro}
           <a href="https://sleighhaven.kevinschuchard.com/" className="mt-3 block w-fit">
             Play Sleighhaven
+            <span aria-hidden="true" className="ml-3 inline-block">
+              🎮
+            </span>
           </a>
         </>
       }

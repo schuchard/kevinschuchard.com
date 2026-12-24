@@ -49,7 +49,12 @@ export default defineConfig({
       ],
     }),
     viteReact(),
-    nitro(),
+    nitro({
+      routeRules: {
+        '/projects/sunlit-oasis': { redirect: { to: '/projects/wildspire', status: 301 } },
+        '/static/sunlit-oasis/**': { redirect: { to: '/static/wildspire/**', status: 301 } },
+      },
+    }),
     ogImages({ contentDir: 'content/blog' }),
     // Fails the build when Snow Line's game reaches the home page's first load.
     snowlineBudget(),
