@@ -8,7 +8,7 @@ const intro =
 
 const flight: GameScreenshot = {
   id: 'flight',
-  title: 'Above the oasis',
+  title: 'Flying to Sun Bridge',
   src: '/static/wildspire/flight.jpg',
   avifSrcSet: '/static/wildspire/flight-800.avif 800w, /static/wildspire/flight-1440.avif 1440w',
   width: 1440,

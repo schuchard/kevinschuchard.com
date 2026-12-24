@@ -27,7 +27,6 @@ import { Route as NotesIndexRouteImport } from './routes/notes.index'
 import { Route as NotesSlugRouteImport } from './routes/notes.$slug'
 import { Route as ProjectsRovaRouteImport } from './routes/projects_.rova'
 import { Route as ProjectsSleighhavenRouteImport } from './routes/projects_.sleighhaven'
-import { Route as ProjectsSunlitOasisRouteImport } from './routes/projects_.sunlit-oasis'
 import { Route as ProjectsWildspireRouteImport } from './routes/projects_.wildspire'
 import { Route as TagsIndexRouteImport } from './routes/tags.index'
 import { Route as TagsTagRouteImport } from './routes/tags.$tag'
@@ -123,11 +122,6 @@ const ProjectsSleighhavenRoute = ProjectsSleighhavenRouteImport.update({
   path: '/projects/sleighhaven',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ProjectsSunlitOasisRoute = ProjectsSunlitOasisRouteImport.update({
-  id: '/projects_/sunlit-oasis',
-  path: '/projects/sunlit-oasis',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ProjectsWildspireRoute = ProjectsWildspireRouteImport.update({
   id: '/projects_/wildspire',
   path: '/projects/wildspire',
@@ -166,7 +160,6 @@ export interface FileRoutesByFullPath {
   '/notes/$slug': typeof NotesSlugRoute
   '/projects/rova': typeof ProjectsRovaRoute
   '/projects/sleighhaven': typeof ProjectsSleighhavenRoute
-  '/projects/sunlit-oasis': typeof ProjectsSunlitOasisRoute
   '/projects/wildspire': typeof ProjectsWildspireRoute
   '/tags/$tag': typeof TagsTagRoute
   '/blog/': typeof BlogIndexRoute
@@ -191,7 +184,6 @@ export interface FileRoutesByTo {
   '/notes/$slug': typeof NotesSlugRoute
   '/projects/rova': typeof ProjectsRovaRoute
   '/projects/sleighhaven': typeof ProjectsSleighhavenRoute
-  '/projects/sunlit-oasis': typeof ProjectsSunlitOasisRoute
   '/projects/wildspire': typeof ProjectsWildspireRoute
   '/tags/$tag': typeof TagsTagRoute
   '/blog': typeof BlogIndexRoute
@@ -217,7 +209,6 @@ export interface FileRoutesById {
   '/notes/$slug': typeof NotesSlugRoute
   '/projects_/rova': typeof ProjectsRovaRoute
   '/projects_/sleighhaven': typeof ProjectsSleighhavenRoute
-  '/projects_/sunlit-oasis': typeof ProjectsSunlitOasisRoute
   '/projects_/wildspire': typeof ProjectsWildspireRoute
   '/tags/$tag': typeof TagsTagRoute
   '/blog/': typeof BlogIndexRoute
@@ -244,7 +235,6 @@ export interface FileRouteTypes {
     | '/notes/$slug'
     | '/projects/rova'
     | '/projects/sleighhaven'
-    | '/projects/sunlit-oasis'
     | '/projects/wildspire'
     | '/tags/$tag'
     | '/blog/'
@@ -269,7 +259,6 @@ export interface FileRouteTypes {
     | '/notes/$slug'
     | '/projects/rova'
     | '/projects/sleighhaven'
-    | '/projects/sunlit-oasis'
     | '/projects/wildspire'
     | '/tags/$tag'
     | '/blog'
@@ -294,7 +283,6 @@ export interface FileRouteTypes {
     | '/notes/$slug'
     | '/projects_/rova'
     | '/projects_/sleighhaven'
-    | '/projects_/sunlit-oasis'
     | '/projects_/wildspire'
     | '/tags/$tag'
     | '/blog/'
@@ -320,7 +308,6 @@ export interface RootRouteChildren {
   NotesSlugRoute: typeof NotesSlugRoute
   ProjectsRovaRoute: typeof ProjectsRovaRoute
   ProjectsSleighhavenRoute: typeof ProjectsSleighhavenRoute
-  ProjectsSunlitOasisRoute: typeof ProjectsSunlitOasisRoute
   ProjectsWildspireRoute: typeof ProjectsWildspireRoute
   TagsTagRoute: typeof TagsTagRoute
   BlogIndexRoute: typeof BlogIndexRoute
@@ -457,13 +444,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProjectsSleighhavenRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/projects_/sunlit-oasis': {
-      id: '/projects_/sunlit-oasis'
-      path: '/projects/sunlit-oasis'
-      fullPath: '/projects/sunlit-oasis'
-      preLoaderRoute: typeof ProjectsSunlitOasisRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/projects_/wildspire': {
       id: '/projects_/wildspire'
       path: '/projects/wildspire'
@@ -512,7 +492,6 @@ const rootRouteChildren: RootRouteChildren = {
   NotesSlugRoute: NotesSlugRoute,
   ProjectsRovaRoute: ProjectsRovaRoute,
   ProjectsSleighhavenRoute: ProjectsSleighhavenRoute,
-  ProjectsSunlitOasisRoute: ProjectsSunlitOasisRoute,
   ProjectsWildspireRoute: ProjectsWildspireRoute,
   TagsTagRoute: TagsTagRoute,
   BlogIndexRoute: BlogIndexRoute,
