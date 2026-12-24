@@ -28,6 +28,7 @@ import { Route as NotesSlugRouteImport } from './routes/notes.$slug'
 import { Route as ProjectsRovaRouteImport } from './routes/projects_.rova'
 import { Route as ProjectsSleighhavenRouteImport } from './routes/projects_.sleighhaven'
 import { Route as ProjectsSunlitOasisRouteImport } from './routes/projects_.sunlit-oasis'
+import { Route as ProjectsWildspireRouteImport } from './routes/projects_.wildspire'
 import { Route as TagsIndexRouteImport } from './routes/tags.index'
 import { Route as TagsTagRouteImport } from './routes/tags.$tag'
 import { Route as BlogPagePageRouteImport } from './routes/blog_.page.$page'
@@ -127,6 +128,11 @@ const ProjectsSunlitOasisRoute = ProjectsSunlitOasisRouteImport.update({
   path: '/projects/sunlit-oasis',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProjectsWildspireRoute = ProjectsWildspireRouteImport.update({
+  id: '/projects_/wildspire',
+  path: '/projects/wildspire',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TagsIndexRoute = TagsIndexRouteImport.update({
   id: '/tags/',
   path: '/tags/',
@@ -161,6 +167,7 @@ export interface FileRoutesByFullPath {
   '/projects/rova': typeof ProjectsRovaRoute
   '/projects/sleighhaven': typeof ProjectsSleighhavenRoute
   '/projects/sunlit-oasis': typeof ProjectsSunlitOasisRoute
+  '/projects/wildspire': typeof ProjectsWildspireRoute
   '/tags/$tag': typeof TagsTagRoute
   '/blog/': typeof BlogIndexRoute
   '/notes/': typeof NotesIndexRoute
@@ -185,6 +192,7 @@ export interface FileRoutesByTo {
   '/projects/rova': typeof ProjectsRovaRoute
   '/projects/sleighhaven': typeof ProjectsSleighhavenRoute
   '/projects/sunlit-oasis': typeof ProjectsSunlitOasisRoute
+  '/projects/wildspire': typeof ProjectsWildspireRoute
   '/tags/$tag': typeof TagsTagRoute
   '/blog': typeof BlogIndexRoute
   '/notes': typeof NotesIndexRoute
@@ -210,6 +218,7 @@ export interface FileRoutesById {
   '/projects_/rova': typeof ProjectsRovaRoute
   '/projects_/sleighhaven': typeof ProjectsSleighhavenRoute
   '/projects_/sunlit-oasis': typeof ProjectsSunlitOasisRoute
+  '/projects_/wildspire': typeof ProjectsWildspireRoute
   '/tags/$tag': typeof TagsTagRoute
   '/blog/': typeof BlogIndexRoute
   '/notes/': typeof NotesIndexRoute
@@ -236,6 +245,7 @@ export interface FileRouteTypes {
     | '/projects/rova'
     | '/projects/sleighhaven'
     | '/projects/sunlit-oasis'
+    | '/projects/wildspire'
     | '/tags/$tag'
     | '/blog/'
     | '/notes/'
@@ -260,6 +270,7 @@ export interface FileRouteTypes {
     | '/projects/rova'
     | '/projects/sleighhaven'
     | '/projects/sunlit-oasis'
+    | '/projects/wildspire'
     | '/tags/$tag'
     | '/blog'
     | '/notes'
@@ -284,6 +295,7 @@ export interface FileRouteTypes {
     | '/projects_/rova'
     | '/projects_/sleighhaven'
     | '/projects_/sunlit-oasis'
+    | '/projects_/wildspire'
     | '/tags/$tag'
     | '/blog/'
     | '/notes/'
@@ -309,6 +321,7 @@ export interface RootRouteChildren {
   ProjectsRovaRoute: typeof ProjectsRovaRoute
   ProjectsSleighhavenRoute: typeof ProjectsSleighhavenRoute
   ProjectsSunlitOasisRoute: typeof ProjectsSunlitOasisRoute
+  ProjectsWildspireRoute: typeof ProjectsWildspireRoute
   TagsTagRoute: typeof TagsTagRoute
   BlogIndexRoute: typeof BlogIndexRoute
   NotesIndexRoute: typeof NotesIndexRoute
@@ -451,6 +464,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProjectsSunlitOasisRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/projects_/wildspire': {
+      id: '/projects_/wildspire'
+      path: '/projects/wildspire'
+      fullPath: '/projects/wildspire'
+      preLoaderRoute: typeof ProjectsWildspireRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/tags/': {
       id: '/tags/'
       path: '/tags'
@@ -493,6 +513,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProjectsRovaRoute: ProjectsRovaRoute,
   ProjectsSleighhavenRoute: ProjectsSleighhavenRoute,
   ProjectsSunlitOasisRoute: ProjectsSunlitOasisRoute,
+  ProjectsWildspireRoute: ProjectsWildspireRoute,
   TagsTagRoute: TagsTagRoute,
   BlogIndexRoute: BlogIndexRoute,
   NotesIndexRoute: NotesIndexRoute,

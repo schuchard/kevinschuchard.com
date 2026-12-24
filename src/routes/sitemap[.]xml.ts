@@ -9,7 +9,7 @@ const staticPaths = [
   '/projects',
   '/projects/rova',
   '/projects/sleighhaven',
-  '/projects/sunlit-oasis',
+  '/projects/wildspire',
   '/speaking',
   '/about',
 ]

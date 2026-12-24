@@ -20,12 +20,12 @@ export const sleighhaven = {
   created: '2026-12',
 } satisfies Project
 
-export const sunlitOasis = {
-  title: 'Sunlit Oasis',
+export const wildspire = {
+  title: 'Wildspire',
   description:
     'Fly solo or ride a winged lion through a desert valley, then dive into Mirror Lake.',
-  href: '/projects/sunlit-oasis',
-  tech: ['Godot', 'GDScript'],
+  href: '/projects/wildspire',
+  tech: ['Three.js', 'TypeScript'],
   created: '2026-12',
 } satisfies Project
 
@@ -39,7 +39,7 @@ const unsorted: Project[] = [
     created: '2026-12',
   },
   sleighhaven,
-  sunlitOasis,
+  wildspire,
   {
     title: 'Snow Line',
     description:
