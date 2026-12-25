@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { MARK_COLORS, faviconSvg, markNode, toSvg } from './mark'
+import { MARK_COLORS, faviconSvg, markNode, svgToPng, toSvg } from './mark'
 import { buildIco } from './assets'
 
 /** The bounding box of every glyph path in a satori SVG. */
@@ -49,6 +49,16 @@ describe('faviconSvg', () => {
     expect(svg).not.toContain('#010203')
     expect(svg).not.toContain('#040506')
     expect(svg).not.toContain('<text')
+  })
+})
+
+describe('svgToPng', () => {
+  it('does not load the system fonts, which are slow to read', () => {
+    const svg = (body: string) =>
+      `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64">${body}</svg>`
+    const text = svg('<text x="4" y="40" font-size="32" font-family="Arial">A</text>')
+    // Without a font, resvg cannot draw text, so the image stays empty.
+    expect(svgToPng(text, 64).equals(svgToPng(svg(''), 64))).toBe(true)
   })
 })
 

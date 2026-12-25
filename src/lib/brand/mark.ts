@@ -111,8 +111,17 @@ export function toSvg(node: MarkNode, width: number, height = width): Promise<st
   })
 }
 
+/**
+ * Renders an SVG from `toSvg` to PNG. Its text is already paths, so resvg needs no
+ * font. By default resvg reads every system font for each image (about 1.5 s on macOS).
+ */
 export function svgToPng(svg: string, width: number): Buffer {
-  return new Resvg(svg, { fitTo: { mode: 'width', value: width } }).render().asPng()
+  return new Resvg(svg, {
+    fitTo: { mode: 'width', value: width },
+    font: { loadSystemFonts: false },
+  })
+    .render()
+    .asPng()
 }
 
 // Placeholder colors that the theme-aware favicon swaps for CSS classes.
